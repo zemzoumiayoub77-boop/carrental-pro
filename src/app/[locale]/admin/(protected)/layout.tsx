@@ -1,0 +1,159 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ExternalLink, LogOut } from "lucide-react";
+import { getLocale, getT } from "@/i18n/server";
+import { hasRole, requireStaff, ROLES, type CurrentStaff } from "@/lib/auth/dal";
+import { signOutAction } from "@/features/auth/actions";
+import { Logo } from "@/components/layout/logo";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { AdminMobileNav, AdminSidebarNav, type AdminNavItem } from "@/components/layout/admin-nav";
+
+/**
+ * Staff area shell. Authentication is request-time data, so the shell is
+ * rendered behind a Suspense boundary (Cache Components). The guard here is
+ * a convenience: each page calls requireStaff() again, and RLS protects data.
+ */
+export default function ProtectedLayout({ children }: LayoutProps<"/[locale]/admin">) {
+  return (
+    <Suspense fallback={<ShellSkeleton />}>
+      <AdminShell>{children}</AdminShell>
+    </Suspense>
+  );
+}
+
+async function AdminShell({ children }: { children: React.ReactNode }) {
+  const staff = await requireStaff({ allowOwnerWithoutMfa: true });
+  const locale = await getLocale();
+  const t = await getT();
+  const base = `/${locale}/admin`;
+  const phase = (n: number) => t("admin.phase", { n });
+
+  const items: AdminNavItem[] = [
+    { key: "dashboard", href: base, label: t("admin.nav.dashboard") },
+    { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations"), phaseLabel: phase(5) },
+    { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar"), phaseLabel: phase(5) },
+    { key: "vehicles", href: `${base}/vehicles`, label: t("admin.nav.vehicles"), phaseLabel: phase(2) },
+    { key: "customers", href: `${base}/customers`, label: t("admin.nav.customers"), phaseLabel: phase(5) },
+    ...(hasRole(staff, ROLES.managers)
+      ? [{ key: "pricing", href: `${base}/pricing`, label: t("admin.nav.pricing"), phaseLabel: phase(2) } as const]
+      : []),
+    ...(hasRole(staff, ROLES.owner)
+      ? [
+          { key: "team", href: `${base}/team`, label: t("admin.nav.team"), phaseLabel: phase(6) } as const,
+          { key: "settings", href: `${base}/settings`, label: t("admin.nav.settings"), phaseLabel: phase(6) } as const,
+        ]
+      : []),
+    { key: "account", href: `${base}/account`, label: t("admin.nav.account") },
+  ];
+
+  const userBox = (
+    <UserBox
+      staff={staff}
+      roleLabel={t(`roles.${staff.role}`)}
+      signOutLabel={t("auth.signOut")}
+      locale={locale}
+    />
+  );
+
+  return (
+    <div className="min-h-dvh bg-slate-50 lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-slate-200 bg-white lg:flex">
+        <div className="flex h-16 items-center px-5">
+          <Link href={base}>
+            <Logo />
+          </Link>
+        </div>
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          <AdminSidebarNav items={items} />
+        </nav>
+        <div className="border-t border-slate-200 p-3">{userBox}</div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
+          <AdminMobileNav
+            items={items}
+            labels={{ open: t("common.openMenu"), close: t("common.closeMenu") }}
+            footer={userBox}
+          />
+          <Link href={base} className="lg:hidden">
+            <Logo />
+          </Link>
+          <div className="ms-auto flex items-center gap-2">
+            <LocaleSwitcher current={locale} label={t("common.language")} className="hidden sm:flex" />
+            <Link
+              href={`/${locale}`}
+              target="_blank"
+              className="hidden items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-100 md:inline-flex"
+            >
+              <ExternalLink aria-hidden className="size-4" />
+              {t("admin.nav.viewSite")}
+            </Link>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function UserBox({
+  staff,
+  roleLabel,
+  signOutLabel,
+  locale,
+}: {
+  staff: CurrentStaff;
+  roleLabel: string;
+  signOutLabel: string;
+  locale: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800"
+      >
+        {staff.fullName
+          .split(" ")
+          .map((p) => p[0])
+          .slice(0, 2)
+          .join("")}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-slate-900">{staff.fullName}</p>
+        <p className="truncate text-xs text-slate-500">{roleLabel}</p>
+      </div>
+      <form action={signOutAction}>
+        <input type="hidden" name="locale" value={locale} />
+        <button
+          type="submit"
+          className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          aria-label={signOutLabel}
+          title={signOutLabel}
+        >
+          <LogOut aria-hidden className="size-4 rtl:-scale-x-100" />
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function ShellSkeleton() {
+  return (
+    <div className="min-h-dvh bg-slate-50 lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="hidden border-e border-slate-200 bg-white lg:block" />
+      <div>
+        <div className="h-16 border-b border-slate-200 bg-white" />
+        <div className="mx-auto max-w-6xl space-y-4 px-6 py-8">
+          <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-28 animate-pulse rounded-[var(--radius-card)] bg-slate-200/70" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

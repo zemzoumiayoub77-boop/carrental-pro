@@ -1,0 +1,447 @@
+// =============================================================================
+// Database verification without Docker.
+//
+// Loads every migration + seed into an embedded Postgres (PGlite), with a
+// minimal stand-in for Supabase's `auth` and `storage` schemas and API roles,
+// then asserts the security model and booking rules.
+//
+//   npm run db:verify
+//
+// The authoritative tests for a real Supabase stack are the pgTAP files in
+// supabase/tests (run with `supabase test db`). This script gives the same
+// guarantees a fast feedback loop on machines without Docker.
+// =============================================================================
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+
+const root = join(import.meta.dirname, "..", "..");
+const migrationsDir = join(root, "supabase", "migrations");
+
+/** ISO timestamp N days from today (UTC midnight) at the given hour. */
+const D = (days, hour) => {
+  const d = new Date();
+  d.setUTCHours(hour, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+};
+
+const OWNER = "a0000000-0000-4000-8000-000000000001";
+const MANAGER = "a0000000-0000-4000-8000-000000000002";
+const AGENT = "a0000000-0000-4000-8000-000000000003";
+
+const SUPABASE_STUB = `
+  create role anon nologin;
+  create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  grant usage on schema public to anon, authenticated, service_role;
+  -- Worst case for anon/authenticated: older projects grant them everything
+  -- by default, so our explicit REVOKEs are really exercised. service_role
+  -- gets NOTHING by default, like current hosted projects: migrations must
+  -- grant it explicitly.
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on functions to anon, authenticated;
+  alter default privileges in schema public grant all on sequences to anon, authenticated;
+
+  create schema extensions;
+  grant usage on schema extensions to anon, authenticated, service_role;
+
+  create schema auth;
+  grant usage on schema auth to anon, authenticated, service_role;
+  create table auth.users (
+    instance_id uuid, id uuid primary key, aud text, role text, email text unique,
+    encrypted_password text, email_confirmed_at timestamptz,
+    raw_app_meta_data jsonb default '{}', raw_user_meta_data jsonb default '{}',
+    created_at timestamptz, updated_at timestamptz, confirmation_token text,
+    email_change text, email_change_token_new text, recovery_token text
+  );
+  create table auth.identities (
+    id uuid primary key, user_id uuid references auth.users on delete cascade, provider_id text,
+    identity_data jsonb, provider text, last_sign_in_at timestamptz,
+    created_at timestamptz, updated_at timestamptz
+  );
+  create table auth.mfa_factors (
+    id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade,
+    factor_type text default 'totp', status text not null
+  );
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+  $$;
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(auth.jwt() ->> 'sub', '')::uuid
+  $$;
+  grant execute on function auth.jwt(), auth.uid() to anon, authenticated, service_role;
+
+  create schema storage;
+  grant usage on schema storage to anon, authenticated, service_role;
+  create table storage.buckets (
+    id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets,
+    name text, owner uuid
+  );
+  alter table storage.objects enable row level security;
+  grant all on storage.objects to anon, authenticated, service_role;
+`;
+
+let failures = 0;
+let passes = 0;
+function ok(cond, label) {
+  if (cond) {
+    passes++;
+    console.log(`  ✓ ${label}`);
+  } else {
+    failures++;
+    console.log(`  ✗ ${label}`);
+  }
+}
+
+async function main() {
+  const db = await PGlite.create({ extensions: { btree_gist, pgcrypto } });
+  await db.exec(SUPABASE_STUB);
+
+  const files = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+  for (const f of files) {
+    try {
+      await db.exec(readFileSync(join(migrationsDir, f), "utf8"));
+      console.log(`migration ${f} ✓`);
+    } catch (e) {
+      console.error(`migration ${f} FAILED: ${e.message}`);
+      throw e;
+    }
+  }
+  await db.exec(readFileSync(join(root, "supabase", "seed.sql"), "utf8"));
+  console.log("seed ✓\n");
+
+  /** Run fn as an API role with given JWT claims, always resetting afterwards. */
+  async function as(role, claims, fn) {
+    await db.exec(`set role ${role}`);
+    await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify(claims ?? {})]);
+    try {
+      return await fn();
+    } finally {
+      await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`);
+    }
+  }
+  const staff = (id, aal = "aal1") => ({ sub: id, role: "authenticated", aal });
+  async function err(fn) {
+    try {
+      await fn();
+      return null;
+    } catch (e) {
+      return e;
+    }
+  }
+  const one = async (sql, params) => (await db.query(sql, params)).rows[0];
+
+  console.log("Seed data");
+  const counts = await one(`
+    select (select count(*) from vehicles)::int as vehicles,
+           (select count(*) from customers)::int as customers,
+           (select count(*) from reservations)::int as reservations,
+           (select count(*) from reservations where status = 'pending')::int as pending,
+           (select count(*) from availability_blocks)::int as blocks,
+           (select count(*) from staff_profiles)::int as staff,
+           (select count(*) from audit_log)::int as audit`);
+  console.log("   ", counts);
+  ok(counts.vehicles === 30, "30 vehicles");
+  ok(counts.customers === 40, "40 customers");
+  ok(counts.reservations > 150, "realistic reservation history (>150)");
+  ok(counts.pending > 5, "pending requests in the pipeline");
+  ok(counts.staff === 3, "3 staff profiles created by the auth trigger");
+  ok(counts.audit === 0, "seed is not audited");
+
+  console.log("\nServer role (secret key)");
+  const serverRead = await as("service_role", { role: "service_role" }, async () => ({
+    vehicles: (await one(`select count(*)::int as n from vehicles`)).n,
+    customers: (await one(`select count(*)::int as n from customers`)).n,
+  }));
+  ok(serverRead.vehicles === 30 && serverRead.customers === 40, "server role can read all tables (bypasses RLS)");
+
+  console.log("\nPublic (anon) access");
+  const anonVehicles = await as("anon", {}, () => one(`select count(*)::int as n from vehicles`));
+  ok(anonVehicles.n === 29, `anon sees only published, non-retired vehicles (${anonVehicles.n})`);
+  ok(
+    (await err(() => as("anon", {}, () => db.query(`select plate_number from vehicles`))))?.message.includes(
+      "permission denied",
+    ),
+    "anon cannot read plate numbers",
+  );
+  ok(
+    (await err(() => as("anon", {}, () => db.query(`select * from customers`))))?.message.includes("permission denied"),
+    "anon cannot read customers",
+  );
+  ok(
+    (await err(() => as("anon", {}, () => db.query(`select * from reservations`))))?.message.includes(
+      "permission denied",
+    ),
+    "anon cannot read reservations",
+  );
+  ok(
+    (await err(() => as("anon", {}, () => db.query(`select submit_reservation_request('{}')`))))?.message.includes(
+      "permission denied",
+    ),
+    "anon cannot call submit_reservation_request directly",
+  );
+  ok(
+    (await err(() => as("anon", {}, () => db.query(`select check_rate_limit('x', 1, 60)`))))?.message.includes(
+      "permission denied",
+    ),
+    "anon cannot call check_rate_limit",
+  );
+  ok(
+    (await err(() =>
+      as("anon", {}, () => db.query(`insert into vehicle_categories (slug, name) values ('x', '{"fr":"x"}')`)),
+    ))?.message.includes("permission denied"),
+    "anon cannot write the catalogue",
+  );
+
+  const sandero = await one(`select id from vehicles where slug = 'dacia-sandero-2024-1'`);
+  const agency = await one(`select id from locations where type = 'agency'`);
+  const airport = await one(`select id from locations where type = 'airport' and city = 'Casablanca'`);
+  const insurance = await one(`select id from extras where code = 'full_insurance'`);
+
+  console.log("\nPricing");
+  const q = await as("anon", {}, () =>
+    one(`select quote_reservation($1, '2030-03-04 10:00+00', '2030-03-11 10:00+00', $2, $3,
+           jsonb_build_array(jsonb_build_object('extra_id', $4::uuid, 'quantity', 1))) as q`,
+      [sandero.id, airport.id, agency.id, insurance.id]),
+  );
+  // 7 days x 250 = 1750; -10% = 175; insurance 7 x 120 = 840; airport pickup 150
+  ok(Number(q.q.rental_days) === 7, "7 rental days");
+  ok(Number(q.q.subtotal_mad) === 1750, "subtotal 7 x 250 = 1750");
+  ok(Number(q.q.discount_mad) === 175, "7+ days discount 10% = 175");
+  ok(Number(q.q.extras_total_mad) === 840, "insurance 7 x 120 = 840");
+  ok(Number(q.q.fees_mad) === 150, "airport pickup fee 150");
+  ok(Number(q.q.total_mad) === 1750 - 175 + 840 + 150, `total = ${q.q.total_mad}`);
+
+  const grace = await one(`select quote_reservation($1, '2030-03-04 10:00+00', '2030-03-07 10:45+00', $2, $2) as q`, [
+    sandero.id,
+    agency.id,
+  ]);
+  ok(Number(grace.q.rental_days) === 3, "45 min late return is within the 59 min grace period");
+
+  const duster = await one(`select id from vehicles where slug = 'dacia-duster-2024-1'`);
+  const nextYear = new Date().getUTCFullYear() + 1;
+  const summer = await one(
+    `select quote_reservation($1, '${nextYear}-07-10 10:00+00', '${nextYear}-07-13 10:00+00', $2, $2) as q`,
+    [duster.id, agency.id],
+  );
+  ok(Number(summer.q.daily_rate_mad) === 540, `summer SUV season +35%: 400 -> ${summer.q.daily_rate_mad}`);
+  ok(
+    (await err(() =>
+      db.query(`select quote_reservation($1, '${nextYear}-07-10 10:00+00', '${nextYear}-07-12 10:00+00', $2, $2)`, [
+        duster.id,
+        agency.id,
+      ]),
+    ))?.message === "min_days_season",
+    "summer season minimum of 3 days enforced",
+  );
+  const touareg = await one(`select id from vehicles where slug = 'vw-touareg-2023'`);
+  ok(
+    (await err(() =>
+      as("anon", {}, () =>
+        db.query(`select quote_reservation($1, '2030-03-04 10:00+00', '2030-03-06 10:00+00', $2, $2)`, [
+          touareg.id,
+          agency.id,
+        ]),
+      ),
+    ))?.message === "vehicle_not_found",
+    "unpublished vehicle cannot be quoted publicly",
+  );
+
+  console.log("\nReservation requests (server / service role)");
+  const req = (overrides = {}) => ({
+    vehicle_id: sandero.id,
+    start_at: D(300, 9),
+    end_at: D(304, 9),
+    pickup_location_id: agency.id,
+    return_location_id: agency.id,
+    extras: [],
+    locale: "fr",
+    consent: true,
+    customer: {
+      full_name: "Test Client",
+      phone: "+212699000001",
+      email: "test@example.ma",
+      date_of_birth: "1990-01-01",
+    },
+    ...overrides,
+  });
+  const submit = (p) => as("service_role", { role: "service_role" }, () => one(`select submit_reservation_request($1) as r`, [p]));
+
+  const first = await submit(req());
+  ok(/^CRP-[2-9A-HJKMNP-Z]{6}$/.test(first.r.reference), `reference generated (${first.r.reference})`);
+  const second = await submit(req({ customer: { ...req().customer, phone: "+212699000002" } }));
+  ok(!!second.r.reference, "a second customer can request the same dates (pending requests do not block)");
+
+  ok(
+    (await err(() => submit(req({ customer: { ...req().customer, phone: "+212699000003", date_of_birth: "2012-01-01" } }))))
+      ?.message === "driver_too_young",
+    "minimum driver age enforced",
+  );
+  ok((await err(() => submit(req({ consent: false }))))?.message === "consent_required", "consent required (Law 09-08)");
+  ok(
+    (await err(() => submit(req({ start_at: new Date(Date.now() + 3600e3).toISOString(), end_at: D(304, 9) }))))
+      ?.message === "too_short_notice",
+    "minimum notice enforced",
+  );
+  await submit(req({ start_at: D(320, 9), end_at: D(324, 9) }));
+  await submit(req({ start_at: D(340, 9), end_at: D(344, 9) }));
+  ok(
+    (await err(() => submit(req({ start_at: D(360, 9), end_at: D(364, 9) }))))?.message ===
+      "too_many_pending",
+    "max 3 pending requests per phone number",
+  );
+  const custCount = await one(`select count(*)::int as n from customers where phone = '+212699000001'`);
+  ok(custCount.n === 1, "customer de-duplicated by phone");
+
+  console.log("\nWorkflow & double-booking protection");
+  const transition = (who, id, to, note = null, aal = "aal1") =>
+    as("authenticated", staff(who, aal), () => one(`select (transition_reservation($1, $2, $3)).status as s`, [id, to, note]));
+
+  const c1 = await transition(AGENT, first.r.id, "confirmed");
+  ok(c1.s === "confirmed", "agent confirms request #1");
+  const dbl = await err(() => transition(AGENT, second.r.id, "confirmed"));
+  ok(dbl?.code === "23P01", `confirming overlapping request #2 is rejected by the database (${dbl?.code})`);
+  ok(
+    (await err(() => transition(AGENT, second.r.id, "rejected")))?.message === "reason_required",
+    "rejecting requires a reason",
+  );
+  ok((await transition(AGENT, second.r.id, "rejected", "Véhicule déjà réservé")).s === "rejected", "request #2 rejected with reason");
+  ok(
+    (await err(() => transition(AGENT, first.r.id, "completed")))?.message === "invalid_transition",
+    "invalid transition confirmed -> completed refused",
+  );
+  ok(
+    (await err(() => submit(req({ customer: { ...req().customer, phone: "+212699000009" } }))))?.message ===
+      "vehicle_unavailable",
+    "new request for a confirmed slot is refused at submission",
+  );
+  const avail = await as("anon", {}, () =>
+    one(`select is_vehicle_available($1, $2, $3) as a`, [sandero.id, D(304, 10), D(306, 9)]),
+  );
+  ok(avail.a === false, "cleaning buffer (2h) blocks a pickup 1h after return");
+  const avail2 = await as("anon", {}, () =>
+    one(`select is_vehicle_available($1, $2, $3) as a`, [sandero.id, D(304, 11), D(306, 9)]),
+  );
+  ok(avail2.a === true, "pickup after the buffer is available");
+  const busy = await as("anon", {}, () =>
+    db.query(`select * from get_vehicle_busy_ranges($1, $2, $3)`, [sandero.id, D(290, 0), D(310, 0)]),
+  );
+  ok(busy.rows.length === 1 && Object.keys(busy.rows[0]).length === 2, "busy ranges expose dates only");
+
+  const hist = await one(
+    `select count(*)::int as n from reservation_status_history where reservation_id = $1`,
+    [first.r.id],
+  );
+  ok(hist.n === 2, "status history recorded");
+
+  // Cancellation frees the car
+  ok((await transition(MANAGER, first.r.id, "cancelled", "Client a annulé")).s === "cancelled", "cancel confirmed reservation");
+  const freed = await one(`select is_vehicle_available($1, $2, $3) as a`, [sandero.id, D(300, 9), D(304, 9)]);
+  ok(freed.a === true, "cancellation releases the availability block");
+
+  console.log("\nStaff permissions (RLS)");
+  const agentCustomers = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from customers`));
+  ok(agentCustomers.n > 40, "agent reads customers");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () =>
+        db.query(`update vehicles set base_daily_rate_mad = 1 where id = $1`, [sandero.id]),
+      ),
+    )) === null &&
+      Number((await one(`select base_daily_rate_mad from vehicles where id = $1`, [sandero.id])).base_daily_rate_mad) === 250,
+    "agent cannot change vehicle prices (RLS filters the update)",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () =>
+        db.query(`update reservations set status = 'confirmed' where id = $1`, [second.r.id]),
+      ),
+    ))?.message.includes("permission denied"),
+    "nobody can change a reservation status without the workflow function",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () => db.query(`update staff_profiles set role = 'owner' where id = $1`, [AGENT])),
+    ))?.message.includes("permission denied"),
+    "staff cannot promote themselves",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () =>
+        db.query(
+          `insert into availability_blocks (vehicle_id, period, kind) values ($1, tstzrange('2031-01-01','2031-01-05'), 'maintenance')`,
+          [sandero.id],
+        ),
+      ),
+    ))?.message.includes("row-level security"),
+    "agent cannot create maintenance blocks",
+  );
+  await as("authenticated", staff(MANAGER), () =>
+    db.query(
+      `insert into availability_blocks (vehicle_id, period, kind, note) values ($1, tstzrange('2031-01-01','2031-01-05'), 'maintenance', 'Vidange')`,
+      [sandero.id],
+    ),
+  );
+  ok(true, "manager creates a maintenance block");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(MANAGER), () =>
+        db.query(
+          `insert into availability_blocks (vehicle_id, period, kind) values ($1, tstzrange('2031-01-03','2031-01-08'), 'other')`,
+          [sandero.id],
+        ),
+      ),
+    ))?.code === "23P01",
+    "overlapping maintenance block refused by the database",
+  );
+  const agentAudit = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from audit_log`));
+  ok(agentAudit.n === 0, "agent cannot read the audit log");
+  await as("authenticated", staff(MANAGER), () =>
+    db.query(`update vehicles set base_daily_rate_mad = 260 where id = $1`, [sandero.id]),
+  );
+  const audit = await as("authenticated", staff(MANAGER), () =>
+    one(`select actor_id, before ->> 'base_daily_rate_mad' as b, after ->> 'base_daily_rate_mad' as a
+         from audit_log where entity = 'vehicles' order by id desc limit 1`),
+  );
+  ok(audit?.actor_id === MANAGER && Number(audit.b) === 250 && Number(audit.a) === 260, "price change audited with actor");
+
+  console.log("\nAccount security");
+  await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OWNER]);
+  const ownerAal1 = await as("authenticated", staff(OWNER, "aal1"), () => one(`select count(*)::int as n from customers`));
+  ok(ownerAal1.n === 0, "owner with MFA enrolled sees nothing until second factor is verified (aal1)");
+  const ownerAal2 = await as("authenticated", staff(OWNER, "aal2"), () => one(`select count(*)::int as n from customers`));
+  ok(ownerAal2.n > 0, "owner sees data after MFA (aal2)");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(OWNER, "aal2"), () =>
+        db.query(`select admin_update_staff($1, 'manager', true)`, [OWNER]),
+      ),
+    ))?.message === "last_owner",
+    "the last owner cannot be demoted",
+  );
+  await as("authenticated", staff(OWNER, "aal2"), () =>
+    db.query(`select admin_update_staff($1, 'agent', false)`, [MANAGER]),
+  );
+  const deactivated = await as("authenticated", staff(MANAGER), () => one(`select count(*)::int as n from customers`));
+  ok(deactivated.n === 0, "a deactivated staff member immediately loses access");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () => db.query(`select admin_update_staff($1, 'owner', true)`, [AGENT])),
+    ))?.code === "42501",
+    "only the owner manages the team",
+  );
+
+  console.log(`\n${passes} passed, ${failures} failed`);
+  process.exit(failures ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

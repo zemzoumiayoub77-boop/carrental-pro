@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   CarRental Pro — design tokens
+   Brand: Majorelle-inspired blue + saffron accent. Neutral: slate.
+   Layout rule: use LOGICAL utilities only (ms-/me-/ps-/pe-/start-/end-,
+   text-start/text-end) so every screen mirrors automatically in Arabic.
+   ============================================================================= */
+
+@theme {
+  --font-sans: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic-stack: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef1fd;
+  --color-brand-100: #dde3fb;
+  --color-brand-200: #bcc7f6;
+  --color-brand-300: #8f9fef;
+  --color-brand-400: #6074e4;
+  --color-brand-500: #3d53d6;
+  --color-brand-600: #2b3fbf;
+  --color-brand-700: #24339b;
+  --color-brand-800: #212d7c;
+  --color-brand-900: #1f2a63;
+  --color-brand-950: #141a3b;
+
+  --color-accent-50: #fdf5ec;
+  --color-accent-100: #fae7d2;
+  --color-accent-200: #f4cba0;
+  --color-accent-300: #eca96a;
+  --color-accent-400: #e68f45;
+  --color-accent-500: #e0782f;
+  --color-accent-600: #c45d22;
+  --color-accent-700: #a2461f;
+  --color-accent-800: #833920;
+  --color-accent-900: #6b301d;
+
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #128c7e;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+  --radius-dialog: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-raised: 0 4px 12px rgb(15 23 42 / 0.08), 0 2px 4px rgb(15 23 42 / 0.04);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Arabic: dedicated font and a more generous line height */
+html[lang="ar"] body {
+  font-family: var(--font-arabic-stack);
+  line-height: 1.7;
+}
+
+/* Numbers align in tables and prices */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

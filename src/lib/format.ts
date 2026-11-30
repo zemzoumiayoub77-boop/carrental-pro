@@ -1,0 +1,43 @@
+import { COMPANY_TIMEZONE, intlLocale, type Locale } from "@/i18n/config";
+import type { I18nText } from "@/types/database";
+
+/** 1 250 MAD / ١٬٢٥٠ is avoided: Morocco uses Western digits in Arabic. */
+export function formatMoney(amount: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale[locale], {
+    style: "currency",
+    currency: "MAD",
+    maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+  }).format(amount);
+}
+
+export function formatNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale[locale]).format(value);
+}
+
+/** Dates are always shown in the company's timezone, wherever the viewer is. */
+export function formatDate(
+  value: string | Date,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" },
+): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], { timeZone: COMPANY_TIMEZONE, ...options }).format(
+    typeof value === "string" ? new Date(value) : value,
+  );
+}
+
+export function formatDateTime(value: string | Date, locale: Locale): string {
+  return formatDate(value, locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+/** Pick the translation for a jsonb {fr, ar, en} value, falling back to French. */
+export function localized(text: I18nText | null | undefined, locale: Locale): string {
+  if (!text) return "";
+  return text[locale]?.trim() || text.fr;
+}
+
+/** wa.me link with a prefilled message. Phone in E.164 (+212…). */
+export function whatsappLink(phoneE164: string, message?: string): string {
+  const digits = phoneE164.replace(/\D/g, "");
+  const query = message ? `?text=${encodeURIComponent(message)}` : "";
+  return `https://wa.me/${digits}${query}`;
+}

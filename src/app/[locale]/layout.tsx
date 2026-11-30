@@ -1,0 +1,54 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { localeDirection, locales } from "@/i18n/config";
+import { getLocale, getT } from "@/i18n/server";
+import { site } from "@/config/site";
+import "../globals.css";
+
+const latin = Inter({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+  display: "swap",
+});
+
+export async function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getT();
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    title: { default: t("meta.title"), template: `%s · ${site.name}` },
+    description: t("meta.description"),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { fr: "/fr", ar: "/ar", en: "/en", "x-default": "/fr" },
+    },
+    openGraph: {
+      type: "website",
+      siteName: site.name,
+      title: t("meta.title"),
+      description: t("meta.description"),
+      locale: locale === "ar" ? "ar_MA" : locale === "fr" ? "fr_MA" : "en_GB",
+    },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#2b3fbf",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = await getLocale();
+  return (
+    <html lang={locale} dir={localeDirection[locale]} className={`${latin.variable} ${arabic.variable}`}>
+      <body className="min-h-dvh bg-white text-slate-900 antialiased">{children}</body>
+    </html>
+  );
+}
