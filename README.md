@@ -13,8 +13,9 @@ Car rental website and fleet management platform for a Moroccan rental company
 | 0 — Foundations | Next.js, Tailwind design tokens, fr/ar/en with RTL, security headers, lint/test tooling | ✅ Done |
 | 1 — Database & auth | Schema, RLS, booking functions, double-booking protection, audit, storage, demo data, staff login, 2FA, password reset | ✅ Done |
 | 2 — Fleet admin | Vehicles, photos, categories, locations, extras, seasonal prices | ✅ Done |
-| 3 — Public website | Home, fleet, vehicle pages, SEO, WhatsApp | Next |
-| 4–7 | Reservation flow, operations, dashboard, hardening & launch | Planned |
+| 3 — Public website | Home, fleet search, vehicle pages, info & legal pages, SEO, WhatsApp | ✅ Done |
+| 4 — Reservation flow | Online request form, live quote, notifications | Next |
+| 5–7 | Operations, dashboard, hardening & launch | Planned |
 
 ## Getting started
 

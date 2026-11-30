@@ -20,7 +20,9 @@
     "fleet": "Notre flotte",
     "about": "À propos",
     "contact": "Contact",
-    "reserve": "Réserver"
+    "reserve": "Réserver",
+    "faq": "FAQ",
+    "menu": "Menu"
   },
   "home": {
     "eyebrow": "Location de voitures au Maroc",
@@ -38,7 +40,19 @@
     "stepsTitle": "Réserver en 3 étapes",
     "step1": "Choisissez vos dates et votre véhicule",
     "step2": "Envoyez votre demande en 2 minutes",
-    "step3": "Recevez la confirmation par WhatsApp"
+    "step3": "Recevez la confirmation par WhatsApp",
+    "searchTitle": "Trouvez votre voiture",
+    "from": "Départ",
+    "to": "Retour",
+    "category": "Catégorie",
+    "anyCategory": "Toutes",
+    "search": "Voir les voitures disponibles",
+    "featuredTitle": "Nos voitures les plus demandées",
+    "featuredAll": "Voir toute la flotte",
+    "categoriesTitle": "Pour chaque besoin",
+    "locationsTitle": "Où récupérer votre voiture",
+    "ctaTitle": "Une question ? Écrivez-nous.",
+    "ctaText": "Notre équipe répond sur WhatsApp 7j/7, en français, en arabe et en anglais."
   },
   "whatsapp": {
     "floating": "Discuter sur WhatsApp",
@@ -52,7 +66,8 @@
     "weekdays": "Lun – Sam : 08h30 – 20h00",
     "sunday": "Dimanche : 10h00 – 18h00",
     "airport": "Aéroport : 24h/24 sur réservation",
-    "staff": "Espace équipe"
+    "staff": "Espace équipe",
+    "links": "Informations"
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -412,6 +427,209 @@
       "discountExists": "Une remise existe déjà pour cette durée.",
       "endBeforeStart": "La date de fin doit être après la date de début.",
       "minDaysShort": "min. {days} j"
+    }
+  },
+  "publicFleet": {
+    "title": "Notre flotte",
+    "subtitle": "Des voitures récentes et entretenues, de la citadine au monospace.",
+    "metaDescription": "Toutes nos voitures de location à Casablanca : citadines, SUV, premium et monospaces. Prix par jour, caution et équipements.",
+    "filters": "Filtrer",
+    "category": "Catégorie",
+    "transmission": "Boîte",
+    "any": "Toutes",
+    "seats": "Places minimum",
+    "from": "Départ",
+    "to": "Retour",
+    "apply": "Rechercher",
+    "reset": "Effacer",
+    "count": "{count} véhicule(s)",
+    "availableFor": "{count} véhicule(s) disponible(s) du {from} au {to} ({days} j)",
+    "none": "Aucun véhicule ne correspond. Essayez d'autres dates ou filtres, ou contactez-nous sur WhatsApp.",
+    "invalid": {
+      "format": "Dates invalides.",
+      "past": "La date de départ est passée.",
+      "order": "La date de retour doit être après la date de départ.",
+      "too_long": "Pour une location de plus de 90 jours, contactez-nous."
+    },
+    "fromPrice": "dès {price}",
+    "view": "Voir le véhicule",
+    "available": "Disponible à vos dates",
+    "soon": "Bientôt disponible",
+    "priceNote": "Prix de base par jour. Le prix exact (saison, durée, options) est calculé à la réservation."
+  },
+  "vehicle": {
+    "back": "Retour à la flotte",
+    "seats": "{count} places",
+    "doors": "{count} portes",
+    "luggage": "{count} valises",
+    "ac": "Climatisation",
+    "specs": "Caractéristiques",
+    "equipment": "Équipements",
+    "about": "À propos de ce véhicule",
+    "conditions": "Conditions",
+    "minAge": "Âge minimum : {age} ans",
+    "license": "Permis depuis {years} an(s) minimum",
+    "deposit": "Caution : {amount}",
+    "depositNote": "Restituée au retour du véhicule.",
+    "perDay": "/ jour",
+    "priceFrom": "Prix de base",
+    "discount": "−{percent} % dès {days} jours",
+    "availability": "Disponibilités",
+    "free": "Libre",
+    "busy": "Réservé",
+    "past": "Passé",
+    "book": "Réserver sur WhatsApp",
+    "ask": "Poser une question",
+    "share": "Partager",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "waBook": "Bonjour, je souhaite réserver la {vehicle}{dates}. Est-elle disponible ?",
+    "waDates": " du {from} au {to}",
+    "waAsk": "Bonjour, j'ai une question sur la {vehicle}.",
+    "unavailable": "Ce véhicule est temporairement indisponible (entretien). Découvrez nos autres voitures.",
+    "photo": "Photo {index} sur {total}",
+    "similar": "Vous aimerez aussi",
+    "onlineSoon": "La réservation en ligne arrive bientôt. En attendant, notre équipe confirme votre réservation sur WhatsApp."
+  },
+  "about": {
+    "title": "À propos",
+    "metaDescription": "Atlas Drive, loueur de voitures à Casablanca : flotte récente, prix clairs et service en français, arabe et anglais.",
+    "lead": "Une agence de location casablancaise, au service des voyageurs, des familles et des professionnels.",
+    "p1": "Nous louons des voitures récentes et régulièrement entretenues, de la citadine économique au monospace 9 places. Chaque véhicule est contrôlé et nettoyé avant chaque location.",
+    "p2": "Nous livrons à l'aéroport Mohammed V, à la gare Casa-Voyageurs et à votre hôtel, et nous restons joignables sur WhatsApp pendant toute votre location.",
+    "valuesTitle": "Nos engagements",
+    "v1Title": "Transparence",
+    "v1Text": "Le prix, la caution et les options sont annoncés avant la réservation. Pas de frais cachés.",
+    "v2Title": "Fiabilité",
+    "v2Text": "Des voitures récentes, révisées et assurées, prêtes à l'heure convenue.",
+    "v3Title": "Disponibilité",
+    "v3Text": "Une équipe qui répond rapidement, en français, en arabe et en anglais."
+  },
+  "contact": {
+    "title": "Contact",
+    "metaDescription": "Contactez Atlas Drive : WhatsApp, téléphone, e-mail et adresse de l'agence à Casablanca.",
+    "lead": "Le plus rapide : écrivez-nous sur WhatsApp. Nous répondons généralement en quelques minutes.",
+    "whatsapp": "WhatsApp",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "address": "Agence",
+    "openMap": "Ouvrir dans Google Maps",
+    "locationsTitle": "Lieux de prise en charge",
+    "free": "Gratuit",
+    "fee": "Frais : {amount}"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "metaDescription": "Documents, âge minimum, caution, livraison à l'aéroport, paiement, assurance et annulation : toutes les réponses.",
+    "lead": "Vous ne trouvez pas votre réponse ? Écrivez-nous sur WhatsApp.",
+    "items": {
+      "q1": {
+        "q": "Quels documents dois-je présenter ?",
+        "a": "Une pièce d'identité (CIN marocaine ou passeport) et un permis de conduire valide. Les résidents étrangers peuvent utiliser leur permis national ou un permis international."
+      },
+      "q2": {
+        "q": "Quel est l'âge minimum pour louer ?",
+        "a": "21 ans pour la plupart des voitures, 23 à 25 ans pour les SUV, les monospaces et la gamme premium. L'âge exact est indiqué sur chaque fiche véhicule."
+      },
+      "q3": {
+        "q": "Comment fonctionne la caution ?",
+        "a": "Une caution est demandée à la prise en charge (espèces ou carte). Son montant dépend du véhicule et figure sur sa fiche. Elle est restituée au retour, après vérification du véhicule."
+      },
+      "q4": {
+        "q": "Livrez-vous à l'aéroport ?",
+        "a": "Oui, à l'aéroport Mohammed V, à la gare Casa-Voyageurs et dans les hôtels. Les frais éventuels sont indiqués avant la réservation. Pensez à nous donner votre numéro de vol."
+      },
+      "q5": {
+        "q": "Comment payer ?",
+        "a": "Le paiement se fait à la prise en charge du véhicule, en espèces, par carte bancaire ou par virement. Aucun paiement n'est demandé pour envoyer une demande de réservation."
+      },
+      "q6": {
+        "q": "L'assurance est-elle incluse ?",
+        "a": "Une assurance de base est incluse dans le prix. L'option « Assurance tous risques » réduit votre franchise à zéro."
+      },
+      "q7": {
+        "q": "Puis-je annuler ma réservation ?",
+        "a": "Oui. Prévenez-nous le plus tôt possible sur WhatsApp ou par téléphone. Les conditions d'annulation sont précisées dans nos conditions générales de location."
+      },
+      "q8": {
+        "q": "Puis-je voyager dans tout le Maroc ?",
+        "a": "Oui, vous pouvez circuler partout au Maroc. La sortie du territoire marocain n'est pas autorisée."
+      },
+      "q9": {
+        "q": "Et le carburant ?",
+        "a": "La voiture est remise avec un niveau de carburant noté au départ ; rendez-la avec le même niveau. L'option « Plein de carburant » vous évite de refaire le plein."
+      }
+    }
+  },
+  "legal": {
+    "updated": "Dernière mise à jour : {date}",
+    "terms": {
+      "title": "Conditions générales de location",
+      "metaDescription": "Conditions générales de location de véhicules Atlas Drive.",
+      "sections": {
+        "s1": {
+          "title": "1. Objet",
+          "body": "Les présentes conditions encadrent la location de véhicules sans chauffeur par Atlas Drive. Toute réservation confirmée vaut acceptation de ces conditions."
+        },
+        "s2": {
+          "title": "2. Conducteur",
+          "body": "Le conducteur doit présenter une pièce d'identité et un permis valide, et respecter l'âge minimum et l'ancienneté de permis indiqués pour le véhicule. Tout conducteur supplémentaire doit être déclaré."
+        },
+        "s3": {
+          "title": "3. Réservation",
+          "body": "Une demande de réservation n'engage pas Atlas Drive tant qu'elle n'a pas été confirmée par notre équipe. Le prix confirmé est celui calculé au moment de la demande."
+        },
+        "s4": {
+          "title": "4. Prix, paiement et caution",
+          "body": "Le prix comprend la location pour la durée convenue, l'assurance de base et les taxes. Le paiement et la caution sont réglés à la prise en charge. La caution est restituée au retour, déduction faite des éventuels frais dus."
+        },
+        "s5": {
+          "title": "5. Utilisation du véhicule",
+          "body": "Le véhicule doit être utilisé en bon père de famille, sur le territoire marocain uniquement. Il est interdit de le sous-louer, de l'utiliser pour des courses ou du transport rémunéré."
+        },
+        "s6": {
+          "title": "6. Carburant, retard et retour",
+          "body": "Le véhicule est rendu avec le même niveau de carburant qu'au départ. Un retard de plus d'une heure peut être facturé comme un jour supplémentaire."
+        },
+        "s7": {
+          "title": "7. Sinistres et amendes",
+          "body": "Tout accident ou dommage doit être signalé immédiatement. Les amendes et contraventions survenues pendant la location sont à la charge du locataire."
+        },
+        "s8": {
+          "title": "8. Annulation",
+          "body": "Toute annulation doit être signalée le plus tôt possible. Les éventuels frais d'annulation sont communiqués lors de la confirmation de la réservation."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "metaDescription": "Comment Atlas Drive protège vos données personnelles, conformément à la loi 09-08.",
+      "sections": {
+        "s1": {
+          "title": "1. Responsable du traitement",
+          "body": "Atlas Drive traite vos données personnelles conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel."
+        },
+        "s2": {
+          "title": "2. Données collectées",
+          "body": "Nom, téléphone, e-mail, date de naissance, informations de permis de conduire et de pièce d'identité, ainsi que les détails de vos réservations."
+        },
+        "s3": {
+          "title": "3. Finalités",
+          "body": "Traiter vos réservations, établir les contrats de location, respecter nos obligations légales et vous contacter au sujet de votre location. Vos données ne sont jamais vendues."
+        },
+        "s4": {
+          "title": "4. Conservation",
+          "body": "Les données sont conservées pendant la durée nécessaire à la relation commerciale et aux obligations légales, puis supprimées. Les copies de pièces d'identité sont stockées dans un espace privé, accessible uniquement à notre équipe."
+        },
+        "s5": {
+          "title": "5. Hébergement et sécurité",
+          "body": "Les données sont hébergées chez un prestataire situé dans l'Union européenne, avec chiffrement, contrôle d'accès strict et journal des modifications."
+        },
+        "s6": {
+          "title": "6. Vos droits",
+          "body": "Vous disposez d'un droit d'accès, de rectification et d'opposition. Pour l'exercer, contactez-nous par e-mail ou sur WhatsApp. Vous pouvez également saisir la CNDP."
+        }
+      }
     }
   }
 }

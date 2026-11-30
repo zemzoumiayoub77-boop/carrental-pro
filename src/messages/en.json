@@ -20,7 +20,9 @@
     "fleet": "Our fleet",
     "about": "About",
     "contact": "Contact",
-    "reserve": "Book now"
+    "reserve": "Book now",
+    "faq": "FAQ",
+    "menu": "Menu"
   },
   "home": {
     "eyebrow": "Car rental in Morocco",
@@ -38,7 +40,19 @@
     "stepsTitle": "Book in 3 steps",
     "step1": "Pick your dates and your car",
     "step2": "Send your request in 2 minutes",
-    "step3": "Get your confirmation on WhatsApp"
+    "step3": "Get your confirmation on WhatsApp",
+    "searchTitle": "Find your car",
+    "from": "Pickup",
+    "to": "Return",
+    "category": "Category",
+    "anyCategory": "All",
+    "search": "Show available cars",
+    "featuredTitle": "Our most popular cars",
+    "featuredAll": "See the whole fleet",
+    "categoriesTitle": "A car for every need",
+    "locationsTitle": "Where to pick up your car",
+    "ctaTitle": "A question? Message us.",
+    "ctaText": "Our team answers on WhatsApp 7 days a week, in English, French and Arabic."
   },
   "whatsapp": {
     "floating": "Chat on WhatsApp",
@@ -52,7 +66,8 @@
     "weekdays": "Mon – Sat: 8:30am – 8:00pm",
     "sunday": "Sunday: 10:00am – 6:00pm",
     "airport": "Airport: 24/7 on booking",
-    "staff": "Staff area"
+    "staff": "Staff area",
+    "links": "Information"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -412,6 +427,209 @@
       "discountExists": "A discount already exists for this duration.",
       "endBeforeStart": "The end date must be after the start date.",
       "minDaysShort": "min. {days} d"
+    }
+  },
+  "publicFleet": {
+    "title": "Our fleet",
+    "subtitle": "Recent, well-maintained cars, from city cars to people carriers.",
+    "metaDescription": "All our rental cars in Casablanca: city cars, SUVs, premium and people carriers. Daily price, deposit and equipment.",
+    "filters": "Filter",
+    "category": "Category",
+    "transmission": "Gearbox",
+    "any": "All",
+    "seats": "Minimum seats",
+    "from": "Pickup",
+    "to": "Return",
+    "apply": "Search",
+    "reset": "Clear",
+    "count": "{count} vehicle(s)",
+    "availableFor": "{count} vehicle(s) available from {from} to {to} ({days} d)",
+    "none": "No matching vehicle. Try other dates or filters, or contact us on WhatsApp.",
+    "invalid": {
+      "format": "Invalid dates.",
+      "past": "The pickup date is in the past.",
+      "order": "The return date must be after the pickup date.",
+      "too_long": "For rentals longer than 90 days, please contact us."
+    },
+    "fromPrice": "from {price}",
+    "view": "View car",
+    "available": "Available on your dates",
+    "soon": "Available soon",
+    "priceNote": "Base price per day. The exact price (season, duration, extras) is calculated when you book."
+  },
+  "vehicle": {
+    "back": "Back to the fleet",
+    "seats": "{count} seats",
+    "doors": "{count} doors",
+    "luggage": "{count} suitcases",
+    "ac": "Air conditioning",
+    "specs": "Specifications",
+    "equipment": "Equipment",
+    "about": "About this car",
+    "conditions": "Conditions",
+    "minAge": "Minimum age: {age}",
+    "license": "Driving licence for at least {years} year(s)",
+    "deposit": "Deposit: {amount}",
+    "depositNote": "Refunded when the car is returned.",
+    "perDay": "/ day",
+    "priceFrom": "Base price",
+    "discount": "−{percent}% from {days} days",
+    "availability": "Availability",
+    "free": "Free",
+    "busy": "Booked",
+    "past": "Past",
+    "book": "Book on WhatsApp",
+    "ask": "Ask a question",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "waBook": "Hello, I would like to book the {vehicle}{dates}. Is it available?",
+    "waDates": " from {from} to {to}",
+    "waAsk": "Hello, I have a question about the {vehicle}.",
+    "unavailable": "This car is temporarily unavailable (maintenance). Discover our other cars.",
+    "photo": "Photo {index} of {total}",
+    "similar": "You may also like",
+    "onlineSoon": "Online booking is coming soon. Meanwhile, our team confirms your booking on WhatsApp."
+  },
+  "about": {
+    "title": "About us",
+    "metaDescription": "Atlas Drive, car rental in Casablanca: recent fleet, clear prices and service in English, French and Arabic.",
+    "lead": "A Casablanca rental company serving travellers, families and businesses.",
+    "p1": "We rent recent, regularly serviced cars, from economical city cars to 9-seat people carriers. Every car is checked and cleaned before each rental.",
+    "p2": "We deliver to Mohammed V airport, Casa-Voyageurs station and your hotel, and stay reachable on WhatsApp throughout your rental.",
+    "valuesTitle": "Our commitments",
+    "v1Title": "Transparency",
+    "v1Text": "Price, deposit and extras are shown before you book. No hidden fees.",
+    "v2Title": "Reliability",
+    "v2Text": "Recent, serviced and insured cars, ready at the agreed time.",
+    "v3Title": "Availability",
+    "v3Text": "A team that answers fast, in English, French and Arabic."
+  },
+  "contact": {
+    "title": "Contact",
+    "metaDescription": "Contact Atlas Drive: WhatsApp, phone, email and office address in Casablanca.",
+    "lead": "Fastest: message us on WhatsApp. We usually reply within minutes.",
+    "whatsapp": "WhatsApp",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Office",
+    "openMap": "Open in Google Maps",
+    "locationsTitle": "Pickup locations",
+    "free": "Free",
+    "fee": "Fee: {amount}"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "metaDescription": "Documents, minimum age, deposit, airport delivery, payment, insurance and cancellation: all the answers.",
+    "lead": "Can't find your answer? Message us on WhatsApp.",
+    "items": {
+      "q1": {
+        "q": "Which documents do I need?",
+        "a": "An ID (Moroccan national ID card or passport) and a valid driving licence. Foreign residents can use their national licence or an international driving permit."
+      },
+      "q2": {
+        "q": "What is the minimum age?",
+        "a": "21 for most cars, 23 to 25 for SUVs, people carriers and premium cars. The exact age is shown on each car's page."
+      },
+      "q3": {
+        "q": "How does the deposit work?",
+        "a": "A deposit is taken at pickup (cash or card). The amount depends on the car and is shown on its page. It is refunded at return, after the car has been checked."
+      },
+      "q4": {
+        "q": "Do you deliver to the airport?",
+        "a": "Yes: Mohammed V airport, Casa-Voyageurs station and hotels. Any fees are shown before you book. Remember to give us your flight number."
+      },
+      "q5": {
+        "q": "How do I pay?",
+        "a": "Payment is made when you pick up the car, in cash, by card or by bank transfer. No payment is needed to send a booking request."
+      },
+      "q6": {
+        "q": "Is insurance included?",
+        "a": "Basic insurance is included in the price. The \"Full insurance\" extra reduces your excess to zero."
+      },
+      "q7": {
+        "q": "Can I cancel my booking?",
+        "a": "Yes. Let us know as early as possible on WhatsApp or by phone. Cancellation terms are set out in our rental terms and conditions."
+      },
+      "q8": {
+        "q": "Can I travel anywhere in Morocco?",
+        "a": "Yes, you can drive anywhere in Morocco. Leaving Moroccan territory is not allowed."
+      },
+      "q9": {
+        "q": "What about fuel?",
+        "a": "The car is handed over with a recorded fuel level; return it with the same level. The \"Full tank\" extra saves you from refuelling."
+      }
+    }
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "terms": {
+      "title": "Rental terms and conditions",
+      "metaDescription": "Atlas Drive vehicle rental terms and conditions.",
+      "sections": {
+        "s1": {
+          "title": "1. Purpose",
+          "body": "These terms govern self-drive vehicle rentals from Atlas Drive. Any confirmed booking implies acceptance of these terms."
+        },
+        "s2": {
+          "title": "2. Driver",
+          "body": "The driver must show an ID and a valid driving licence and meet the minimum age and licence seniority shown for the car. Any additional driver must be declared."
+        },
+        "s3": {
+          "title": "3. Booking",
+          "body": "A booking request does not bind Atlas Drive until our team has confirmed it. The confirmed price is the one calculated when the request was made."
+        },
+        "s4": {
+          "title": "4. Price, payment and deposit",
+          "body": "The price includes the rental for the agreed period, basic insurance and taxes. Payment and deposit are settled at pickup. The deposit is refunded at return, less any amounts due."
+        },
+        "s5": {
+          "title": "5. Use of the car",
+          "body": "The car must be used with due care and only within Morocco. Subletting, racing and paid passenger transport are forbidden."
+        },
+        "s6": {
+          "title": "6. Fuel, delays and return",
+          "body": "The car is returned with the same fuel level as at pickup. A delay of more than one hour may be charged as an extra day."
+        },
+        "s7": {
+          "title": "7. Accidents and fines",
+          "body": "Any accident or damage must be reported immediately. Fines incurred during the rental are payable by the renter."
+        },
+        "s8": {
+          "title": "8. Cancellation",
+          "body": "Any cancellation must be notified as early as possible. Any cancellation fees are communicated when the booking is confirmed."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "metaDescription": "How Atlas Drive protects your personal data, in accordance with Moroccan Law 09-08.",
+      "sections": {
+        "s1": {
+          "title": "1. Data controller",
+          "body": "Atlas Drive processes your personal data in accordance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data."
+        },
+        "s2": {
+          "title": "2. Data collected",
+          "body": "Name, phone, email, date of birth, driving licence and ID information, and the details of your bookings."
+        },
+        "s3": {
+          "title": "3. Purposes",
+          "body": "Handling your bookings, drawing up rental contracts, meeting our legal obligations and contacting you about your rental. Your data is never sold."
+        },
+        "s4": {
+          "title": "4. Retention",
+          "body": "Data is kept for as long as the business relationship and legal obligations require, then deleted. ID copies are stored in a private area that only our team can access."
+        },
+        "s5": {
+          "title": "5. Hosting and security",
+          "body": "Data is hosted by a provider located in the European Union, with encryption, strict access control and an audit log."
+        },
+        "s6": {
+          "title": "6. Your rights",
+          "body": "You have the right to access, rectify and object. To exercise them, contact us by email or WhatsApp. You may also refer to the CNDP (Moroccan data protection authority)."
+        }
+      }
     }
   }
 }

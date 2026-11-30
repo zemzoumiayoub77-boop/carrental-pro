@@ -1,30 +1,40 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Languages } from "lucide-react";
 import { LOCALE_COOKIE, localeLabel, locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
-/** Plain links (crawlable, work without JS); remembers the choice in a cookie. */
-export function LocaleSwitcher({
-  current,
-  label,
-  className,
-}: {
-  current: Locale;
-  label: string;
-  className?: string;
-}) {
+type Props = { current: Locale; label: string; className?: string };
+
+/**
+ * Plain links (crawlable, work without JS); remembers the choice in a cookie.
+ * The current URL is only known at request time on dynamic pages, so the
+ * prerendered fallback links to each language's home page.
+ */
+export function LocaleSwitcher(props: Props) {
+  return (
+    <Suspense fallback={<Links {...props} pathFor={(l) => `/${l}`} />}>
+      <CurrentPathLinks {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentPathLinks(props: Props) {
   const pathname = usePathname();
   const rest = pathname.split("/").slice(2).join("/");
+  return <Links {...props} pathFor={(l) => `/${l}${rest ? `/${rest}` : ""}`} />;
+}
 
+function Links({ current, label, className, pathFor }: Props & { pathFor: (l: Locale) => string }) {
   return (
     <nav aria-label={label} className={cn("flex items-center gap-1", className)}>
       <Languages aria-hidden className="size-4 text-slate-500" />
       {locales.map((locale) => (
         <a
           key={locale}
-          href={`/${locale}${rest ? `/${rest}` : ""}`}
+          href={pathFor(locale)}
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current ? "true" : undefined}
