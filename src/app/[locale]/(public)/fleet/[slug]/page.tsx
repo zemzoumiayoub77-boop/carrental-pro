@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Info, Wind } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Check, Info, Wind } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate, formatMoney, localized, whatsappLink } from "@/lib/format";
 import { vehicleImageUrl } from "@/lib/storage";
@@ -60,6 +61,7 @@ export default function VehiclePage(props: PageProps<"/[locale]/fleet/[slug]">) 
 }
 
 async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slug]">) {
+  await connection(); // uses today's date (availability calendar)
   const { slug } = await params;
   const locale = await getLocale();
   const t = await getT();
@@ -90,6 +92,7 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
   const url = `${SITE}/${locale}/fleet/${v.slug}`;
   const similar = all.filter((x) => x.categoryId === v.categoryId && x.id !== v.id && x.status === "active").slice(0, 3);
   const bookable = v.status === "active";
+  const reserveHref = `/${locale}/reserve?vehicle=${v.slug}${dates.kind === "ok" ? `&from=${dates.from}&to=${dates.to}` : ""}`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -205,17 +208,23 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
             </div>
 
             {bookable && (
-              <a href={bookLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "lg" })}>
-                <WhatsAppIcon />
-                {t("vehicle.book")}
-              </a>
+              <>
+                <Link href={reserveHref} className={buttonVariants({ size: "lg" })}>
+                  <CalendarCheck aria-hidden />
+                  {t("vehicle.bookOnline")}
+                </Link>
+                <a href={bookLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp" })}>
+                  <WhatsAppIcon />
+                  {t("vehicle.bookWhatsapp")}
+                </a>
+              </>
             )}
             <a href={askLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary" })}>
               {t("vehicle.ask")}
             </a>
             <p className="flex gap-2 text-xs text-slate-500">
               <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              {t("vehicle.onlineSoon")}
+              {t("booking.noPayment")}
             </p>
             <div className="border-t border-slate-100 pt-4">
               <ShareButtons

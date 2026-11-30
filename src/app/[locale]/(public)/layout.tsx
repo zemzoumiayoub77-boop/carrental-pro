@@ -133,6 +133,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
             <ul className="space-y-2 text-sm">
               <li><Link href={`${base}/fleet`} className="hover:text-white">{t("nav.fleet")}</Link></li>
               <li><Link href={`${base}/faq`} className="hover:text-white">{t("nav.faq")}</Link></li>
+              <li><Link href={`${base}/reservation-status`} className="hover:text-white">{t("nav.track")}</Link></li>
               <li><Link href={`${base}/terms`} className="hover:text-white">{t("legal.terms.title")}</Link></li>
               <li><Link href={`${base}/privacy`} className="hover:text-white">{t("legal.privacy.title")}</Link></li>
             </ul>

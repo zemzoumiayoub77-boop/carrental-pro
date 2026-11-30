@@ -22,7 +22,8 @@
     "contact": "Contact",
     "reserve": "Réserver",
     "faq": "FAQ",
-    "menu": "Menu"
+    "menu": "Menu",
+    "track": "Suivre ma réservation"
   },
   "home": {
     "eyebrow": "Location de voitures au Maroc",
@@ -489,7 +490,9 @@
     "unavailable": "Ce véhicule est temporairement indisponible (entretien). Découvrez nos autres voitures.",
     "photo": "Photo {index} sur {total}",
     "similar": "Vous aimerez aussi",
-    "onlineSoon": "La réservation en ligne arrive bientôt. En attendant, notre équipe confirme votre réservation sur WhatsApp."
+    "onlineSoon": "La réservation en ligne arrive bientôt. En attendant, notre équipe confirme votre réservation sur WhatsApp.",
+    "bookOnline": "Réserver en ligne",
+    "bookWhatsapp": "Réserver sur WhatsApp"
   },
   "about": {
     "title": "À propos",
@@ -631,5 +634,113 @@
         }
       }
     }
+  },
+  "booking": {
+    "title": "Réserver",
+    "metaDescription": "Envoyez votre demande de réservation en 2 minutes. Prix calculé immédiatement, aucun paiement en ligne.",
+    "stepOf": "Étape {n} sur 3",
+    "steps": {
+      "dates": "Dates et lieux",
+      "extras": "Options",
+      "details": "Vos coordonnées"
+    },
+    "next": "Continuer",
+    "back": "Retour",
+    "changeVehicle": "Changer de véhicule",
+    "from": "Date de départ",
+    "fromTime": "Heure",
+    "to": "Date de retour",
+    "toTime": "Heure",
+    "pickup": "Lieu de prise en charge",
+    "dropoff": "Lieu de restitution",
+    "differentReturn": "Restituer le véhicule dans un autre lieu",
+    "flight": "Numéro de vol",
+    "flightHint": "Pour vous attendre même en cas de retard (ex. AT205).",
+    "extrasHint": "Facultatif. Vous pourrez aussi en parler avec notre équipe.",
+    "noExtras": "Aucune option disponible.",
+    "decrease": "Retirer",
+    "increase": "Ajouter",
+    "fullName": "Nom complet",
+    "phone": "Téléphone (WhatsApp de préférence)",
+    "phoneHint": "Ex. 06 61 12 34 56 ou +33 6 12 34 56 78",
+    "email": {
+      "customerSubject": "Demande de réservation reçue — {reference}",
+      "customerIntro": "Bonjour {name}, nous avons bien reçu votre demande de réservation :",
+      "customerNext": "Notre équipe vérifie la disponibilité et vous confirme très vite. Aucun paiement n'est demandé avant la prise en charge du véhicule.",
+      "staffSubject": "Nouvelle demande {reference} — {vehicle}",
+      "staffIntro": "Une nouvelle demande de réservation vient d'arriver sur le site.",
+      "staffCta": "Ouvrir le tableau de bord"
+    },
+    "emailHint": "Facultatif — pour recevoir le récapitulatif.",
+    "dob": "Date de naissance",
+    "license": "Date d'obtention du permis",
+    "licenseHint": "Facultatif, mais accélère la confirmation.",
+    "nationality": "Nationalité",
+    "message": "Message pour l'agence",
+    "messagePlaceholder": "Siège bébé, livraison à l'hôtel, question…",
+    "consentBefore": "J'accepte les",
+    "consentTerms": "conditions générales de location",
+    "consentAnd": "et la",
+    "consentPrivacy": "politique de confidentialité",
+    "submit": "Envoyer ma demande",
+    "submitting": "Envoi en cours…",
+    "noPayment": "Aucun paiement maintenant : vous réglez à la prise en charge du véhicule.",
+    "quote": {
+      "title": "Votre devis",
+      "loading": "Calcul du prix…",
+      "chooseDates": "Choisissez vos dates pour voir le prix exact.",
+      "days": "{count} jour(s) de location",
+      "rental": "Location",
+      "discount": "Remise longue durée (−{percent} %)",
+      "extras": "Options",
+      "fees": "Frais de livraison",
+      "total": "Total",
+      "deposit": "Caution (restituée au retour)",
+      "unavailable": "Ce véhicule n'est pas disponible à ces dates.",
+      "seeOthers": "Voir les véhicules disponibles",
+      "perDayAverage": "soit {price} / jour"
+    },
+    "summary": {
+      "reference": "Référence",
+      "vehicle": "Véhicule",
+      "pickup": "Départ",
+      "return": "Retour",
+      "total": "Total estimé",
+      "deposit": "Caution",
+      "status": "Statut"
+    },
+    "success": {
+      "title": "Demande envoyée !",
+      "lead": "Merci {name}, votre demande est bien reçue.",
+      "next": "Notre équipe vérifie la disponibilité et vous confirme par WhatsApp ou par téléphone, généralement en moins d'une heure (08h30 – 20h00).",
+      "whatsapp": "Envoyer ma référence sur WhatsApp",
+      "waMessage": "Bonjour, je viens d'envoyer la demande de réservation {reference}.",
+      "track": "Suivre ma demande",
+      "generic": "Votre demande a bien été reçue. Conservez votre numéro de référence :",
+      "home": "Retour à l'accueil"
+    },
+    "status": {
+      "title": "Suivre ma réservation",
+      "metaDescription": "Consultez le statut de votre demande de réservation avec votre référence et votre téléphone.",
+      "lead": "Saisissez votre référence (ex. CRP-7K3QX9) et le numéro de téléphone utilisé pour la demande.",
+      "reference": "Référence",
+      "phone": "Téléphone",
+      "submit": "Vérifier",
+      "notFound": "Aucune réservation ne correspond à ces informations.",
+      "hello": "Bonjour {name}, voici votre réservation :",
+      "explain": {
+        "pending": "Votre demande est en cours de vérification par notre équipe.",
+        "confirmed": "Votre réservation est confirmée. À bientôt !",
+        "rejected": "Nous ne pouvons malheureusement pas honorer cette demande. Contactez-nous pour une alternative.",
+        "cancelled": "Cette réservation a été annulée.",
+        "active": "Location en cours. Bonne route !",
+        "completed": "Location terminée. Merci de votre confiance !",
+        "no_show": "Le véhicule n'a pas été récupéré à la date prévue."
+      }
+    },
+    "errors": {
+      "captcha": "La vérification anti-robot a échoué. Rechargez la page et réessayez."
+    },
+    "emailField": "E-mail"
   }
 }

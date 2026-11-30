@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getT } from "@/i18n/server";
@@ -37,6 +38,7 @@ export default async function FleetPage({ searchParams }: PageProps<"/[locale]/f
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
 async function FleetResults({ searchParams }: { searchParams: PageProps<"/[locale]/fleet">["searchParams"] }) {
+  await connection(); // date search is relative to today
   const locale = await getLocale();
   const t = await getT();
   const params = await searchParams;

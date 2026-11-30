@@ -22,7 +22,8 @@
     "contact": "Contact",
     "reserve": "Book now",
     "faq": "FAQ",
-    "menu": "Menu"
+    "menu": "Menu",
+    "track": "Track my booking"
   },
   "home": {
     "eyebrow": "Car rental in Morocco",
@@ -489,7 +490,9 @@
     "unavailable": "This car is temporarily unavailable (maintenance). Discover our other cars.",
     "photo": "Photo {index} of {total}",
     "similar": "You may also like",
-    "onlineSoon": "Online booking is coming soon. Meanwhile, our team confirms your booking on WhatsApp."
+    "onlineSoon": "Online booking is coming soon. Meanwhile, our team confirms your booking on WhatsApp.",
+    "bookOnline": "Book online",
+    "bookWhatsapp": "Book on WhatsApp"
   },
   "about": {
     "title": "About us",
@@ -631,5 +634,113 @@
         }
       }
     }
+  },
+  "booking": {
+    "title": "Book",
+    "metaDescription": "Send your booking request in 2 minutes. Price calculated instantly, no online payment.",
+    "stepOf": "Step {n} of 3",
+    "steps": {
+      "dates": "Dates and places",
+      "extras": "Extras",
+      "details": "Your details"
+    },
+    "next": "Continue",
+    "back": "Back",
+    "changeVehicle": "Change car",
+    "from": "Pickup date",
+    "fromTime": "Time",
+    "to": "Return date",
+    "toTime": "Time",
+    "pickup": "Pickup location",
+    "dropoff": "Return location",
+    "differentReturn": "Return the car to a different location",
+    "flight": "Flight number",
+    "flightHint": "So we can wait for you even if your flight is late (e.g. AT205).",
+    "extrasHint": "Optional. You can also discuss them with our team.",
+    "noExtras": "No extras available.",
+    "decrease": "Remove",
+    "increase": "Add",
+    "fullName": "Full name",
+    "phone": "Phone (WhatsApp preferred)",
+    "phoneHint": "E.g. 06 61 12 34 56 or +44 7700 900123",
+    "email": {
+      "customerSubject": "Booking request received — {reference}",
+      "customerIntro": "Hello {name}, we have received your booking request:",
+      "customerNext": "Our team is checking availability and will confirm shortly. No payment is required before you pick up the car.",
+      "staffSubject": "New request {reference} — {vehicle}",
+      "staffIntro": "A new booking request has just arrived from the website.",
+      "staffCta": "Open the dashboard"
+    },
+    "emailHint": "Optional — to receive the summary.",
+    "dob": "Date of birth",
+    "license": "Driving licence issue date",
+    "licenseHint": "Optional, but speeds up confirmation.",
+    "nationality": "Nationality",
+    "message": "Message for the office",
+    "messagePlaceholder": "Child seat, hotel delivery, question…",
+    "consentBefore": "I accept the",
+    "consentTerms": "rental terms and conditions",
+    "consentAnd": "and the",
+    "consentPrivacy": "privacy policy",
+    "submit": "Send my request",
+    "submitting": "Sending…",
+    "noPayment": "No payment now: you pay when you pick up the car.",
+    "quote": {
+      "title": "Your quote",
+      "loading": "Calculating price…",
+      "chooseDates": "Choose your dates to see the exact price.",
+      "days": "{count} rental day(s)",
+      "rental": "Rental",
+      "discount": "Long-rental discount (−{percent}%)",
+      "extras": "Extras",
+      "fees": "Delivery fees",
+      "total": "Total",
+      "deposit": "Deposit (refunded at return)",
+      "unavailable": "This car is not available on these dates.",
+      "seeOthers": "See available cars",
+      "perDayAverage": "i.e. {price} / day"
+    },
+    "summary": {
+      "reference": "Reference",
+      "vehicle": "Car",
+      "pickup": "Pickup",
+      "return": "Return",
+      "total": "Estimated total",
+      "deposit": "Deposit",
+      "status": "Status"
+    },
+    "success": {
+      "title": "Request sent!",
+      "lead": "Thank you {name}, we have received your request.",
+      "next": "Our team checks availability and confirms on WhatsApp or by phone, usually within an hour (8:30am – 8:00pm).",
+      "whatsapp": "Send my reference on WhatsApp",
+      "waMessage": "Hello, I have just sent booking request {reference}.",
+      "track": "Track my request",
+      "generic": "Your request has been received. Keep your reference number:",
+      "home": "Back to home"
+    },
+    "status": {
+      "title": "Track my booking",
+      "metaDescription": "Check the status of your booking request with your reference and phone number.",
+      "lead": "Enter your reference (e.g. CRP-7K3QX9) and the phone number used for the request.",
+      "reference": "Reference",
+      "phone": "Phone",
+      "submit": "Check",
+      "notFound": "No booking matches this information.",
+      "hello": "Hello {name}, here is your booking:",
+      "explain": {
+        "pending": "Our team is checking your request.",
+        "confirmed": "Your booking is confirmed. See you soon!",
+        "rejected": "Unfortunately we cannot accept this request. Contact us for an alternative.",
+        "cancelled": "This booking has been cancelled.",
+        "active": "Rental in progress. Have a good trip!",
+        "completed": "Rental completed. Thank you for your trust!",
+        "no_show": "The car was not collected on the planned date."
+      }
+    },
+    "errors": {
+      "captcha": "The anti-bot check failed. Reload the page and try again."
+    },
+    "emailField": "Email"
   }
 }
