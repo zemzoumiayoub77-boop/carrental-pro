@@ -101,7 +101,7 @@ async function Dashboard() {
                       )}
                     </div>
                     <p className="mt-0.5 text-sm text-slate-600">
-                      {r.vehicle} · {formatDate(r.startAt, locale)} → {formatDate(r.endAt, locale)} (
+                      {r.vehicle} · {formatDate(r.startAt, locale)} – {formatDate(r.endAt, locale)} (
                       {t("admin.dashboard.days", { count: r.days })}) · {localized(r.pickup, locale)}
                     </p>
                   </div>

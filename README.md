@@ -12,8 +12,9 @@ Car rental website and fleet management platform for a Moroccan rental company
 |---|---|---|
 | 0 — Foundations | Next.js, Tailwind design tokens, fr/ar/en with RTL, security headers, lint/test tooling | ✅ Done |
 | 1 — Database & auth | Schema, RLS, booking functions, double-booking protection, audit, storage, demo data, staff login, 2FA, password reset | ✅ Done |
-| 2 — Fleet admin | Vehicles, photos, categories, locations, extras, seasonal prices | Next |
-| 3–7 | Public site, reservation flow, operations, dashboard, hardening & launch | Planned |
+| 2 — Fleet admin | Vehicles, photos, categories, locations, extras, seasonal prices | ✅ Done |
+| 3 — Public website | Home, fleet, vehicle pages, SEO, WhatsApp | Next |
+| 4–7 | Reservation flow, operations, dashboard, hardening & launch | Planned |
 
 ## Getting started
 
@@ -65,7 +66,9 @@ For a future production project, the differences are:
 | `npm run typecheck` | Generates route types and runs TypeScript |
 | `npm run lint` | ESLint, including the **RTL rule** (no `ml-`/`mr-`/`text-left`…) and the service-role import rule |
 | `npm test` | Unit tests (Vitest): translations parity, formatting, error mapping, redirects, validation |
-| `npm run db:verify` | Replays all migrations + seed in embedded Postgres and runs 56 security/booking assertions — **no Docker needed** |
+| `npm run db:verify` | Replays all migrations + seed in embedded Postgres and runs 68 security/booking/fleet assertions — **no Docker needed** |
+| `npm run db:smoke` | Read-only checks against the hosted project in `.env.local` |
+| `npm run db:test:remote` | pgTAP suite on the hosted project, all changes rolled back (no Docker) |
 | `npm run db:test` | pgTAP suite against the local Supabase stack (Docker) |
 | `npm run db:types` | Regenerates TypeScript types from the local database |
 | `npm run check` | typecheck + lint + tests + db:verify |

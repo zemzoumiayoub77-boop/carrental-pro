@@ -35,6 +35,16 @@ export function localized(text: I18nText | null | undefined, locale: Locale): st
   return text[locale]?.trim() || text.fr;
 }
 
+/**
+ * Moroccan plates mix digits and an Arabic letter ("12345-ب-1"). The Unicode
+ * bidi algorithm would display the trailing digit before the letter
+ * ("12345-1-ب"); a left-to-right mark after each Arabic letter keeps the
+ * order as written. Display only — never store the result.
+ */
+export function formatPlate(plate: string): string {
+  return plate.replace(/([؀-ۿ])/g, "$1‎");
+}
+
 /** wa.me link with a prefilled message. Phone in E.164 (+212…). */
 export function whatsappLink(phoneE164: string, message?: string): string {
   const digits = phoneE164.replace(/\D/g, "");

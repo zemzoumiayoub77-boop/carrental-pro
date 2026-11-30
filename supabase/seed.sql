@@ -309,7 +309,9 @@ begin
         when v_end < now() then
           case when v_roll < 0.86 then 'completed' when v_roll < 0.94 then 'cancelled' else 'no_show' end
         when v_start <= now() then 'active'
-        else case when v_roll < 0.7 then 'confirmed' else 'pending' end
+        -- Requests are handled quickly: only near-term ones are still pending.
+        when v_start < now() + interval '14 days' and v_roll >= 0.75 then 'pending'
+        else 'confirmed'
       end::public.reservation_status;
 
       r := private.insert_reservation(
@@ -355,7 +357,7 @@ begin
         end if;
 
         -- A competing website request for a booked future slot (does not block)
-        if v_status = 'confirmed' and random() < 0.2 then
+        if v_status = 'confirmed' and v_start < now() + interval '21 days' and random() < 0.15 then
           select id into v_rival from public.customers
             where id <> v_customer and not is_blacklisted order by random() limit 1;
           perform private.insert_reservation(

@@ -25,6 +25,9 @@ const DB_CODES = [
   "staff_not_found",
   "customer_not_found",
   "invalid_source",
+  "vehicle_has_bookings",
+  "image_not_found",
+  "invalid_images",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];
@@ -38,8 +41,15 @@ type PgLikeError = { code?: string; message?: string; details?: string | null } 
  * Never leaks SQL details: unknown errors become a generic message
  * (and are logged server-side by the caller).
  */
-export function toUserFacingError(error: PgLikeError): UserFacingError {
+export function toUserFacingError(
+  error: PgLikeError,
+  /** Context-specific messages per SQLSTATE, e.g. { "23503": "fleet.categories.inUse" }. */
+  overrides: Partial<Record<"23P01" | "23503" | "23505", MessageKey>> = {},
+): UserFacingError {
   if (!error) return { key: "errors.generic" };
+  const override = error.code ? overrides[error.code as keyof typeof overrides] : undefined;
+  if (override) return { key: override };
+  if (error.code === "23505") return { key: "errors.duplicate" };
   if (error.code === "23P01") return { key: "errors.exclusion" };
   if (error.code === "42501") return { key: "errors.forbidden" };
   if (error.code === "P0001" && error.message && (DB_CODES as readonly string[]).includes(error.message)) {

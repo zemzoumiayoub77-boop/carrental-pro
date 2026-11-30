@@ -20,6 +20,13 @@ describe("toUserFacingError", () => {
     expect(toUserFacingError({ code: "XX000", message: "internal" })).toEqual({ key: "errors.generic" });
   });
 
+  it("uses context-specific overrides", () => {
+    expect(toUserFacingError({ code: "23P01" }, { "23P01": "fleet.pricing.seasonOverlap" })).toEqual({
+      key: "fleet.pricing.seasonOverlap",
+    });
+    expect(toUserFacingError({ code: "23505" })).toEqual({ key: "errors.duplicate" });
+  });
+
   it("maps permission errors", () => {
     expect(toUserFacingError({ code: "42501" })).toEqual({ key: "errors.forbidden" });
   });

@@ -16,6 +16,50 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   );
 }
 
+const controlClass =
+  "w-full rounded-[var(--radius-control)] border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 aria-invalid:border-red-500 disabled:bg-slate-50 disabled:text-slate-600 sm:text-sm";
+
+export function Select({ className, ...props }: React.ComponentProps<"select">) {
+  return <select className={cn(controlClass, "h-11 pe-8", className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return <textarea className={cn(controlClass, "min-h-24 py-2", className)} {...props} />;
+}
+
+export function CheckboxField({
+  name,
+  label,
+  hint,
+  defaultChecked,
+  value,
+  disabled,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultChecked?: boolean;
+  value?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] border border-slate-200 bg-white px-3 py-2.5 has-checked:border-brand-300 has-checked:bg-brand-50/60 has-disabled:cursor-default">
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        defaultChecked={defaultChecked}
+        disabled={disabled}
+        className="mt-0.5 size-4 shrink-0 accent-brand-600"
+      />
+      <span className="flex flex-col">
+        <span className="text-sm font-medium text-slate-800">{label}</span>
+        {hint && <span className="text-xs text-slate-500">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
 /** Label + control + hint/error, wired for screen readers. */
 export function Field({
   id,

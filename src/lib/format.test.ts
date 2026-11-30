@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney, localized, whatsappLink } from "./format";
+import { formatDate, formatMoney, formatPlate, localized, whatsappLink } from "./format";
 
 describe("format", () => {
   it("uses Western digits in Arabic", () => {
@@ -17,6 +17,11 @@ describe("format", () => {
   it("falls back to French for missing translations", () => {
     expect(localized({ fr: "Bonjour" }, "ar")).toBe("Bonjour");
     expect(localized({ fr: "Bonjour", ar: "مرحبا" }, "ar")).toBe("مرحبا");
+  });
+
+  it("keeps Moroccan plates in written order", () => {
+    expect(formatPlate("12345-ب-1")).toBe("12345-ب‎-1");
+    expect(formatPlate("AB-123")).toBe("AB-123");
   });
 
   it("builds wa.me links from E.164 numbers", () => {

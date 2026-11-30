@@ -299,7 +299,6 @@ export type Database = {
       locations: Table<Location, "name" | "type" | "city">;
       vehicles: Table<
         Vehicle,
-        | "slug"
         | "category_id"
         | "brand"
         | "model"
@@ -333,7 +332,26 @@ export type Database = {
           },
         ]
       >;
-      seasonal_rates: Table<SeasonalRate, "name" | "period">;
+      seasonal_rates: Table<
+        SeasonalRate,
+        "name" | "period",
+        [
+          {
+            foreignKeyName: "seasonal_rates_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicle_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seasonal_rates_vehicle_id_fkey";
+            columns: ["vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       duration_discounts: Table<DurationDiscount, "min_days" | "percent">;
       extras: Table<Extra, "code" | "name" | "price_mad" | "pricing">;
       customers: Table<Customer, "full_name" | "phone">;
@@ -412,6 +430,8 @@ export type Database = {
       };
       check_rate_limit: { Args: { p_key: string; p_max: number; p_window_seconds: number }; Returns: boolean };
       lookup_reservation: { Args: { p_reference: string; p_phone: string }; Returns: Json };
+      set_vehicle_cover: { Args: { p_image_id: string }; Returns: undefined };
+      reorder_vehicle_images: { Args: { p_vehicle_id: string; p_image_ids: string[] }; Returns: undefined };
     };
     Enums: {
       staff_role: StaffRole;
