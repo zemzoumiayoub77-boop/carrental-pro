@@ -21,8 +21,9 @@ export type BlockKind = "reservation" | "maintenance" | "other";
 export type LocationType = "agency" | "airport" | "train_station" | "hotel_delivery" | "city";
 export type ExtraPricing = "per_day" | "per_rental";
 export type DocumentType = "driver_license" | "national_id" | "passport" | "other";
-export type PaymentMethod = "cash" | "card" | "transfer";
-export type PaymentKind = "rental" | "deposit" | "deposit_refund" | "fee";
+export type PaymentMethod = "cash" | "card" | "transfer" | "other";
+export type PaymentKind = "rental" | "deposit" | "deposit_refund" | "fee" | "refund";
+export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
 
 type Rel = {
   foreignKeyName: string;
@@ -49,6 +50,9 @@ export type StaffProfile = {
   preferred_locale: string;
 } & Timestamps;
 
+/** Up to 4 free-text lines, translated (e.g. "Mon–Sat 8:30–19:00"). */
+export type OpeningHours = { lines?: I18nText[] };
+
 export type CompanySettings = {
   id: boolean;
   company_name: string;
@@ -58,7 +62,7 @@ export type CompanySettings = {
   address: I18nText;
   city: string;
   social_links: Record<string, string>;
-  opening_hours: Record<string, string>;
+  opening_hours: OpeningHours;
   currency: string;
   timezone: string;
   buffer_minutes: number;
@@ -249,7 +253,25 @@ export type Payment = {
   received_at: string;
   recorded_by: string | null;
   note: string | null;
+  receipt_number: string;
+  reference: string | null;
+  voided_at: string | null;
+  voided_by: string | null;
+  void_reason: string | null;
   created_at: string;
+};
+
+export type ReservationPaymentSummary = {
+  reservation_id: string;
+  total_mad: number;
+  deposit_mad: number;
+  paid_mad: number;
+  refunded_mad: number;
+  fees_paid_mad: number;
+  deposit_held_mad: number;
+  payments_count: number;
+  balance_mad: number;
+  payment_status: PaymentStatus;
 };
 
 export type AuditLogEntry = {
@@ -413,10 +435,49 @@ export type Database = {
           },
         ]
       >;
-      payments: Table<Payment, "reservation_id" | "kind" | "method" | "amount_mad">;
+      payments: Table<
+        Payment,
+        "reservation_id" | "kind" | "method" | "amount_mad",
+        [
+          {
+            foreignKeyName: "payments_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: false;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "staff_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_voided_by_fkey";
+            columns: ["voided_by"];
+            isOneToOne: false;
+            referencedRelation: "staff_profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       audit_log: Table<AuditLogEntry, never>;
     };
-    Views: { [_ in never]: never };
+    Views: {
+      reservation_payment_summary: {
+        Row: ReservationPaymentSummary;
+        Relationships: [
+          {
+            foreignKeyName: "reservation_payment_summary_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: true;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
     Functions: {
       is_vehicle_available: {
         Args: { p_vehicle_id: string; p_start_at: string; p_end_at: string; p_ignore_reservation_id?: string };
@@ -456,6 +517,19 @@ export type Database = {
         Returns: Reservation;
       };
       reorder_vehicle_images: { Args: { p_vehicle_id: string; p_image_ids: string[] }; Returns: undefined };
+      record_payment: { Args: { p: Json }; Returns: Payment };
+      void_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: Payment };
+      dashboard_summary: { Args: { p_months?: number }; Returns: Json };
+      payment_totals: {
+        Args: {
+          p_from: string;
+          p_to: string;
+          p_method?: PaymentMethod;
+          p_kind?: PaymentKind;
+          p_include_voided?: boolean;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       staff_role: StaffRole;

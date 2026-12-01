@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/form";
 import { EmptyState, PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/access-denied";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { getPaymentStatuses } from "@/features/payments/queries";
+import { PaymentStatusBadge } from "@/features/payments/components/payment-status-badge";
 
 export default function ReservationsPage({ searchParams }: PageProps<"/[locale]/admin/reservations">) {
   return (
@@ -36,6 +38,13 @@ async function Reservations({ searchParams }: { searchParams: PageProps<"/[local
   const page = Math.max(1, Number(one(params.page)) || 1);
   const [{ rows, total, pageSize }, counts] = await Promise.all([listReservations({ status, q, page }), countByStatus()]);
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  // Payment status only matters once a booking is agreed.
+  const payable = new Set<ReservationStatus>(["confirmed", "active", "completed"]);
+  const paymentStatuses = await getPaymentStatuses(rows.filter((r) => payable.has(r.status)).map((r) => r.id));
+  const paymentBadge = (id: string) => {
+    const ps = paymentStatuses.get(id);
+    return ps ? <PaymentStatusBadge status={ps} label={t(`payments.status.${ps}`)} /> : null;
+  };
   const base = `/${locale}/admin/reservations`;
   const href = (s?: string, p?: number) => {
     const qs = new URLSearchParams();
@@ -136,7 +145,10 @@ async function Reservations({ searchParams }: { searchParams: PageProps<"/[local
                     {formatDate(r.startAt, locale)} – {formatDate(r.endAt, locale)}
                     <span className="block text-xs text-muted">{t("admin.dashboard.days", { count: r.days })}</span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-ink tabular">{formatMoney(r.totalMad, locale)}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <p className="font-semibold text-ink tabular">{formatMoney(r.totalMad, locale)}</p>
+                    {paymentBadge(r.id)}
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{t(`sources.${r.source}`)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={r.status} label={t(`status.${r.status}`)} />
@@ -162,7 +174,10 @@ async function Reservations({ searchParams }: { searchParams: PageProps<"/[local
                   <p className="text-sm text-slate-600">
                     {r.vehicle} · {formatDate(r.startAt, locale)} – {formatDate(r.endAt, locale)}
                   </p>
-                  <p className="text-sm font-semibold text-ink tabular">{formatMoney(r.totalMad, locale)}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold text-ink tabular">{formatMoney(r.totalMad, locale)}</p>
+                    {paymentBadge(r.id)}
+                  </div>
                 </Link>
               </li>
             ))}

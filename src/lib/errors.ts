@@ -30,6 +30,17 @@ const DB_CODES = [
   "invalid_images",
   "price_override_forbidden",
   "invalid_price",
+  "invalid_payment",
+  "invalid_amount",
+  "payment_in_future",
+  "payment_not_allowed",
+  "payment_exceeds_total",
+  "refund_exceeds_paid",
+  "refund_exceeds_deposit",
+  "payment_not_found",
+  "payment_already_voided",
+  "void_breaks_balance",
+  "cannot_change_self",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];

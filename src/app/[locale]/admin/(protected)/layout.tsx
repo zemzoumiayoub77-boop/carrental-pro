@@ -26,13 +26,13 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const t = await getT();
   const base = `/${locale}/admin`;
-  const phase = (n: number) => t("admin.phase", { n });
 
   const items: AdminNavItem[] = [
     { key: "dashboard", href: base, label: t("admin.nav.dashboard") },
     { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations") },
     { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar") },
     { key: "customers", href: `${base}/customers`, label: t("admin.nav.customers") },
+    { key: "payments", href: `${base}/payments`, label: t("admin.nav.payments") },
     { key: "vehicles", href: `${base}/vehicles`, label: t("admin.nav.vehicles") },
     ...(hasRole(staff, ROLES.managers)
       ? ([
@@ -41,12 +41,13 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           { key: "locations", href: `${base}/locations`, label: t("admin.nav.locations") },
           { key: "extras", href: `${base}/extras`, label: t("admin.nav.extras") },
           { key: "pricing", href: `${base}/pricing`, label: t("admin.nav.pricing") },
+          { key: "audit", href: `${base}/audit`, label: t("admin.nav.audit") },
         ] as const)
       : []),
     ...(hasRole(staff, ROLES.owner)
       ? [
-          { key: "team", href: `${base}/team`, label: t("admin.nav.team"), phaseLabel: phase(6) } as const,
-          { key: "settings", href: `${base}/settings`, label: t("admin.nav.settings"), phaseLabel: phase(6) } as const,
+          { key: "team", href: `${base}/team`, label: t("admin.nav.team") } as const,
+          { key: "settings", href: `${base}/settings`, label: t("admin.nav.settings") } as const,
         ]
       : []),
     { key: "account", href: `${base}/account`, label: t("admin.nav.account") },
@@ -62,8 +63,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[16.5rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-ink lg:flex">
+    <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[16.5rem_1fr] print:block print:bg-white">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-ink lg:flex print:hidden">
         <div className="flex h-20 items-center border-b border-white/10 px-5">
           <Link href={base} aria-label="Hidaya Prestige Car">
             <Logo className="h-11" />
@@ -76,7 +77,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-slate-200 bg-white/90 px-4 backdrop-blur print:hidden">
           <AdminMobileNav
             items={items}
             labels={{ open: t("common.openMenu"), close: t("common.closeMenu") }}
@@ -97,7 +98,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8 print:p-0">{children}</main>
       </div>
     </div>
   );

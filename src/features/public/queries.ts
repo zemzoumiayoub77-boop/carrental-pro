@@ -28,6 +28,8 @@ export type PublicCompany = {
   social: Partial<Record<"instagram" | "facebook" | "tiktok", string>>;
   minRentalDays: number;
   minNoticeHours: number;
+  /** Opening-hours lines set by the owner; empty → the site shows its default text. */
+  hours: I18nText[];
 };
 
 export async function getCompany(): Promise<PublicCompany> {
@@ -44,11 +46,12 @@ export async function getCompany(): Promise<PublicCompany> {
     social: site.social,
     minRentalDays: 1,
     minNoticeHours: 3,
+    hours: [],
   };
   if (!isSupabaseConfigured()) return fallback;
   const { data } = await createPublicClient()
     .from("company_settings")
-    .select("company_name, phone, whatsapp_number, email, address, city, social_links, min_rental_days, min_notice_hours")
+    .select("company_name, phone, whatsapp_number, email, address, city, social_links, opening_hours, min_rental_days, min_notice_hours")
     .maybeSingle();
   if (!data) return fallback;
   return {
@@ -61,6 +64,7 @@ export async function getCompany(): Promise<PublicCompany> {
     social: data.social_links,
     minRentalDays: data.min_rental_days,
     minNoticeHours: data.min_notice_hours,
+    hours: Array.isArray(data.opening_hours?.lines) ? data.opening_hours.lines.filter((l) => l && typeof l.fr === "string") : [],
   };
 }
 

@@ -571,6 +571,101 @@ async function main() {
   );
   ok(freeDuringMaintenance.a === false, "a car in maintenance is never offered for those dates");
 
+  console.log("\nPayments and management (phase 6)");
+  const receipts = await one(
+    `select count(*)::int as n, count(distinct receipt_number)::int as d,
+            bool_and(receipt_number ~ '^RC-[0-9]{4}-[0-9]{6}$') as fmt from payments`,
+  );
+  ok(receipts.n > 0 && receipts.n === receipts.d && receipts.fmt, `existing payments numbered (${receipts.n} unique receipts)`);
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () =>
+        db.query(
+          `insert into payments (reservation_id, kind, method, amount_mad, recorded_by) values ($1, 'rental', 'cash', 10, $2)`,
+          [confirmedManual.id, AGENT],
+        ),
+      ),
+    ))?.code === "42501",
+    "payments cannot be inserted directly, only through record_payment()",
+  );
+  const pay = (who, body) =>
+    as("authenticated", staff(who), () =>
+      one(`select (p).* from (select record_payment($1) as p) x`, [{ reservation_id: confirmedManual.id, method: "cash", ...body }]),
+    );
+  const payStatus = async () =>
+    one(`select payment_status, paid_mad::float as paid, balance_mad::float as balance, deposit_held_mad::float as deposit
+           from reservation_payment_summary where reservation_id = $1`, [confirmedManual.id]);
+  const total = Number(confirmedManual.total_mad);
+  ok((await payStatus()).payment_status === "unpaid", "new booking starts unpaid");
+  const advance = await pay(AGENT, { kind: "rental", amount_mad: 500, note: "Avance, client joignable au +212 6 61 23 45 01" });
+  ok(
+    advance.recorded_by === AGENT && /^RC-\d{4}-\d{6}$/.test(advance.receipt_number) && (await payStatus()).payment_status === "partially_paid",
+    `advance recorded with receipt ${advance.receipt_number} → partially paid`,
+  );
+  ok(
+    (await err(() => pay(AGENT, { kind: "rental", amount_mad: total })))?.message === "payment_exceeds_total",
+    "rental payments cannot exceed the booking total",
+  );
+  ok(
+    (await err(() => pay(AGENT, { kind: "rental", amount_mad: 10, method: "card", note: "Carte 4111 1111 1111 1111" })))?.code === "23514",
+    "a card number in a payment note is refused by the database",
+  );
+  await pay(AGENT, { kind: "rental", amount_mad: total - 500, method: "card" });
+  const paid = await payStatus();
+  ok(paid.payment_status === "paid" && paid.balance === 0, "balance settled → paid");
+  await pay(AGENT, { kind: "deposit", amount_mad: 3000 });
+  ok(
+    (await err(() => pay(AGENT, { kind: "deposit_refund", amount_mad: 3500 })))?.message === "refund_exceeds_deposit",
+    "cannot give back more deposit than was received",
+  );
+  ok(
+    (await err(() => pay(MANAGER, { kind: "refund", amount_mad: total + 1 })))?.message === "refund_exceeds_paid",
+    "cannot refund more than was paid",
+  );
+  const refund = await pay(MANAGER, { kind: "refund", amount_mad: total, method: "transfer", reference: "VIR-2026-118" });
+  ok((await payStatus()).payment_status === "refunded", "full refund → refunded");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(AGENT), () => db.query(`select void_payment($1, 'Erreur de saisie')`, [refund.id])),
+    ))?.code === "42501",
+    "an agent cannot void a payment",
+  );
+  await as("authenticated", staff(MANAGER), () => db.query(`select void_payment($1, 'Remboursement saisi par erreur')`, [refund.id]));
+  const afterVoid = await one(`select voided_by, void_reason from payments where id = $1`, [refund.id]);
+  ok(
+    afterVoid.voided_by === MANAGER && (await payStatus()).payment_status === "paid",
+    "voided payment stays in the ledger but stops counting",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(MANAGER), () => db.query(`select void_payment($1, 'Encore')`, [refund.id])),
+    ))?.message === "payment_already_voided",
+    "a payment cannot be voided twice",
+  );
+  const summary = await as("authenticated", staff(MANAGER), () => one(`select dashboard_summary(6) as s`));
+  ok(
+    summary.s.monthly.length === 6 && summary.s.monthly.some((m) => Number(m.booked_mad) > 0) &&
+      summary.s.utilization_month >= 0 && summary.s.utilization_month <= 100,
+    `dashboard figures computed from real data (utilisation ${summary.s.utilization_month}%)`,
+  );
+  const anonSummary = await as("anon", {}, () => err(() => db.query(`select dashboard_summary(6)`)));
+  ok(anonSummary?.code === "42501", "visitors cannot read dashboard figures");
+  const anonPayments = await as("anon", {}, () => err(() => db.query(`select * from reservation_payment_summary`)));
+  ok(anonPayments?.code === "42501", "visitors cannot read payment statuses");
+  const today = (await one(`select (now() at time zone 'Africa/Casablanca')::date::text as d`)).d;
+  const totals = await as("authenticated", staff(AGENT), () =>
+    one(`select payment_totals($1::date - 1, $1::date) as t`, [today]),
+  );
+  // Today: advance + balance (rental) + 3000 deposit; the voided refund is excluded.
+  ok(
+    Number(totals.t.net_mad) >= total && Number(totals.t.deposits_in_mad) >= 3000,
+    `period totals exclude voided payments (net ${totals.t.net_mad} MAD)`,
+  );
+  const withVoided = await as("authenticated", staff(AGENT), () =>
+    one(`select payment_totals($1::date - 1, $1::date, null, 'refund', true) as t`, [today]),
+  );
+  ok(Number(withVoided.t.count) >= 1, "voided payments can still be listed on request");
+
   console.log("\nAccount security");
   await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OWNER]);
   const ownerAal1 = await as("authenticated", staff(OWNER, "aal1"), () => one(`select count(*)::int as n from customers`));
@@ -595,6 +690,13 @@ async function main() {
       as("authenticated", staff(AGENT), () => db.query(`select admin_update_staff($1, 'owner', true)`, [AGENT])),
     ))?.code === "42501",
     "only the owner manages the team",
+  );
+  await as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'owner', true)`, [AGENT]));
+  ok(
+    (await err(() =>
+      as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'manager', true)`, [OWNER])),
+    ))?.message === "cannot_change_self",
+    "an owner cannot change their own role or deactivate themselves",
   );
 
   console.log(`\n${passes} passed, ${failures} failed`);

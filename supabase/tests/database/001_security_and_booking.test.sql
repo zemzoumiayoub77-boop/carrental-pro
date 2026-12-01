@@ -2,7 +2,7 @@
 -- Mirrors the most critical assertions of scripts/db/verify.mjs.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(20);
 
 -- Every public table has RLS enabled
 select is(
@@ -73,6 +73,30 @@ select throws_ok(
   '42501', null, 'agent cannot create maintenance blocks');
 select throws_ok($$ select public.admin_update_staff(auth.uid(), 'owner', true) $$,
   '42501', null, 'only the owner manages the team');
+
+-- Payments (phase 6): written only through record_payment(), no card data
+select throws_ok(
+  $$ insert into public.payments (reservation_id, kind, method, amount_mad, recorded_by)
+     values ((select r1 from t_req), 'rental', 'cash', 10, auth.uid()) $$,
+  '42501', null, 'payments cannot be inserted directly');
+select is(
+  (select (public.record_payment(jsonb_build_object(
+     'reservation_id', r1, 'kind', 'rental', 'method', 'cash', 'amount_mad', 100))).kind from t_req),
+  'rental'::public.payment_kind, 'agent records a payment');
+select is(
+  (select payment_status from public.reservation_payment_summary where reservation_id = (select r1 from t_req)),
+  'partially_paid', 'payment status follows the ledger');
+select throws_ok(
+  $$ select public.record_payment(jsonb_build_object('reservation_id', (select r1 from t_req), 'kind', 'rental',
+       'method', 'card', 'amount_mad', 10, 'note', '4111 1111 1111 1111')) $$,
+  '23514', null, 'card numbers are refused');
+select throws_ok(
+  $$ select public.void_payment((select id from public.payments where reservation_id = (select r1 from t_req) limit 1), 'Erreur') $$,
+  '42501', null, 'agent cannot void a payment');
+
+reset role;
+set local role anon;
+select throws_ok($$ select public.dashboard_summary(6) $$, '42501', null, 'visitors cannot read dashboard figures');
 
 select * from finish();
 rollback;

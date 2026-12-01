@@ -103,3 +103,49 @@ export async function getDashboardData() {
     requests,
   };
 }
+
+export type DashboardFinance = {
+  monthly: { month: string; bookings: number; rentalDays: number; bookedMad: number; collectedMad: number }[];
+  sources: { source: string; bookings: number; bookedMad: number }[];
+  topVehicles: { vehicleId: string; label: string; rentalDays: number; bookedMad: number }[];
+  utilizationMonth: number;
+  toCollectMad: number;
+  depositsHeldMad: number;
+};
+
+/**
+ * Money and activity figures for managers, computed by the database from
+ * real bookings and payments (dashboard_summary). Never estimated.
+ */
+export async function getDashboardFinance(months = 6): Promise<DashboardFinance> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("dashboard_summary", { p_months: months });
+  if (error) throw new Error(`dashboard_summary: ${error.message}`);
+  const d = data as {
+    monthly: { month: string; bookings: number; rental_days: number; booked_mad: number; collected_mad: number }[];
+    sources: { source: string; bookings: number; booked_mad: number }[];
+    top_vehicles: { vehicle_id: string; label: string; rental_days: number; booked_mad: number }[];
+    utilization_month: number | null;
+    to_collect_mad: number;
+    deposits_held_mad: number;
+  };
+  return {
+    monthly: d.monthly.map((m) => ({
+      month: m.month,
+      bookings: Number(m.bookings),
+      rentalDays: Number(m.rental_days),
+      bookedMad: Number(m.booked_mad),
+      collectedMad: Number(m.collected_mad),
+    })),
+    sources: d.sources.map((s) => ({ source: s.source, bookings: Number(s.bookings), bookedMad: Number(s.booked_mad) })),
+    topVehicles: d.top_vehicles.map((v) => ({
+      vehicleId: v.vehicle_id,
+      label: v.label,
+      rentalDays: Number(v.rental_days),
+      bookedMad: Number(v.booked_mad),
+    })),
+    utilizationMonth: Number(d.utilization_month ?? 0),
+    toCollectMad: Number(d.to_collect_mad),
+    depositsHeldMad: Number(d.deposits_held_mad),
+  };
+}

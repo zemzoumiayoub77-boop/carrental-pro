@@ -136,7 +136,9 @@
       "categories": "Categories",
       "locations": "Locations",
       "extras": "Extras",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "payments": "Payments",
+      "audit": "Activity log"
     },
     "dashboard": {
       "greeting": "Hello {name}",
@@ -150,7 +152,27 @@
       "noPending": "No pending requests. You're all caught up.",
       "fleetAvailable": "{count} of {total} cars available",
       "days": "{count} d",
-      "blacklisted": "Blacklisted customer"
+      "blacklisted": "Blacklisted customer",
+      "finance": "Finance",
+      "bookedMonth": "Booked this month",
+      "collectedMonth": "Collected this month",
+      "toCollect": "Still to collect",
+      "toCollectHint": "Ongoing or finished rentals not fully paid",
+      "depositsHeld": "Deposits held",
+      "utilizationMonth": "Utilisation this month",
+      "utilizationHint": "Rented days (confirmed, ongoing, finished) / available days of the active fleet",
+      "monthlyTitle": "Last 6 months",
+      "monthlyHint": "Booked: value of confirmed rentals by pickup month. Collected: payments received, refunds deducted.",
+      "booked": "Booked",
+      "collected": "Collected",
+      "sourcesTitle": "Where bookings come from (6 months)",
+      "topVehiclesTitle": "Top earning vehicles (6 months)",
+      "noData": "Not enough data for this chart yet.",
+      "tableView": "Show the figures",
+      "month": "Month",
+      "bookings": "Bookings",
+      "rentalDays": "Rented days",
+      "bookingsCount": "{count} booking(s)"
     },
     "accessDenied": "Access denied",
     "accessDeniedText": "Your role does not allow opening this page. Contact the owner if you think this is a mistake.",
@@ -204,7 +226,19 @@
     "invalid_images": "Invalid photo list. Reload the page.",
     "duplicate": "This value already exists (duplicate plate number or name).",
     "price_override_forbidden": "Only the owner and the manager can change the price.",
-    "invalid_price": "Invalid price or discount (the discount cannot exceed the rental price)."
+    "invalid_price": "Invalid price or discount (the discount cannot exceed the rental price).",
+    "invalid_payment": "Invalid payment. Check the type and the payment method.",
+    "invalid_amount": "Invalid amount.",
+    "payment_in_future": "The date received cannot be in the future.",
+    "payment_not_allowed": "This kind of payment is not possible for a booking in this state.",
+    "payment_exceeds_total": "This amount is more than the balance due ({value} MAD).",
+    "refund_exceeds_paid": "You cannot refund more than was paid ({value} MAD).",
+    "refund_exceeds_deposit": "You cannot return more than the deposit held ({value} MAD).",
+    "payment_not_found": "Payment not found.",
+    "payment_already_voided": "This payment is already voided.",
+    "void_breaks_balance": "Voiding this payment would make the balance negative: void the related refund first.",
+    "cannot_change_self": "You cannot change your own role or deactivate your own account.",
+    "cardData": "Never enter a bank card number."
   },
   "notFound": {
     "title": "Page not found",
@@ -975,5 +1009,240 @@
     "past": "Finished",
     "current": "Ongoing",
     "upcoming": "Upcoming"
+  },
+  "payments": {
+    "title": "Payments",
+    "subtitle": "Payments recorded by the team. No online payment is active.",
+    "status": {
+      "unpaid": "Unpaid",
+      "partially_paid": "Partly paid",
+      "paid": "Paid",
+      "refunded": "Refunded"
+    },
+    "kinds": {
+      "rental": "Rental",
+      "deposit": "Deposit received",
+      "deposit_refund": "Deposit returned",
+      "fee": "Extra charges",
+      "refund": "Refund"
+    },
+    "methods": {
+      "cash": "Cash",
+      "card": "Card (agency terminal)",
+      "transfer": "Bank transfer",
+      "other": "Other"
+    },
+    "fields": {
+      "kind": "Type",
+      "method": "Payment method",
+      "amount": "Amount (MAD)",
+      "receivedAt": "Received on",
+      "time": "Time",
+      "reference": "Reference (transfer, cheque…)",
+      "note": "Note"
+    },
+    "cardWarning": "Never enter a card number or security code. Card payments are taken on the agency terminal: only the amount is recorded here.",
+    "record": "Record a payment",
+    "recorded": "Payment recorded.",
+    "total": "Rental total",
+    "paid": "Paid",
+    "balance": "Balance due",
+    "depositHeld": "Deposit held",
+    "refunded": "Refunded",
+    "fees": "Charges collected",
+    "none": "No payment recorded.",
+    "receipt": "Receipt",
+    "receiptNumber": "Receipt no.",
+    "recordedBy": "Recorded by",
+    "void": "Void this payment",
+    "voidReason": "Reason for voiding",
+    "voidReasonPlaceholder": "e.g. wrong amount entered",
+    "voidSubmit": "Confirm",
+    "voided": "Voided",
+    "voidedBy": "Voided by {name} on {date}: {reason}",
+    "voidedDone": "Payment voided. It stays visible in the history.",
+    "managersOnlyVoid": "Only the owner and managers can void a payment.",
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "method": "Method",
+      "kind": "Type",
+      "all": "All",
+      "apply": "Filter",
+      "showVoided": "Include voided payments"
+    },
+    "totalsTitle": "Totals for the period",
+    "net": "Net collected (excluding deposits)",
+    "depositsIn": "Deposits received",
+    "depositsOut": "Deposits returned",
+    "count": "{count} payment(s)",
+    "empty": "No payment in this period.",
+    "columns": {
+      "date": "Date",
+      "receipt": "Receipt",
+      "reservation": "Booking",
+      "customer": "Customer",
+      "kind": "Type",
+      "method": "Method",
+      "amount": "Amount",
+      "by": "Recorded by"
+    },
+    "receiptDoc": {
+      "title": "Payment receipt",
+      "notInvoice": "This receipt confirms a payment received. It is not an invoice.",
+      "print": "Print",
+      "back": "Back to the booking",
+      "receivedFrom": "Received from",
+      "forReservation": "Booking",
+      "period": "From {from} to {to}",
+      "vehicle": "Vehicle",
+      "signature": "Signature and stamp",
+      "voidedBanner": "PAYMENT VOIDED — {reason}"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "subtitle": "Invite your colleagues and choose what each person can do.",
+    "invite": {
+      "title": "Invite a member",
+      "name": "Full name",
+      "email": "E-mail address",
+      "role": "Role",
+      "submit": "Create invitation"
+    },
+    "roleHints": {
+      "owner": "Full access: team, settings, finance.",
+      "manager": "Fleet, prices, maintenance, voiding payments, activity log.",
+      "agent": "Bookings, customers and payments."
+    },
+    "link": {
+      "title": "Invitation link for {name}",
+      "help": "Send this personal link to the person you invited (WhatsApp, SMS…). It lets them choose a password and expires after one hour. Never post it publicly.",
+      "emailNotice": "Automatic invitation e-mails are not active yet (they will be with Resend in phase 7). Send the link yourself.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "whatsapp": "Send on WhatsApp",
+      "whatsappMessage": "Hello {name}, here is your personal link to join the {company} staff area: {link}"
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invitation pending",
+      "inactive": "Deactivated"
+    },
+    "columns": {
+      "member": "Member",
+      "role": "Role",
+      "status": "Status",
+      "lastSignIn": "Last sign-in"
+    },
+    "never": "Never",
+    "you": "you",
+    "actions": {
+      "saveRole": "Save",
+      "deactivate": "Deactivate",
+      "deactivateConfirm": "Deactivate this account? The person immediately loses access to the staff area.",
+      "reactivate": "Reactivate",
+      "resend": "New link",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this invitation? The link you sent will stop working."
+    },
+    "done": {
+      "invited": "Invitation created.",
+      "roleSaved": "Role saved.",
+      "deactivated": "Account deactivated.",
+      "reactivated": "Account reactivated.",
+      "revoked": "Invitation revoked.",
+      "resent": "New link created. The previous one no longer works."
+    },
+    "errors": {
+      "emailTaken": "This e-mail address already belongs to an account.",
+      "alreadyJoined": "This person has already activated their account: no new link needed.",
+      "cannotRevokeJoined": "This member has already activated their account: deactivate it instead.",
+      "inviteFailed": "The invitation could not be created. Please try again."
+    }
+  },
+  "settings": {
+    "title": "Company settings",
+    "subtitle": "Shown on the public website and used by the online booking rules.",
+    "sections": {
+      "company": "Company",
+      "social": "Social media",
+      "hours": "Opening hours",
+      "rules": "Booking rules"
+    },
+    "fields": {
+      "name": "Company name",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Contact e-mail",
+      "city": "City",
+      "address": "Address",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "hoursLine": "Line {n}",
+      "minDays": "Minimum rental (days)",
+      "maxDays": "Maximum rental (days)",
+      "notice": "Minimum notice before pickup (hours)",
+      "buffer": "Preparation time between rentals (minutes)",
+      "maxPending": "Maximum pending requests per customer",
+      "deposit": "Default deposit (MAD)"
+    },
+    "hints": {
+      "phone": "International format, e.g. +212612345678",
+      "social": "Full profile address (https://…). Leave empty to hide.",
+      "hours": "e.g. “Monday – Saturday: 8:30 – 19:00”. Leave a line empty to hide it. With no line at all, the website shows the default hours.",
+      "rules": "Apply immediately to new requests from the website and the agency."
+    },
+    "saved": "Settings saved. The public website is updated.",
+    "invalidUrl": "Invalid address: it must start with https:// and lead to {network}.",
+    "maxBelowMin": "Must be greater than or equal to the minimum rental."
+  },
+  "audit": {
+    "title": "Activity log",
+    "subtitle": "Every change, recorded automatically by the database. Read-only.",
+    "filters": {
+      "entity": "Item",
+      "all": "All",
+      "action": "Operation",
+      "actor": "Author",
+      "from": "From",
+      "to": "To",
+      "apply": "Filter",
+      "reset": "Clear"
+    },
+    "actions": {
+      "INSERT": "Created",
+      "UPDATE": "Changed",
+      "DELETE": "Deleted"
+    },
+    "entities": {
+      "reservations": "Booking",
+      "customers": "Customer",
+      "vehicles": "Vehicle",
+      "payments": "Payment",
+      "availability_blocks": "Calendar block",
+      "staff_profiles": "Team member",
+      "company_settings": "Settings",
+      "vehicle_categories": "Category",
+      "locations": "Location",
+      "extras": "Extra",
+      "seasonal_rates": "Seasonal price",
+      "duration_discounts": "Length discount",
+      "vehicle_images": "Vehicle photo",
+      "customer_documents": "Customer document"
+    },
+    "system": "System / website",
+    "deletedUser": "Deleted user",
+    "changed": "{count} field(s) changed",
+    "created": "New item",
+    "removed": "Item deleted",
+    "details": "Details",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "empty": "No activity for these filters.",
+    "open": "Open",
+    "count": "{count} entr(ies)"
   }
 }

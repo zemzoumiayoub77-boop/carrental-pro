@@ -136,7 +136,9 @@
       "categories": "Catégories",
       "locations": "Lieux",
       "extras": "Options",
-      "maintenance": "Entretien"
+      "maintenance": "Entretien",
+      "payments": "Paiements",
+      "audit": "Journal d'activité"
     },
     "dashboard": {
       "greeting": "Bonjour {name}",
@@ -150,7 +152,27 @@
       "noPending": "Aucune demande en attente. Tout est à jour.",
       "fleetAvailable": "{count} véhicules disponibles sur {total}",
       "days": "{count} j",
-      "blacklisted": "Client sur liste noire"
+      "blacklisted": "Client sur liste noire",
+      "finance": "Finances",
+      "bookedMonth": "Réservé ce mois",
+      "collectedMonth": "Encaissé ce mois",
+      "toCollect": "Reste à encaisser",
+      "toCollectHint": "Locations en cours ou terminées non soldées",
+      "depositsHeld": "Cautions détenues",
+      "utilizationMonth": "Occupation du mois",
+      "utilizationHint": "Jours loués (confirmés, en cours, terminés) / jours disponibles de la flotte active",
+      "monthlyTitle": "Activité des 6 derniers mois",
+      "monthlyHint": "Réservé : montant des locations confirmées par mois de départ. Encaissé : paiements reçus, remboursements déduits.",
+      "booked": "Réservé",
+      "collected": "Encaissé",
+      "sourcesTitle": "Origine des réservations (6 mois)",
+      "topVehiclesTitle": "Véhicules les plus rentables (6 mois)",
+      "noData": "Pas encore assez de données pour ce graphique.",
+      "tableView": "Voir les chiffres",
+      "month": "Mois",
+      "bookings": "Réservations",
+      "rentalDays": "Jours loués",
+      "bookingsCount": "{count} réservation(s)"
     },
     "accessDenied": "Accès refusé",
     "accessDeniedText": "Votre rôle ne permet pas d'ouvrir cette page. Contactez le propriétaire si vous pensez que c'est une erreur.",
@@ -204,7 +226,19 @@
     "invalid_images": "Liste de photos invalide. Rechargez la page.",
     "duplicate": "Cette valeur existe déjà (immatriculation ou nom en double).",
     "price_override_forbidden": "Seuls le propriétaire et le gérant peuvent modifier le prix.",
-    "invalid_price": "Prix ou remise invalide (la remise ne peut pas dépasser le prix de location)."
+    "invalid_price": "Prix ou remise invalide (la remise ne peut pas dépasser le prix de location).",
+    "invalid_payment": "Paiement invalide. Vérifiez le type et le mode de paiement.",
+    "invalid_amount": "Montant invalide.",
+    "payment_in_future": "La date de réception ne peut pas être dans le futur.",
+    "payment_not_allowed": "Ce type de paiement n'est pas possible pour une réservation dans cet état.",
+    "payment_exceeds_total": "Ce montant dépasse le reste à payer ({value} MAD).",
+    "refund_exceeds_paid": "Impossible de rembourser plus que ce qui a été payé ({value} MAD).",
+    "refund_exceeds_deposit": "Impossible de rendre plus que la caution détenue ({value} MAD).",
+    "payment_not_found": "Paiement introuvable.",
+    "payment_already_voided": "Ce paiement est déjà annulé.",
+    "void_breaks_balance": "Annuler ce paiement rendrait le solde négatif : annulez d'abord le remboursement correspondant.",
+    "cannot_change_self": "Vous ne pouvez pas modifier votre propre rôle ni désactiver votre compte.",
+    "cardData": "Ne saisissez jamais de numéro de carte bancaire."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -975,5 +1009,240 @@
     "past": "Terminé",
     "current": "En cours",
     "upcoming": "À venir"
+  },
+  "payments": {
+    "title": "Paiements",
+    "subtitle": "Encaissements enregistrés manuellement par l'équipe. Aucun paiement en ligne n'est actif.",
+    "status": {
+      "unpaid": "Non payé",
+      "partially_paid": "Partiellement payé",
+      "paid": "Payé",
+      "refunded": "Remboursé"
+    },
+    "kinds": {
+      "rental": "Location",
+      "deposit": "Caution reçue",
+      "deposit_refund": "Caution rendue",
+      "fee": "Frais supplémentaires",
+      "refund": "Remboursement"
+    },
+    "methods": {
+      "cash": "Espèces",
+      "card": "Carte (terminal de l'agence)",
+      "transfer": "Virement",
+      "other": "Autre"
+    },
+    "fields": {
+      "kind": "Type",
+      "method": "Mode de paiement",
+      "amount": "Montant (MAD)",
+      "receivedAt": "Reçu le",
+      "time": "Heure",
+      "reference": "Référence (virement, chèque…)",
+      "note": "Note"
+    },
+    "cardWarning": "Ne saisissez jamais de numéro de carte bancaire ni de code de sécurité. Les paiements par carte se font sur le terminal de l'agence : seul le montant est enregistré ici.",
+    "record": "Enregistrer un paiement",
+    "recorded": "Paiement enregistré.",
+    "total": "Total de la location",
+    "paid": "Payé",
+    "balance": "Reste à payer",
+    "depositHeld": "Caution détenue",
+    "refunded": "Remboursé",
+    "fees": "Frais encaissés",
+    "none": "Aucun paiement enregistré.",
+    "receipt": "Reçu",
+    "receiptNumber": "N° de reçu",
+    "recordedBy": "Saisi par",
+    "void": "Annuler ce paiement",
+    "voidReason": "Motif de l'annulation",
+    "voidReasonPlaceholder": "Ex. montant saisi par erreur",
+    "voidSubmit": "Confirmer l'annulation",
+    "voided": "Annulé",
+    "voidedBy": "Annulé par {name} le {date} : {reason}",
+    "voidedDone": "Paiement annulé. Il reste visible dans l'historique.",
+    "managersOnlyVoid": "Seuls le propriétaire et le gérant peuvent annuler un paiement.",
+    "filters": {
+      "from": "Du",
+      "to": "Au",
+      "method": "Mode",
+      "kind": "Type",
+      "all": "Tous",
+      "apply": "Filtrer",
+      "showVoided": "Inclure les paiements annulés"
+    },
+    "totalsTitle": "Totaux de la période",
+    "net": "Net encaissé (hors cautions)",
+    "depositsIn": "Cautions reçues",
+    "depositsOut": "Cautions rendues",
+    "count": "{count} paiement(s)",
+    "empty": "Aucun paiement sur cette période.",
+    "columns": {
+      "date": "Date",
+      "receipt": "Reçu",
+      "reservation": "Réservation",
+      "customer": "Client",
+      "kind": "Type",
+      "method": "Mode",
+      "amount": "Montant",
+      "by": "Saisi par"
+    },
+    "receiptDoc": {
+      "title": "Reçu de paiement",
+      "notInvoice": "Ce reçu atteste d'un paiement reçu. Il ne constitue pas une facture.",
+      "print": "Imprimer",
+      "back": "Retour à la réservation",
+      "receivedFrom": "Reçu de",
+      "forReservation": "Réservation",
+      "period": "Du {from} au {to}",
+      "vehicle": "Véhicule",
+      "signature": "Signature et cachet",
+      "voidedBanner": "PAIEMENT ANNULÉ — {reason}"
+    }
+  },
+  "team": {
+    "title": "Équipe",
+    "subtitle": "Invitez vos collaborateurs et choisissez ce que chacun peut faire.",
+    "invite": {
+      "title": "Inviter un membre",
+      "name": "Nom complet",
+      "email": "Adresse e-mail",
+      "role": "Rôle",
+      "submit": "Créer l'invitation"
+    },
+    "roleHints": {
+      "owner": "Accès complet : équipe, paramètres, finances.",
+      "manager": "Flotte, tarifs, entretien, annulation de paiements, journal d'activité.",
+      "agent": "Réservations, clients et encaissements."
+    },
+    "link": {
+      "title": "Lien d'invitation pour {name}",
+      "help": "Envoyez ce lien personnel à la personne invitée (WhatsApp, SMS…). Il lui permet de choisir son mot de passe et expire au bout d'une heure. Ne le publiez nulle part.",
+      "emailNotice": "L'envoi automatique de l'invitation par e-mail n'est pas encore activé (il le sera avec Resend en phase 7). Transmettez le lien vous-même.",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "whatsapp": "Envoyer par WhatsApp",
+      "whatsappMessage": "Bonjour {name}, voici votre lien personnel pour rejoindre l'espace de gestion {company} : {link}"
+    },
+    "status": {
+      "active": "Actif",
+      "invited": "Invitation en attente",
+      "inactive": "Désactivé"
+    },
+    "columns": {
+      "member": "Membre",
+      "role": "Rôle",
+      "status": "Statut",
+      "lastSignIn": "Dernière connexion"
+    },
+    "never": "Jamais",
+    "you": "vous",
+    "actions": {
+      "saveRole": "Enregistrer",
+      "deactivate": "Désactiver",
+      "deactivateConfirm": "Désactiver ce compte ? La personne perd immédiatement l'accès à l'espace de gestion.",
+      "reactivate": "Réactiver",
+      "resend": "Nouveau lien",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Révoquer cette invitation ? Le lien envoyé ne fonctionnera plus."
+    },
+    "done": {
+      "invited": "Invitation créée.",
+      "roleSaved": "Rôle enregistré.",
+      "deactivated": "Compte désactivé.",
+      "reactivated": "Compte réactivé.",
+      "revoked": "Invitation révoquée.",
+      "resent": "Nouveau lien créé. L'ancien ne fonctionne plus."
+    },
+    "errors": {
+      "emailTaken": "Cette adresse e-mail est déjà utilisée par un compte.",
+      "alreadyJoined": "Cette personne a déjà activé son compte : pas besoin de nouveau lien.",
+      "cannotRevokeJoined": "Ce membre a déjà activé son compte : désactivez-le plutôt.",
+      "inviteFailed": "L'invitation n'a pas pu être créée. Réessayez."
+    }
+  },
+  "settings": {
+    "title": "Paramètres de l'entreprise",
+    "subtitle": "Ces informations s'affichent sur le site public et règlent les réservations en ligne.",
+    "sections": {
+      "company": "Entreprise",
+      "social": "Réseaux sociaux",
+      "hours": "Horaires d'ouverture",
+      "rules": "Règles de réservation"
+    },
+    "fields": {
+      "name": "Nom de l'entreprise",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail de contact",
+      "city": "Ville",
+      "address": "Adresse",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "hoursLine": "Ligne {n}",
+      "minDays": "Durée minimum (jours)",
+      "maxDays": "Durée maximum (jours)",
+      "notice": "Délai minimum avant le départ (heures)",
+      "buffer": "Préparation entre deux locations (minutes)",
+      "maxPending": "Demandes en attente maximum par client",
+      "deposit": "Caution par défaut (MAD)"
+    },
+    "hints": {
+      "phone": "Format international, ex. +212612345678",
+      "social": "Adresse complète du profil (https://…). Laissez vide pour masquer.",
+      "hours": "Ex. « Lundi – samedi : 8h30 – 19h00 ». Laissez une ligne vide pour la masquer. Sans aucune ligne, le site affiche les horaires par défaut.",
+      "rules": "S'appliquent immédiatement aux nouvelles demandes du site et de l'agence."
+    },
+    "saved": "Paramètres enregistrés. Le site public est mis à jour.",
+    "invalidUrl": "Adresse invalide : elle doit commencer par https:// et mener à {network}.",
+    "maxBelowMin": "Doit être supérieure ou égale à la durée minimum."
+  },
+  "audit": {
+    "title": "Journal d'activité",
+    "subtitle": "Toutes les modifications, enregistrées automatiquement par la base de données. Lecture seule.",
+    "filters": {
+      "entity": "Élément",
+      "all": "Tous",
+      "action": "Opération",
+      "actor": "Auteur",
+      "from": "Du",
+      "to": "Au",
+      "apply": "Filtrer",
+      "reset": "Effacer"
+    },
+    "actions": {
+      "INSERT": "Création",
+      "UPDATE": "Modification",
+      "DELETE": "Suppression"
+    },
+    "entities": {
+      "reservations": "Réservation",
+      "customers": "Client",
+      "vehicles": "Véhicule",
+      "payments": "Paiement",
+      "availability_blocks": "Blocage du calendrier",
+      "staff_profiles": "Membre de l'équipe",
+      "company_settings": "Paramètres",
+      "vehicle_categories": "Catégorie",
+      "locations": "Lieu",
+      "extras": "Option",
+      "seasonal_rates": "Tarif saisonnier",
+      "duration_discounts": "Remise selon la durée",
+      "vehicle_images": "Photo de véhicule",
+      "customer_documents": "Document client"
+    },
+    "system": "Système / site web",
+    "deletedUser": "Utilisateur supprimé",
+    "changed": "{count} champ(s) modifié(s)",
+    "created": "Nouvel élément",
+    "removed": "Élément supprimé",
+    "details": "Détails",
+    "field": "Champ",
+    "before": "Avant",
+    "after": "Après",
+    "empty": "Aucune activité pour ces filtres.",
+    "open": "Ouvrir",
+    "count": "{count} entrée(s)"
   }
 }

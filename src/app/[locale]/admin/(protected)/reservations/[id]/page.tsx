@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Phone, TriangleAlert, UserX } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
-import { requireStaff } from "@/lib/auth/dal";
+import { hasRole, requireStaff, ROLES } from "@/lib/auth/dal";
 import { companyParts } from "@/lib/datetime";
 import { formatDate, formatDateTime, formatMoney, formatPlate, localized, whatsappLink } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { getReservation } from "@/features/reservations/queries";
+import { getReservationPayments } from "@/features/payments/queries";
+import { PaymentsCard } from "@/features/payments/components/payments-card";
 import { operationsMessages } from "@/features/reservations/messages";
 import { NotesForm, RescheduleForm, ReservationActions } from "@/features/reservations/components/reservation-forms";
 import { Alert } from "@/components/ui/form";
@@ -29,13 +31,15 @@ export default function ReservationPage(props: PageProps<"/[locale]/admin/reserv
 const DONE = ["confirmed", "rejected", "cancelled", "active", "completed", "no_show", "rescheduled", "created"] as const;
 
 async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/reservations/[id]">) {
-  await requireStaff();
+  const staff = await requireStaff();
   const locale = await getLocale();
   const t = await getT();
   const { id } = await params;
   const query = await searchParams;
   const [r, messages] = await Promise.all([getReservation(id), operationsMessages(locale)]);
   if (!r) notFound();
+  const ledger = await getReservationPayments(r.id);
+  const nowParts = companyParts(new Date().toISOString());
 
   const c = r.customer;
   const firstName = c.full_name.split(" ")[0];
@@ -54,6 +58,7 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
   const start = companyParts(r.start_at);
   const end = companyParts(r.end_at);
   const done = DONE.find((d) => d === query.done);
+  const paymentDone = query.done === "payment" ? "payments.recorded" : query.done === "voided" ? "payments.voidedDone" : null;
   const row = (label: string, value: React.ReactNode) => (
     <>
       <dt className="text-muted">{label}</dt>
@@ -79,6 +84,7 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
       />
 
       {done && <Alert tone="success">{t(`reservations.done.${done}`)}</Alert>}
+      {paymentDone && <Alert tone="success">{t(paymentDone)}</Alert>}
       {r.conflict && (
         <Alert tone="warning">
           <span className="flex gap-2">
@@ -169,6 +175,21 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
               </dl>
             </CardContent>
           </Card>
+
+          {ledger.summary && (
+            <PaymentsCard
+              locale={locale}
+              t={t}
+              messages={messages}
+              reservationId={r.id}
+              summary={ledger.summary}
+              payments={ledger.payments}
+              canVoid={hasRole(staff, ROLES.managers)}
+              canRecord={r.status !== "rejected"}
+              today={nowParts.date}
+              now={nowParts.time}
+            />
+          )}
 
           <Card>
             <CardHeader>

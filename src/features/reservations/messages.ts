@@ -13,5 +13,7 @@ export async function operationsMessages(locale: Locale): Promise<Partial<Messag
     form: m.form,
     sources: m.sources,
     status: m.status,
+    payments: m.payments,
+    errors: m.errors,
   };
 }

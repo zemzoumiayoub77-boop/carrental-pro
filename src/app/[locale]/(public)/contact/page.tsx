@@ -69,9 +69,15 @@ export default async function ContactPage() {
 
       <div className="mt-6 grid gap-1 text-sm text-slate-600">
         <p className="font-semibold text-slate-900">{t("footer.hours")}</p>
-        <p>{t("footer.weekdays")}</p>
-        <p>{t("footer.sunday")}</p>
-        <p>{t("footer.airport")}</p>
+        {company.hours.length > 0 ? (
+          company.hours.map((line, i) => <p key={i}>{localized(line, locale)}</p>)
+        ) : (
+          <>
+            <p>{t("footer.weekdays")}</p>
+            <p>{t("footer.sunday")}</p>
+            <p>{t("footer.airport")}</p>
+          </>
+        )}
       </div>
 
       {locations.length > 0 && (

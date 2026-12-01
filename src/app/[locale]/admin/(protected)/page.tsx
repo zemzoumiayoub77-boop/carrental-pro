@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpFromLine, Car, Clock, Gauge, TriangleAlert, UserX } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
-import { requireStaff } from "@/lib/auth/dal";
-import { getDashboardData } from "@/features/dashboard/queries";
+import { hasRole, requireStaff, ROLES } from "@/lib/auth/dal";
+import { getDashboardData, getDashboardFinance } from "@/features/dashboard/queries";
+import { FinanceSection } from "@/features/dashboard/components/finance-section";
 import { formatDate, formatMoney, localized } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -20,7 +21,8 @@ async function Dashboard() {
   const staff = await requireStaff();
   const locale = await getLocale();
   const t = await getT();
-  const data = await getDashboardData();
+  const isManager = hasRole(staff, ROLES.managers);
+  const [data, finance] = await Promise.all([getDashboardData(), isManager ? getDashboardFinance(6) : Promise.resolve(null)]);
 
   const stats = [
     { label: t("admin.dashboard.pending"), value: data.pending, Icon: Clock, tone: "bg-amber-50 text-amber-700" },
@@ -73,6 +75,8 @@ async function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {finance && <FinanceSection finance={finance} locale={locale} t={t} />}
 
       <Card>
         <CardHeader>

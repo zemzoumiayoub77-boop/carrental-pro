@@ -132,9 +132,15 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
           <div>
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gold-400">{t("footer.hours")}</h2>
             <ul className="space-y-2 text-sm">
-              <li>{t("footer.weekdays")}</li>
-              <li>{t("footer.sunday")}</li>
-              <li>{t("footer.airport")}</li>
+              {company.hours.length > 0 ? (
+                company.hours.map((line, i) => <li key={i}>{localized(line, locale)}</li>)
+              ) : (
+                <>
+                  <li>{t("footer.weekdays")}</li>
+                  <li>{t("footer.sunday")}</li>
+                  <li>{t("footer.airport")}</li>
+                </>
+              )}
             </ul>
           </div>
           <div>
