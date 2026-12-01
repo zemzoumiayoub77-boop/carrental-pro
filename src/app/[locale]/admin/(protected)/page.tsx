@@ -23,7 +23,7 @@ async function Dashboard() {
 
   const stats = [
     { label: t("admin.dashboard.pending"), value: data.pending, Icon: Clock, tone: "bg-amber-50 text-amber-700" },
-    { label: t("admin.dashboard.pickupsToday"), value: data.pickupsToday, Icon: ArrowUpFromLine, tone: "bg-brand-50 text-brand-700" },
+    { label: t("admin.dashboard.pickupsToday"), value: data.pickupsToday, Icon: ArrowUpFromLine, tone: "bg-gold-50 text-gold-700" },
     { label: t("admin.dashboard.returnsToday"), value: data.returnsToday, Icon: ArrowDownToLine, tone: "bg-emerald-50 text-emerald-700" },
     { label: t("admin.dashboard.onRent"), value: data.onRent, Icon: Car, tone: "bg-violet-50 text-violet-700" },
   ];
@@ -64,7 +64,7 @@ async function Dashboard() {
               <p className="text-sm font-semibold text-slate-900 tabular">{data.utilization}%</p>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-brand-600" style={{ width: `${data.utilization}%` }} />
+              <div className="h-full rounded-full bg-gold-600" style={{ width: `${data.utilization}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               {t("admin.dashboard.fleetAvailable", { count: data.fleetSize - data.onRent, total: data.fleetSize })}

@@ -1,53 +1,69 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   CarRental Pro — design tokens
-   Brand: Majorelle-inspired blue + saffron accent. Neutral: slate.
-   Layout rule: use LOGICAL utilities only (ms-/me-/ps-/pe-/start-/end-,
-   text-start/text-end) so every screen mirrors automatically in Arabic.
+   HIDAYA PRESTIGE CAR — design tokens (single source of truth)
+   Identity: black #101010 · gold #C6A15B · white #FFFFFF
+             light grey #F5F5F5 · secondary grey #777777
+   Rules:
+   - Gold is an accent: primary buttons, active states, fine lines, prices.
+     Gold text on white uses gold-700 (#8A6A31) for readable contrast.
+   - Text on gold is always ink (#101010), never white.
+   - Use LOGICAL utilities only (ms-/me-, ps-/pe-, start-/end-) so every
+     screen mirrors automatically in Arabic (enforced by ESLint).
    ============================================================================= */
 
 @theme {
   --font-sans: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-latin), var(--font-arabic), ui-sans-serif, sans-serif;
   --font-arabic-stack: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #eef1fd;
-  --color-brand-100: #dde3fb;
-  --color-brand-200: #bcc7f6;
-  --color-brand-300: #8f9fef;
-  --color-brand-400: #6074e4;
-  --color-brand-500: #3d53d6;
-  --color-brand-600: #2b3fbf;
-  --color-brand-700: #24339b;
-  --color-brand-800: #212d7c;
-  --color-brand-900: #1f2a63;
-  --color-brand-950: #141a3b;
+  /* Brand */
+  --color-ink: #101010;
+  --color-ink-soft: #1c1c1c;
+  --color-ink-line: #2a2a2a;
+  --color-mist: #f5f5f5;
+  --color-muted: #777777;
 
-  --color-accent-50: #fdf5ec;
-  --color-accent-100: #fae7d2;
-  --color-accent-200: #f4cba0;
-  --color-accent-300: #eca96a;
-  --color-accent-400: #e68f45;
-  --color-accent-500: #e0782f;
-  --color-accent-600: #c45d22;
-  --color-accent-700: #a2461f;
-  --color-accent-800: #833920;
-  --color-accent-900: #6b301d;
+  --color-gold-50: #faf6ee;
+  --color-gold-100: #f3ead6;
+  --color-gold-200: #e7d5ae;
+  --color-gold-300: #d9bd85;
+  --color-gold-400: #cfae6d;
+  --color-gold-500: #c6a15b;
+  --color-gold-600: #a9843f;
+  --color-gold-700: #8a6a31;
+  --color-gold-800: #6b5226;
+  --color-gold-900: #4d3b1c;
+
+  /* Neutral greys (replace Tailwind's bluish slate everywhere) */
+  --color-slate-50: #f5f5f5;
+  --color-slate-100: #ededed;
+  --color-slate-200: #e2e2e2;
+  --color-slate-300: #cfcfcf;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #777777;
+  --color-slate-600: #5c5c5c;
+  --color-slate-700: #3f3f3f;
+  --color-slate-800: #262626;
+  --color-slate-900: #101010;
+  --color-slate-950: #0a0a0a;
 
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #128c7e;
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.875rem;
-  --radius-dialog: 1.25rem;
+  --radius-control: 0.375rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 1rem;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
-  --shadow-raised: 0 4px 12px rgb(15 23 42 / 0.08), 0 2px 4px rgb(15 23 42 / 0.04);
+  --shadow-card: 0 1px 2px rgb(16 16 16 / 0.04), 0 1px 3px rgb(16 16 16 / 0.05);
+  --shadow-raised: 0 12px 32px rgb(16 16 16 / 0.12), 0 2px 6px rgb(16 16 16 / 0.06);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #101010;
   color-scheme: light;
 }
 
@@ -62,10 +78,39 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Latin headings use the display face (close to the logo's lettering) */
+html:not([lang="ar"]) :is(h1, h2, .font-display) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 /* Arabic: dedicated font and a more generous line height */
 html[lang="ar"] body {
   font-family: var(--font-arabic-stack);
   line-height: 1.7;
+}
+
+/* Thin gold rule used to underline section titles */
+.gold-rule {
+  display: block;
+  width: 3rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-gold-500), var(--color-gold-300));
+}
+
+/* Discrete entrance animation for premium sections */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise 0.7s var(--ease-premium) both;
 }
 
 /* Numbers align in tables and prices */
@@ -74,7 +119,7 @@ html[lang="ar"] body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-gold-500);
   outline-offset: 2px;
 }
 

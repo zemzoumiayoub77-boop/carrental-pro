@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Inter, IBM_Plex_Sans_Arabic, Saira } from "next/font/google";
 import { localeDirection, locales } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { site } from "@/config/site";
 import "../globals.css";
 
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
+const heading = Saira({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-heading", display: "swap" });
 const arabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
@@ -39,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#2b3fbf",
+  themeColor: "#101010",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,7 +48,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={localeDirection[locale]} className={`${latin.variable} ${arabic.variable}`}>
+    <html lang={locale} dir={localeDirection[locale]} className={`${latin.variable} ${heading.variable} ${arabic.variable}`}>
       <body className="min-h-dvh bg-white text-slate-900 antialiased">{children}</body>
     </html>
   );

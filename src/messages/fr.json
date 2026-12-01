@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Atlas Drive — Location de voitures à Casablanca",
-    "description": "Location de voitures à Casablanca, à l'aéroport Mohammed V et partout au Maroc. Véhicules récents, prix clairs, réservation rapide et confirmation par WhatsApp.",
+    "title": "Hidaya Prestige Car — Location de voitures à El Hajeb",
+    "description": "Location de voitures à El Hajeb, région Fès-Meknès. Véhicules récents, prix clairs, réservation en ligne et confirmation par WhatsApp.",
     "adminTitle": "Espace de gestion"
   },
   "common": {
@@ -26,16 +26,16 @@
     "track": "Suivre ma réservation"
   },
   "home": {
-    "eyebrow": "Location de voitures au Maroc",
-    "title": "Votre voiture, prête quand vous l'êtes.",
-    "subtitle": "Des véhicules récents et entretenus, livrés à l'aéroport, à la gare ou à votre hôtel. Prix clairs, sans surprise.",
+    "eyebrow": "Location de voitures · El Hajeb",
+    "title": "Prenez la route avec élégance.",
+    "subtitle": "Des véhicules récents et soigneusement entretenus, des prix clairs et une équipe disponible sur WhatsApp.",
     "ctaFleet": "Voir les véhicules",
     "ctaWhatsapp": "Réserver sur WhatsApp",
     "trustTitle": "Pourquoi nous choisir",
     "trust1Title": "Prix transparents",
     "trust1Text": "Le prix affiché est le prix payé. Caution et options clairement indiquées.",
     "trust2Title": "Livraison partout",
-    "trust2Text": "Aéroport Mohammed V, gare, hôtel : nous venons à vous, 7j/7.",
+    "trust2Text": "Aéroport, gare ou hôtel : sur demande, nous venons à vous.",
     "trust3Title": "Confirmation rapide",
     "trust3Text": "Votre demande est vérifiée et confirmée par notre équipe, souvent en moins d'une heure.",
     "stepsTitle": "Réserver en 3 étapes",
@@ -433,7 +433,7 @@
   "publicFleet": {
     "title": "Notre flotte",
     "subtitle": "Des voitures récentes et entretenues, de la citadine au monospace.",
-    "metaDescription": "Toutes nos voitures de location à Casablanca : citadines, SUV, premium et monospaces. Prix par jour, caution et équipements.",
+    "metaDescription": "Toutes nos voitures de location à El Hajeb : citadines, SUV, premium et monospaces. Prix par jour, caution et équipements.",
     "filters": "Filtrer",
     "category": "Catégorie",
     "transmission": "Boîte",
@@ -496,10 +496,10 @@
   },
   "about": {
     "title": "À propos",
-    "metaDescription": "Atlas Drive, loueur de voitures à Casablanca : flotte récente, prix clairs et service en français, arabe et anglais.",
-    "lead": "Une agence de location casablancaise, au service des voyageurs, des familles et des professionnels.",
+    "metaDescription": "Hidaya Prestige Car, location de voitures à El Hajeb : flotte récente, prix clairs et service en français, arabe et anglais.",
+    "lead": "Une agence de location à El Hajeb, au service des voyageurs, des familles et des professionnels.",
     "p1": "Nous louons des voitures récentes et régulièrement entretenues, de la citadine économique au monospace 9 places. Chaque véhicule est contrôlé et nettoyé avant chaque location.",
-    "p2": "Nous livrons à l'aéroport Mohammed V, à la gare Casa-Voyageurs et à votre hôtel, et nous restons joignables sur WhatsApp pendant toute votre location.",
+    "p2": "Sur demande, nous livrons le véhicule à l'aéroport, à la gare ou à votre hôtel, et nous restons joignables sur WhatsApp pendant toute votre location.",
     "valuesTitle": "Nos engagements",
     "v1Title": "Transparence",
     "v1Text": "Le prix, la caution et les options sont annoncés avant la réservation. Pas de frais cachés.",
@@ -510,7 +510,7 @@
   },
   "contact": {
     "title": "Contact",
-    "metaDescription": "Contactez Atlas Drive : WhatsApp, téléphone, e-mail et adresse de l'agence à Casablanca.",
+    "metaDescription": "Contactez Hidaya Prestige Car : WhatsApp, téléphone, e-mail et adresse de l'agence à El Hajeb.",
     "lead": "Le plus rapide : écrivez-nous sur WhatsApp. Nous répondons généralement en quelques minutes.",
     "whatsapp": "WhatsApp",
     "phone": "Téléphone",
@@ -540,7 +540,7 @@
       },
       "q4": {
         "q": "Livrez-vous à l'aéroport ?",
-        "a": "Oui, à l'aéroport Mohammed V, à la gare Casa-Voyageurs et dans les hôtels. Les frais éventuels sont indiqués avant la réservation. Pensez à nous donner votre numéro de vol."
+        "a": "Oui, sur demande : aéroport, gare ou hôtel. Les frais éventuels sont indiqués avant la réservation. Pensez à nous donner votre numéro de vol."
       },
       "q5": {
         "q": "Comment payer ?",
@@ -568,11 +568,11 @@
     "updated": "Dernière mise à jour : {date}",
     "terms": {
       "title": "Conditions générales de location",
-      "metaDescription": "Conditions générales de location de véhicules Atlas Drive.",
+      "metaDescription": "Conditions générales de location de véhicules Hidaya Prestige Car.",
       "sections": {
         "s1": {
           "title": "1. Objet",
-          "body": "Les présentes conditions encadrent la location de véhicules sans chauffeur par Atlas Drive. Toute réservation confirmée vaut acceptation de ces conditions."
+          "body": "Les présentes conditions encadrent la location de véhicules sans chauffeur par Hidaya Prestige Car. Toute réservation confirmée vaut acceptation de ces conditions."
         },
         "s2": {
           "title": "2. Conducteur",
@@ -580,7 +580,7 @@
         },
         "s3": {
           "title": "3. Réservation",
-          "body": "Une demande de réservation n'engage pas Atlas Drive tant qu'elle n'a pas été confirmée par notre équipe. Le prix confirmé est celui calculé au moment de la demande."
+          "body": "Une demande de réservation n'engage pas Hidaya Prestige Car tant qu'elle n'a pas été confirmée par notre équipe. Le prix confirmé est celui calculé au moment de la demande."
         },
         "s4": {
           "title": "4. Prix, paiement et caution",
@@ -606,11 +606,11 @@
     },
     "privacy": {
       "title": "Politique de confidentialité",
-      "metaDescription": "Comment Atlas Drive protège vos données personnelles, conformément à la loi 09-08.",
+      "metaDescription": "Comment Hidaya Prestige Car protège vos données personnelles, conformément à la loi 09-08.",
       "sections": {
         "s1": {
           "title": "1. Responsable du traitement",
-          "body": "Atlas Drive traite vos données personnelles conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel."
+          "body": "Hidaya Prestige Car traite vos données personnelles conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel."
         },
         "s2": {
           "title": "2. Données collectées",

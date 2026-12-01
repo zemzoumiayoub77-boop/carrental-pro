@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[locale]/a
         </Suspense>
       </div>
       <p className="mt-5 text-center text-sm">
-        <Link href={`/${locale}/admin/forgot-password`} className="text-brand-700 hover:underline">
+        <Link href={`/${locale}/admin/forgot-password`} className="text-gold-700 hover:underline">
           {t("auth.forgot")}
         </Link>
       </p>

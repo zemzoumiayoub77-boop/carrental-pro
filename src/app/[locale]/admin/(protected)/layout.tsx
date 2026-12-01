@@ -61,17 +61,17 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-slate-50 lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center px-5">
-          <Link href={base}>
-            <Logo />
+    <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[16.5rem_1fr]">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-ink lg:flex">
+        <div className="flex h-20 items-center border-b border-white/10 px-5">
+          <Link href={base} aria-label="Hidaya Prestige Car">
+            <Logo className="h-11" />
           </Link>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-2">
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
           <AdminSidebarNav items={items} />
         </nav>
-        <div className="border-t border-slate-200 p-3">{userBox}</div>
+        <div className="border-t border-white/10 p-3">{userBox}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -81,8 +81,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             labels={{ open: t("common.openMenu"), close: t("common.closeMenu") }}
             footer={userBox}
           />
-          <Link href={base} className="lg:hidden">
-            <Logo />
+          <Link href={base} className="lg:hidden" aria-label="Hidaya Prestige Car">
+            <Logo variant="ink" className="h-8" />
           </Link>
           <div className="ms-auto flex items-center gap-2">
             <LocaleSwitcher current={locale} label={t("common.language")} className="hidden sm:flex" />
@@ -117,7 +117,7 @@ function UserBox({
     <div className="flex items-center gap-3">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800"
+        className="grid size-9 shrink-0 place-items-center rounded-full border border-gold-500/40 bg-white/5 text-sm font-semibold text-gold-400"
       >
         {staff.fullName
           .split(" ")
@@ -126,14 +126,14 @@ function UserBox({
           .join("")}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900">{staff.fullName}</p>
-        <p className="truncate text-xs text-slate-500">{roleLabel}</p>
+        <p className="truncate text-sm font-medium text-white">{staff.fullName}</p>
+        <p className="truncate text-xs text-white/50">{roleLabel}</p>
       </div>
       <form action={signOutAction}>
         <input type="hidden" name="locale" value={locale} />
         <button
           type="submit"
-          className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className="grid size-9 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
           aria-label={signOutLabel}
           title={signOutLabel}
         >
@@ -146,8 +146,8 @@ function UserBox({
 
 function ShellSkeleton() {
   return (
-    <div className="min-h-dvh bg-slate-50 lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="hidden border-e border-slate-200 bg-white lg:block" />
+    <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[16.5rem_1fr]">
+      <aside className="hidden bg-ink lg:block" />
       <div>
         <div className="h-16 border-b border-slate-200 bg-white" />
         <div className="mx-auto max-w-6xl space-y-4 px-6 py-8">

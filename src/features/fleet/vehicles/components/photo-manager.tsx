@@ -113,7 +113,7 @@ export function PhotoManager({
               key={photo.id}
               className={cn(
                 "overflow-hidden rounded-[var(--radius-control)] border bg-white",
-                photo.is_cover ? "border-accent-400 ring-2 ring-accent-200" : "border-slate-200",
+                photo.is_cover ? "border-gold-400 ring-2 ring-gold-200" : "border-slate-200",
               )}
             >
               <div className="relative aspect-[4/3] bg-slate-100">
@@ -125,7 +125,7 @@ export function PhotoManager({
                   className="object-cover"
                 />
                 {photo.is_cover && (
-                  <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">
+                  <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-gold-500 px-2 py-0.5 text-xs font-semibold text-ink">
                     <Star aria-hidden className="size-3 fill-current" />
                     {labels.cover}
                   </span>

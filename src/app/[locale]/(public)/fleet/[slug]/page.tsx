@@ -128,7 +128,7 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <div>
-            {v.category && <p className="text-sm font-semibold text-brand-700">{localized(v.category, locale)}</p>}
+            {v.category && <p className="text-sm font-semibold text-gold-700">{localized(v.category, locale)}</p>}
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
               {name} <span className="font-normal text-slate-500">{v.year}</span>
             </h1>
@@ -150,13 +150,13 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {v.hasAc && !v.features.includes("ac") && (
                   <li className="flex items-center gap-2 text-slate-700">
-                    <Wind aria-hidden className="size-4 text-brand-600" />
+                    <Wind aria-hidden className="size-4 text-gold-600" />
                     {t("vehicle.ac")}
                   </li>
                 )}
                 {v.features.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-slate-700">
-                    <Check aria-hidden className="size-4 text-brand-600" />
+                    <Check aria-hidden className="size-4 text-gold-600" />
                     {t(`fleet.features.${f as "ac"}`)}
                   </li>
                 ))}

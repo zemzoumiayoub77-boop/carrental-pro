@@ -80,7 +80,7 @@ async function Success({ params }: PageProps<"/[locale]/reserve/success/[referen
           {t("booking.success.track")}
         </Link>
       </div>
-      <Link href={`/${locale}`} className="text-sm text-brand-700 hover:underline">
+      <Link href={`/${locale}`} className="text-sm text-gold-700 hover:underline">
         {t("booking.success.home")}
       </Link>
     </div>

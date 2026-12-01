@@ -1,20 +1,24 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { site } from "@/config/site";
 
-export const alt = `${site.name} — Casablanca`;
+export const alt = `${site.name} — El Hajeb`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const taglines: Record<string, string> = {
-  fr: "Location de voitures à Casablanca",
-  en: "Car rental in Casablanca",
+  fr: "Location de voitures à El Hajeb",
+  en: "Car rental in El Hajeb",
   // Arabic shaping needs an embedded font; keep the shared card Latin-only.
-  ar: "Car rental · Location · Casablanca",
+  ar: "Car rental · Location · El Hajeb",
 };
 
 /** Default social-sharing card for every page (vehicle pages use their photo). */
 export default async function OpenGraphImage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const png = await readFile(join(process.cwd(), "public", "brand", "hidaya-logo-gold.png"));
+  const logo = `data:image/png;base64,${png.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -25,33 +29,16 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ loc
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "linear-gradient(135deg, #141a3b 0%, #24339b 60%, #e0782f 140%)",
+          background: "radial-gradient(circle at 85% 15%, rgba(198,161,91,0.25), transparent 55%), #101010",
           color: "white",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 18,
-              background: "white",
-              color: "#24339b",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              fontWeight: 800,
-            }}
-          >
-            AD
-          </div>
-          <div style={{ fontSize: 40, fontWeight: 700 }}>{site.name}</div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} width={420} height={141} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1 }}>{taglines[locale] ?? taglines.fr}</div>
-          <div style={{ fontSize: 30, color: "#fae7d2" }}>Mohammed V (CMN) · Casa-Voyageurs · WhatsApp 7/7</div>
+          <div style={{ fontSize: 30, color: "#C6A15B" }}>El Hajeb · Maroc · WhatsApp</div>
         </div>
       </div>
     ),

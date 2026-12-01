@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Mail, MapPin, Menu, Phone } from "lucide-react";
+import { CalendarCheck, Mail, MapPin, Menu, Phone } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { localized, whatsappLink } from "@/lib/format";
+import { formatPhone } from "@/lib/phone";
 import { getCompany } from "@/features/public/queries";
 import { Logo } from "@/components/layout/logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
@@ -36,42 +37,46 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
         {t("common.skipToContent")}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link href={base} aria-label={company.name}>
-            <Logo />
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-white backdrop-blur">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href={base} aria-label={company.name} className="shrink-0">
+            <Logo className="h-10 sm:h-11" priority />
           </Link>
-          <nav aria-label={t("nav.menu")} className="hidden items-center gap-6 text-sm font-medium text-slate-700 lg:flex">
+          <nav aria-label={t("nav.menu")} className="hidden items-center gap-8 text-sm font-medium lg:flex">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-brand-700">
+              <Link key={item.href} href={item.href} className="text-white/80 transition-colors hover:text-gold-400">
                 {item.label}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <LocaleSwitcher current={locale} label={t("common.language")} className="hidden sm:flex" />
-            <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "sm" })}>
-              <WhatsAppIcon />
-              <span>{t("nav.reserve")}</span>
-            </a>
+            <LocaleSwitcher current={locale} label={t("common.language")} tone="dark" className="hidden sm:flex" />
+            <Link href={`${base}/fleet`} className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>
+              <CalendarCheck aria-hidden />
+              {t("nav.reserve")}
+            </Link>
             {/* Mobile menu: native disclosure, works without JavaScript */}
             <details className="group relative lg:hidden">
               <summary
-                className="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"
+                className="grid size-10 cursor-pointer list-none place-items-center rounded-md text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"
                 aria-label={t("common.openMenu")}
               >
                 <Menu aria-hidden className="size-5" />
               </summary>
-              <div className="absolute end-0 top-12 w-64 rounded-[var(--radius-card)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-raised)]">
+              <div className="absolute end-0 top-12 w-72 rounded-[var(--radius-card)] border border-white/10 bg-ink p-2 shadow-[var(--shadow-raised)]">
                 <nav aria-label={t("nav.menu")} className="flex flex-col">
                   {nav.map((item) => (
-                    <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2.5 font-medium text-slate-800 hover:bg-slate-100">
+                    <Link key={item.href} href={item.href} className="rounded-md px-3 py-2.5 font-medium text-white/90 hover:bg-white/5 hover:text-gold-400">
                       {item.label}
                     </Link>
                   ))}
                 </nav>
-                <div className="mt-2 border-t border-slate-100 pt-2 sm:hidden">
-                  <LocaleSwitcher current={locale} label={t("common.language")} className="justify-center" />
+                <Link href={`${base}/fleet`} className={buttonVariants({ className: "mt-2 w-full" })}>
+                  <CalendarCheck aria-hidden />
+                  {t("nav.reserve")}
+                </Link>
+                <div className="mt-2 border-t border-white/10 pt-2 sm:hidden">
+                  <LocaleSwitcher current={locale} label={t("common.language")} tone="dark" className="justify-center" />
                 </div>
               </div>
             </details>
@@ -81,47 +86,51 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
 
       <main id="main">{children}</main>
 
-      <footer className="bg-brand-950 text-slate-300">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-3">
-            <Logo inverted />
-            <p className="text-sm text-slate-400">{t("meta.description")}</p>
-            {social.length > 0 && (
-              <div className="flex gap-3 pt-1">
-                {social.map(({ href, label, Icon }) => (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="rounded-full bg-white/10 p-2 hover:bg-white/20">
-                    <Icon className="size-5" />
-                  </a>
-                ))}
-                <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="rounded-full bg-white/10 p-2 hover:bg-white/20">
-                  <WhatsAppIcon className="size-5" />
+      <footer className="bg-ink text-white/70">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          <div className="space-y-4">
+            <Logo className="h-12" />
+            <p className="text-sm leading-relaxed text-white/60">{t("meta.description")}</p>
+            <div className="flex gap-2 pt-1">
+              {social.map(({ href, label, Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="rounded-full border border-white/15 p-2 text-white/80 hover:border-gold-500 hover:text-gold-400">
+                  <Icon className="size-5" />
                 </a>
-              </div>
-            )}
+              ))}
+              <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="rounded-full border border-white/15 p-2 text-white/80 hover:border-gold-500 hover:text-gold-400">
+                <WhatsAppIcon className="size-5" />
+              </a>
+            </div>
           </div>
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-white">{t("footer.contact")}</h2>
-            <ul className="space-y-2 text-sm">
-              <li className="flex gap-2">
-                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gold-400">{t("footer.contact")}</h2>
+            <ul className="space-y-3 text-sm">
+              <li className="flex gap-2.5">
+                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-500" />
                 <span>{localized(company.address, locale)}</span>
               </li>
-              <li className="flex gap-2">
-                <Phone aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <li className="flex gap-2.5">
+                <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-500" />
                 <a href={`tel:${company.phone}`} className="hover:text-white">
-                  <bdi dir="ltr">{company.phone}</bdi>
+                  <bdi dir="ltr">{formatPhone(company.phone)}</bdi>
                 </a>
               </li>
-              <li className="flex gap-2">
-                <Mail aria-hidden className="mt-0.5 size-4 shrink-0" />
-                <a href={`mailto:${company.email}`} className="hover:text-white">
+              <li className="flex gap-2.5">
+                <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-gold-500" />
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  <bdi dir="ltr">{formatPhone(company.whatsapp)}</bdi>
+                </a>
+              </li>
+              <li className="flex gap-2.5">
+                <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-500" />
+                <a href={`mailto:${company.email}`} className="break-all hover:text-white">
                   {company.email}
                 </a>
               </li>
             </ul>
           </div>
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-white">{t("footer.hours")}</h2>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gold-400">{t("footer.hours")}</h2>
             <ul className="space-y-2 text-sm">
               <li>{t("footer.weekdays")}</li>
               <li>{t("footer.sunday")}</li>
@@ -129,7 +138,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
             </ul>
           </div>
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-white">{t("footer.links")}</h2>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gold-400">{t("footer.links")}</h2>
             <ul className="space-y-2 text-sm">
               <li><Link href={`${base}/fleet`} className="hover:text-white">{t("nav.fleet")}</Link></li>
               <li><Link href={`${base}/faq`} className="hover:text-white">{t("nav.faq")}</Link></li>
@@ -140,11 +149,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
           </div>
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-white/45 sm:px-6">
             <p>
               © {company.name}. {t("footer.rights")}
             </p>
-            <Link href={`${base}/admin`} className="hover:text-slate-300" rel="nofollow">
+            <Link href={`${base}/admin`} className="hover:text-white/80" rel="nofollow">
               {t("footer.staff")}
             </Link>
           </div>
@@ -156,7 +165,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t("whatsapp.floating")}
-        className="fixed bottom-5 end-5 z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-white shadow-[var(--shadow-raised)] transition-transform hover:scale-105"
+        className="fixed bottom-5 end-5 z-40 grid size-14 place-items-center rounded-full border border-gold-500/40 bg-ink text-gold-400 shadow-[var(--shadow-raised)] transition-transform hover:scale-105"
       >
         <WhatsAppIcon className="size-7" />
       </a>

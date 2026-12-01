@@ -51,7 +51,7 @@ export function Gallery({
                 aria-current={i === index}
                 className={cn(
                   "relative block h-16 w-24 overflow-hidden rounded-lg ring-2 ring-transparent transition",
-                  i === index ? "ring-brand-500" : "opacity-75 hover:opacity-100",
+                  i === index ? "ring-gold-500" : "opacity-75 hover:opacity-100",
                 )}
               >
                 <Image src={vehicleImageUrl(path)} alt="" fill sizes="96px" className="object-cover" />

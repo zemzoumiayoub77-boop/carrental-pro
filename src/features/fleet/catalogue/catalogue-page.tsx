@@ -62,7 +62,7 @@ export function CatalogueScreen({
       />
       {flash}
       {editor && (
-        <Card className="border-brand-200">
+        <Card className="border-gold-200">
           <CardHeader>
             <CardTitle>{editor.title}</CardTitle>
           </CardHeader>

@@ -1,19 +1,34 @@
+import Image from "next/image";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+/**
+ * Official Hidaya Prestige Car logo (generated from the original artwork by
+ * scripts/brand/build-logo.mjs). Only the height is set; width follows the
+ * intrinsic ratio, so the logo is never distorted.
+ *  - gold  : default, readable on white and on black
+ *  - white : on photos / very dark busy backgrounds
+ *  - ink   : monochrome on light backgrounds
+ */
+export function Logo({
+  variant = "gold",
+  className,
+  priority = false,
+}: {
+  variant?: "gold" | "white" | "ink";
+  className?: string;
+  priority?: boolean;
+}) {
+  const logo = site.logo[variant];
   return (
-    <span className={cn("inline-flex items-center gap-2 font-bold tracking-tight", className)}>
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-8 place-items-center rounded-lg text-sm",
-          inverted ? "bg-white text-brand-700" : "bg-brand-600 text-white",
-        )}
-      >
-        AD
-      </span>
-      <span className={inverted ? "text-white" : "text-slate-900"}>{site.name}</span>
-    </span>
+    <Image
+      src={logo.src}
+      width={logo.width}
+      height={logo.height}
+      alt={site.name}
+      priority={priority}
+      sizes="240px"
+      className={cn("h-9 w-auto select-none", className)}
+    />
   );
 }

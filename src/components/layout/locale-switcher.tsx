@@ -6,7 +6,7 @@ import { Languages } from "lucide-react";
 import { LOCALE_COOKIE, localeLabel, locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
-type Props = { current: Locale; label: string; className?: string };
+type Props = { current: Locale; label: string; className?: string; tone?: "light" | "dark" };
 
 /**
  * Plain links (crawlable, work without JS); remembers the choice in a cookie.
@@ -27,10 +27,11 @@ function CurrentPathLinks(props: Props) {
   return <Links {...props} pathFor={(l) => `/${l}${rest ? `/${rest}` : ""}`} />;
 }
 
-function Links({ current, label, className, pathFor }: Props & { pathFor: (l: Locale) => string }) {
+function Links({ current, label, className, tone = "light", pathFor }: Props & { pathFor: (l: Locale) => string }) {
+  const dark = tone === "dark";
   return (
     <nav aria-label={label} className={cn("flex items-center gap-1", className)}>
-      <Languages aria-hidden className="size-4 text-slate-500" />
+      <Languages aria-hidden className={cn("size-4", dark ? "text-white/50" : "text-slate-500")} />
       {locales.map((locale) => (
         <a
           key={locale}
@@ -42,8 +43,9 @@ function Links({ current, label, className, pathFor }: Props & { pathFor: (l: Lo
             document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
           }}
           className={cn(
-            "rounded-md px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-            locale === current && "bg-slate-100 text-slate-900",
+            "rounded-md px-2 py-1 text-sm font-medium",
+            dark ? "text-white/70 hover:bg-white/10 hover:text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+            locale === current && (dark ? "bg-white/10 text-gold-400" : "bg-slate-100 text-slate-900"),
           )}
         >
           {locale === "ar" ? localeLabel.ar : locale.toUpperCase()}

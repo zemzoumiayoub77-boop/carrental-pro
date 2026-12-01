@@ -118,7 +118,7 @@ export function BookingForm({
         </div>
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-900">{vehicle.name}</p>
-          <Link href={links.fleet} className="text-xs text-brand-700 hover:underline">
+          <Link href={links.fleet} className="text-xs text-gold-700 hover:underline">
             {t("booking.changeVehicle")}
           </Link>
         </div>
@@ -194,13 +194,13 @@ export function BookingForm({
                 aria-current={s.n === step ? "step" : undefined}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium",
-                  s.n === step ? "border-brand-300 bg-brand-50 text-brand-800" : s.n < step ? "border-slate-200 text-slate-700" : "border-slate-200 text-slate-400",
+                  s.n === step ? "border-gold-300 bg-gold-50 text-gold-800" : s.n < step ? "border-slate-200 text-slate-700" : "border-slate-200 text-slate-400",
                 )}
               >
                 <span
                   className={cn(
                     "grid size-6 shrink-0 place-items-center rounded-full text-xs tabular",
-                    s.n < step ? "bg-emerald-600 text-white" : s.n === step ? "bg-brand-600 text-white" : "bg-slate-100",
+                    s.n < step ? "bg-emerald-600 text-white" : s.n === step ? "bg-gold-500 text-ink" : "bg-slate-100",
                   )}
                 >
                   {s.n < step ? <Check aria-hidden className="size-3.5" /> : s.n}
@@ -256,7 +256,7 @@ export function BookingForm({
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"
-              className="size-4 accent-brand-600"
+              className="size-4 accent-gold-600"
               checked={differentReturn}
               onChange={(e) => setDifferentReturn(e.target.checked)}
             />
@@ -298,7 +298,7 @@ export function BookingForm({
                 return (
                   <li
                     key={x.id}
-                    className={cn("flex items-center gap-3 rounded-lg border p-3", n > 0 ? "border-brand-300 bg-brand-50/50" : "border-slate-200")}
+                    className={cn("flex items-center gap-3 rounded-lg border p-3", n > 0 ? "border-gold-300 bg-gold-50/50" : "border-slate-200")}
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-slate-900">{x.name}</p>
@@ -311,7 +311,7 @@ export function BookingForm({
                       <input
                         type="checkbox"
                         aria-label={x.name}
-                        className="size-5 accent-brand-600"
+                        className="size-5 accent-gold-600"
                         checked={n > 0}
                         onChange={(e) => set(e.target.checked ? 1 : 0)}
                       />
@@ -371,14 +371,14 @@ export function BookingForm({
             <Textarea id="message" name="message" rows={3} maxLength={1000} placeholder={t("booking.messagePlaceholder")} defaultValue={v.message} />
           </Field>
           <label className={cn("flex items-start gap-3 text-sm text-slate-700", err.consent && "text-red-700")}>
-            <input type="checkbox" name="consent" className="mt-0.5 size-4 shrink-0 accent-brand-600" defaultChecked={v.consent === "on"} required />
+            <input type="checkbox" name="consent" className="mt-0.5 size-4 shrink-0 accent-gold-600" defaultChecked={v.consent === "on"} required />
             <span>
               {t("booking.consentBefore")}{" "}
-              <a href={links.terms} target="_blank" className="font-medium text-brand-700 underline">
+              <a href={links.terms} target="_blank" className="font-medium text-gold-700 underline">
                 {t("booking.consentTerms")}
               </a>{" "}
               {t("booking.consentAnd")}{" "}
-              <a href={links.privacy} target="_blank" className="font-medium text-brand-700 underline">
+              <a href={links.privacy} target="_blank" className="font-medium text-gold-700 underline">
                 {t("booking.consentPrivacy")}
               </a>
               .

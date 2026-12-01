@@ -108,7 +108,7 @@ async function Vehicles({ searchParams }: { searchParams: PageProps<"/[locale]/a
             <li key={v.id}>
               <Link
                 href={`${base}/${v.id}`}
-                className="flex gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-3 shadow-[var(--shadow-card)] transition-colors hover:border-brand-300"
+                className="flex gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-3 shadow-[var(--shadow-card)] transition-colors hover:border-gold-300"
               >
                 <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                   {v.coverPath ? (
@@ -142,7 +142,7 @@ async function Vehicles({ searchParams }: { searchParams: PageProps<"/[locale]/a
                         <Badge className={statusStyle[v.status]}>{t(`fleet.status.${v.status}`)}</Badge>
                         <Badge
                           className={
-                            v.is_published ? "bg-brand-50 text-brand-800 ring-brand-200" : "bg-white text-slate-500 ring-slate-200"
+                            v.is_published ? "bg-gold-50 text-gold-800 ring-gold-200" : "bg-white text-slate-500 ring-slate-200"
                           }
                         >
                           {v.is_published ? t("fleet.vehicles.online") : t("fleet.vehicles.offline")}

@@ -13,7 +13,7 @@ export default async function ForgotPasswordPage() {
         <ForgotPasswordForm locale={locale} labels={{ email: t("auth.email"), submit: t("auth.sendLink") }} />
       </div>
       <p className="mt-5 text-center text-sm">
-        <Link href={`/${locale}/admin/login`} className="text-brand-700 hover:underline">
+        <Link href={`/${locale}/admin/login`} className="text-gold-700 hover:underline">
           {t("auth.backToLogin")}
         </Link>
       </p>

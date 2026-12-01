@@ -35,8 +35,8 @@ export default async function ContactPage() {
             <bdi dir="ltr" className="text-slate-600">{company.whatsapp}</bdi>
           </span>
         </a>
-        <a href={`tel:${company.phone}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 hover:border-brand-300">
-          <span className="grid size-12 place-items-center rounded-full bg-brand-50 text-brand-700">
+        <a href={`tel:${company.phone}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 hover:border-gold-300">
+          <span className="grid size-12 place-items-center rounded-full bg-gold-50 text-gold-700">
             <Phone aria-hidden className="size-5" />
           </span>
           <span>
@@ -44,8 +44,8 @@ export default async function ContactPage() {
             <bdi dir="ltr" className="text-slate-600">{company.phone}</bdi>
           </span>
         </a>
-        <a href={`mailto:${company.email}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 hover:border-brand-300">
-          <span className="grid size-12 place-items-center rounded-full bg-brand-50 text-brand-700">
+        <a href={`mailto:${company.email}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 hover:border-gold-300">
+          <span className="grid size-12 place-items-center rounded-full bg-gold-50 text-gold-700">
             <Mail aria-hidden className="size-5" />
           </span>
           <span>
@@ -54,13 +54,13 @@ export default async function ContactPage() {
           </span>
         </a>
         <div className="flex items-start gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-700">
             <MapPin aria-hidden className="size-5" />
           </span>
           <span>
             <span className="block font-semibold text-slate-900">{t("contact.address")}</span>
             <span className="text-slate-600">{address}</span>
-            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm font-medium text-brand-700 hover:underline">
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm font-medium text-gold-700 hover:underline">
               {t("contact.openMap")}
             </a>
           </span>

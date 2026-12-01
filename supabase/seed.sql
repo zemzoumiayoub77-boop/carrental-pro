@@ -62,11 +62,11 @@ insert into public.company_settings (
   company_name, phone, whatsapp_number, email, address, city, social_links, opening_hours,
   buffer_minutes, grace_minutes, min_rental_days, max_rental_days, min_notice_hours, default_deposit_mad
 ) values (
-  'Atlas Drive', '+212522123456', '+212661123456', 'contact@atlasdrive.test',
-  '{"fr": "123 Boulevard Zerktouni, Maârif, Casablanca", "ar": "123 شارع الزرقطوني، المعاريف، الدار البيضاء", "en": "123 Zerktouni Boulevard, Maarif, Casablanca"}',
-  'Casablanca',
-  '{"instagram": "https://instagram.com/atlasdrive.demo", "facebook": "https://facebook.com/atlasdrive.demo", "tiktok": "https://tiktok.com/@atlasdrive.demo"}',
-  '{"mon_sat": "08:30-20:00", "sun": "10:00-18:00", "airport": "24/7 sur réservation"}',
+  'Hidaya Prestige Car', '+212619982524', '+212660106486', 'najiboulahrir4@gmail.com',
+  '{"fr": "2ème étage, 166 avenue Hassan II, El Hajeb", "ar": "الطابق الثاني، 166 شارع الحسن الثاني، الحاجب", "en": "2nd floor, 166 Hassan II Avenue, El Hajeb"}',
+  'El Hajeb',
+  '{}',
+  '{}',
   120, 59, 1, 90, 3, 5000
 );
 

@@ -40,7 +40,7 @@ export async function getCompany(): Promise<PublicCompany> {
     whatsapp: site.whatsapp,
     email: site.email,
     address: site.address,
-    city: "Casablanca",
+    city: site.city,
     social: site.social,
     minRentalDays: 1,
     minNoticeHours: 3,

@@ -94,7 +94,7 @@ async function Pricing({ searchParams }: { searchParams: PageProps<"/[locale]/ad
                   title={s.name}
                   badge={
                     <>
-                      <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-semibold text-accent-700 tabular">
+                      <span className="rounded-full bg-gold-50 px-2 py-0.5 text-xs font-semibold text-gold-700 tabular">
                         <bdi dir="ltr">{price}</bdi>
                       </span>
                       {s.min_days > 1 && <MutedBadge>{t("fleet.pricing.minDaysShort", { days: s.min_days })}</MutedBadge>}

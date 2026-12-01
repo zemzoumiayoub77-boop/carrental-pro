@@ -10,7 +10,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/[locale]/adm
   const t = await getT();
   return (
     <>
-      <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
+      <span className="grid size-11 place-items-center rounded-xl bg-gold-50 text-gold-700">
         <ShieldCheck aria-hidden className="size-5" />
       </span>
       <h1 className="mt-4 text-xl font-bold text-slate-900">{t("auth.mfaTitle")}</h1>

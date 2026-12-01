@@ -57,11 +57,11 @@ function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: ()
             <li key={item.key}>
               <span
                 aria-disabled="true"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400"
+                className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-white/35"
               >
                 <Icon aria-hidden className="size-4.5 shrink-0" />
                 <span className="flex-1">{item.label}</span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-white/40">
                   {item.phaseLabel}
                 </span>
               </span>
@@ -75,8 +75,8 @@ function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: ()
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-                active && "bg-brand-50 text-brand-800 hover:bg-brand-50",
+                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white",
+                active && "bg-white/[0.07] text-gold-400 before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-gold-500 hover:text-gold-300",
               )}
             >
               <Icon aria-hidden className="size-4.5 shrink-0" />
@@ -124,12 +124,12 @@ export function AdminMobileNav({
             aria-label={labels.close}
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
+          <div className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col bg-ink shadow-xl">
             <div className="flex justify-end p-2">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-slate-100"
+                className="grid size-10 place-items-center rounded-lg text-white/80 hover:bg-white/10"
                 aria-label={labels.close}
               >
                 <X aria-hidden className="size-5" />
@@ -138,7 +138,7 @@ export function AdminMobileNav({
             <nav className="flex-1 overflow-y-auto px-3">
               <NavList items={items} onNavigate={() => setOpen(false)} />
             </nav>
-            <div className="border-t border-slate-200 p-3">{footer}</div>
+            <div className="border-t border-white/10 p-3">{footer}</div>
           </div>
         </div>
       )}

@@ -5,7 +5,7 @@ import type { ReservationStatus } from "@/types/database";
 /** Status = colour + icon + word, never colour alone (accessibility). */
 const styles: Record<ReservationStatus, { className: string; Icon: typeof Clock }> = {
   pending: { className: "bg-amber-50 text-amber-800 ring-amber-200", Icon: Clock },
-  confirmed: { className: "bg-brand-50 text-brand-800 ring-brand-200", Icon: CircleCheck },
+  confirmed: { className: "bg-gold-50 text-gold-800 ring-gold-200", Icon: CircleCheck },
   active: { className: "bg-violet-50 text-violet-800 ring-violet-200", Icon: KeyRound },
   completed: { className: "bg-slate-100 text-slate-700 ring-slate-200", Icon: CircleDashed },
   rejected: { className: "bg-red-50 text-red-800 ring-red-200", Icon: CircleX },

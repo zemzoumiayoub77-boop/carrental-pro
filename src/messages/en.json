@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Atlas Drive — Car rental in Casablanca",
-    "description": "Car rental in Casablanca, at Mohammed V airport and across Morocco. Recent cars, clear prices, fast booking and confirmation on WhatsApp.",
+    "title": "Hidaya Prestige Car — Car rental in El Hajeb",
+    "description": "Car rental in El Hajeb, Fès-Meknès region. Recent cars, clear prices, online booking and confirmation on WhatsApp.",
     "adminTitle": "Management area"
   },
   "common": {
@@ -26,16 +26,16 @@
     "track": "Track my booking"
   },
   "home": {
-    "eyebrow": "Car rental in Morocco",
-    "title": "Your car, ready when you are.",
-    "subtitle": "Recent, well-maintained cars delivered to the airport, the station or your hotel. Clear prices, no surprises.",
+    "eyebrow": "Car rental · El Hajeb",
+    "title": "Take the road in style.",
+    "subtitle": "Recent, carefully maintained cars, clear prices and a team available on WhatsApp.",
     "ctaFleet": "Browse cars",
     "ctaWhatsapp": "Book on WhatsApp",
     "trustTitle": "Why choose us",
     "trust1Title": "Transparent prices",
     "trust1Text": "The price you see is the price you pay. Deposit and extras clearly shown.",
     "trust2Title": "Delivered anywhere",
-    "trust2Text": "Mohammed V airport, train station, hotel: we come to you, 7 days a week.",
+    "trust2Text": "Airport, station or hotel: on request, we come to you.",
     "trust3Title": "Fast confirmation",
     "trust3Text": "Our team checks and confirms your request, often in under an hour.",
     "stepsTitle": "Book in 3 steps",
@@ -433,7 +433,7 @@
   "publicFleet": {
     "title": "Our fleet",
     "subtitle": "Recent, well-maintained cars, from city cars to people carriers.",
-    "metaDescription": "All our rental cars in Casablanca: city cars, SUVs, premium and people carriers. Daily price, deposit and equipment.",
+    "metaDescription": "All our rental cars in El Hajeb: city cars, SUVs, premium and people carriers. Daily price, deposit and equipment.",
     "filters": "Filter",
     "category": "Category",
     "transmission": "Gearbox",
@@ -496,10 +496,10 @@
   },
   "about": {
     "title": "About us",
-    "metaDescription": "Atlas Drive, car rental in Casablanca: recent fleet, clear prices and service in English, French and Arabic.",
-    "lead": "A Casablanca rental company serving travellers, families and businesses.",
+    "metaDescription": "Hidaya Prestige Car, car rental in El Hajeb: recent fleet, clear prices and service in English, French and Arabic.",
+    "lead": "A rental company in El Hajeb serving travellers, families and businesses.",
     "p1": "We rent recent, regularly serviced cars, from economical city cars to 9-seat people carriers. Every car is checked and cleaned before each rental.",
-    "p2": "We deliver to Mohammed V airport, Casa-Voyageurs station and your hotel, and stay reachable on WhatsApp throughout your rental.",
+    "p2": "On request, we deliver the car to the airport, the station or your hotel, and stay reachable on WhatsApp throughout your rental.",
     "valuesTitle": "Our commitments",
     "v1Title": "Transparency",
     "v1Text": "Price, deposit and extras are shown before you book. No hidden fees.",
@@ -510,7 +510,7 @@
   },
   "contact": {
     "title": "Contact",
-    "metaDescription": "Contact Atlas Drive: WhatsApp, phone, email and office address in Casablanca.",
+    "metaDescription": "Contact Hidaya Prestige Car: WhatsApp, phone, email and office address in El Hajeb.",
     "lead": "Fastest: message us on WhatsApp. We usually reply within minutes.",
     "whatsapp": "WhatsApp",
     "phone": "Phone",
@@ -540,7 +540,7 @@
       },
       "q4": {
         "q": "Do you deliver to the airport?",
-        "a": "Yes: Mohammed V airport, Casa-Voyageurs station and hotels. Any fees are shown before you book. Remember to give us your flight number."
+        "a": "Yes, on request: airport, station or hotel. Any fees are shown before you book. Remember to give us your flight number."
       },
       "q5": {
         "q": "How do I pay?",
@@ -568,11 +568,11 @@
     "updated": "Last updated: {date}",
     "terms": {
       "title": "Rental terms and conditions",
-      "metaDescription": "Atlas Drive vehicle rental terms and conditions.",
+      "metaDescription": "Hidaya Prestige Car vehicle rental terms and conditions.",
       "sections": {
         "s1": {
           "title": "1. Purpose",
-          "body": "These terms govern self-drive vehicle rentals from Atlas Drive. Any confirmed booking implies acceptance of these terms."
+          "body": "These terms govern self-drive vehicle rentals from Hidaya Prestige Car. Any confirmed booking implies acceptance of these terms."
         },
         "s2": {
           "title": "2. Driver",
@@ -580,7 +580,7 @@
         },
         "s3": {
           "title": "3. Booking",
-          "body": "A booking request does not bind Atlas Drive until our team has confirmed it. The confirmed price is the one calculated when the request was made."
+          "body": "A booking request does not bind Hidaya Prestige Car until our team has confirmed it. The confirmed price is the one calculated when the request was made."
         },
         "s4": {
           "title": "4. Price, payment and deposit",
@@ -606,11 +606,11 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "metaDescription": "How Atlas Drive protects your personal data, in accordance with Moroccan Law 09-08.",
+      "metaDescription": "How Hidaya Prestige Car protects your personal data, in accordance with Moroccan Law 09-08.",
       "sections": {
         "s1": {
           "title": "1. Data controller",
-          "body": "Atlas Drive processes your personal data in accordance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data."
+          "body": "Hidaya Prestige Car processes your personal data in accordance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data."
         },
         "s2": {
           "title": "2. Data collected",

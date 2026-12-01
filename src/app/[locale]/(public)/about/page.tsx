@@ -23,7 +23,7 @@ export default async function AboutPage() {
       <div className="mt-6 grid gap-5 sm:grid-cols-3">
         {values.map(({ Icon, title, text }) => (
           <div key={title} className="rounded-[var(--radius-card)] border border-slate-200 p-6">
-            <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <span className="grid size-11 place-items-center rounded-xl bg-gold-50 text-gold-700">
               <Icon aria-hidden className="size-5" />
             </span>
             <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
