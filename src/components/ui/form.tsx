@@ -67,15 +67,17 @@ export function Field({
   hint,
   error,
   children,
+  className,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (

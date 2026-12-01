@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarCheck, Check, Info, Wind } from "lucide-react";
+import { ArrowLeft, Building2, CalendarCheck, Check, Hotel, Info, MapPin, Plane, ShieldCheck, TrainFront, Wind } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate, formatMoney, localized, whatsappLink } from "@/lib/format";
 import { vehicleImageUrl } from "@/lib/storage";
@@ -11,10 +11,12 @@ import {
   getBusyRanges,
   getCompany,
   getDurationDiscounts,
+  getPublicLocations,
   getPublicVehicle,
   getPublicVehicles,
 } from "@/features/public/queries";
 import { parseDateSearch } from "@/features/public/search";
+import { getPublicExtras } from "@/features/booking/queries";
 import { buildMonths } from "@/features/public/calendar";
 import { Gallery } from "@/features/public/components/gallery";
 import { AvailabilityCalendar } from "@/features/public/components/availability-calendar";
@@ -27,6 +29,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { SITE_URL } from "@/lib/site-url";
 
 const SITE = SITE_URL;
+const locationIcon = { airport: Plane, train_station: TrainFront, hotel_delivery: Hotel, agency: Building2, city: MapPin } as const;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/fleet/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -69,11 +72,13 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
   const v = await getPublicVehicle(slug);
   if (!v) notFound();
 
-  const [company, discounts, all, query] = await Promise.all([
+  const [company, discounts, all, query, extras, locations] = await Promise.all([
     getCompany(),
     getDurationDiscounts(),
     getPublicVehicles(),
     searchParams,
+    getPublicExtras(),
+    getPublicLocations(),
   ]);
 
   // Two months of availability, starting today
@@ -93,6 +98,16 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
   const url = `${SITE}/${locale}/fleet/${v.slug}`;
   const similar = all.filter((x) => x.categoryId === v.categoryId && x.id !== v.id && x.status === "active").slice(0, 3);
   const bookable = v.status === "active";
+  const specs: [string, string | number][] = [
+    [t("vehicle.specCategory"), v.category ? localized(v.category, locale) : "—"],
+    [t("vehicle.specYear"), v.year],
+    [t("vehicle.specTransmission"), t(`fleet.transmission.${v.transmission}`)],
+    [t("vehicle.specFuel"), t(`fleet.fuel.${v.fuel}`)],
+    [t("vehicle.specSeats"), v.seats],
+    [t("vehicle.specDoors"), v.doors],
+    [t("vehicle.specLuggage"), v.luggage],
+    [t("vehicle.specAc"), v.hasAc || v.features.includes("ac") ? t("vehicle.yes") : t("vehicle.no")],
+  ];
   const reserveHref = `/${locale}/reserve?vehicle=${v.slug}${dates.kind === "ok" ? `&from=${dates.from}&to=${dates.to}` : ""}`;
 
   return (
@@ -138,15 +153,37 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
 
           {!bookable && <Alert tone="warning">{t("vehicle.unavailable")}</Alert>}
 
-          <Gallery images={v.images} alt={`${name} ${v.year}`} photoLabel={t("vehicle.photo")} />
+          <Gallery
+            images={v.images}
+            alt={`${name} ${v.year}`}
+            labels={{
+              photo: t("vehicle.photo"),
+              previous: t("vehicle.galleryPrevious"),
+              next: t("vehicle.galleryNext"),
+              enlarge: t("vehicle.galleryEnlarge"),
+              close: t("vehicle.galleryClose"),
+            }}
+          />
 
-          <section>
+          <section className="reveal">
             <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.about")}</h2>
             <p className="mt-2 leading-relaxed text-slate-700">{localized(v.description, locale)}</p>
           </section>
 
+          <section className="reveal">
+            <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.specs")}</h2>
+            <dl className="mt-3 grid grid-cols-2 overflow-hidden rounded-[var(--radius-card)] border border-slate-200 sm:grid-cols-4">
+              {specs.map(([label, value]) => (
+                <div key={label} className="border-b border-e border-slate-100 p-4">
+                  <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+                  <dd className="mt-1 font-semibold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
           {(v.features.length > 0 || v.hasAc) && (
-            <section>
+            <section className="reveal">
               <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.equipment")}</h2>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {v.hasAc && !v.features.includes("ac") && (
@@ -165,7 +202,59 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
             </section>
           )}
 
-          <section>
+          <section className="reveal">
+            <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.includedTitle")}</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+              {[t("vehicle.included1"), t("vehicle.included2"), t("vehicle.included3")].map((line) => (
+                <li key={line} className="flex items-start gap-2 rounded-[var(--radius-card)] bg-gold-50 p-3 text-sm text-slate-700">
+                  <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-700" />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {extras.length > 0 && (
+            <section className="reveal">
+              <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.extrasTitle")}</h2>
+              <p className="mt-1 text-sm text-slate-500">{t("vehicle.extrasNote")}</p>
+              <ul className="mt-3 divide-y divide-slate-100 rounded-[var(--radius-card)] border border-slate-200">
+                {extras.map((x) => (
+                  <li key={x.id} className="flex items-center justify-between gap-4 p-3 text-sm">
+                    <span className="text-slate-700">{localized(x.name, locale)}</span>
+                    <span className="shrink-0 font-medium text-ink tabular">
+                      {formatMoney(x.price_mad, locale)} {x.pricing === "per_day" ? t("vehicle.perDay") : t("vehicle.perRental")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {locations.length > 0 && (
+            <section className="reveal">
+              <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.pickupTitle")}</h2>
+              <p className="mt-1 text-sm text-slate-500">{t("vehicle.pickupNote")}</p>
+              <ul className="mt-3 divide-y divide-slate-100 rounded-[var(--radius-card)] border border-slate-200">
+                {locations.map((l) => {
+                  const Icon = locationIcon[l.type];
+                  return (
+                    <li key={l.id} className="flex items-center gap-3 p-3 text-sm">
+                      <Icon aria-hidden className="size-4 shrink-0 text-gold-600" strokeWidth={1.5} />
+                      <span className="min-w-0 flex-1 text-slate-700">
+                        {localized(l.name, locale)} <span className="text-slate-500">· {l.city}</span>
+                      </span>
+                      <span className="shrink-0 font-medium text-ink tabular">
+                        {l.pickup_fee_mad === 0 ? t("vehicle.pickupFree") : formatMoney(l.pickup_fee_mad, locale)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          <section className="reveal">
             <h2 className="text-lg font-semibold text-slate-900">{t("vehicle.availability")}</h2>
             <div className="mt-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-4">
               <AvailabilityCalendar
@@ -210,7 +299,7 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
 
             {bookable && (
               <>
-                <Link href={reserveHref} className={buttonVariants({ size: "lg" })}>
+                <Link href={reserveHref} className={buttonVariants({ size: "lg", className: "sheen" })}>
                   <CalendarCheck aria-hidden />
                   {t("vehicle.bookOnline")}
                 </Link>

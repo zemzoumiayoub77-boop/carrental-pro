@@ -136,6 +136,15 @@ async function main() {
 
       const { data: audit } = await agent.from("audit_log").select("id").limit(1);
       ok((audit ?? []).length === 0, "agent cannot read the audit log");
+
+      const { data: expenses } = await agent.from("expenses").select("id").limit(1);
+      ok((expenses ?? []).length === 0, "agent cannot read the company's expenses");
+      const { error: reportErr } = await agent.rpc("financial_report", { p_from: "2026-01-01", p_to: "2026-12-31" });
+      ok(denied(reportErr), "agent cannot read financial reports");
+      const { error: expenseErr } = await agent.rpc("record_expense", {
+        p: { spent_on: "2026-01-01", category: "fuel", amount_mad: 1, description: "smoke" },
+      });
+      ok(denied(expenseErr), "agent cannot record an expense");
       await agent.auth.signOut();
     }
   }

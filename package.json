@@ -18,7 +18,8 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run db:verify",
     "db:smoke": "node scripts/db/smoke-remote.mjs",
     "db:test:remote": "node scripts/db/pgtap-remote.mjs",
-    "check:prod-env": "node scripts/prod/check-env.mjs"
+    "check:prod-env": "node scripts/prod/check-env.mjs",
+    "db:backup": "node scripts/db/backup.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -35,6 +36,7 @@
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.1",
+    "write-excel-file": "4.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

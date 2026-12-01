@@ -69,9 +69,10 @@ For a future production project, the differences are:
 | `npm run typecheck` | Generates route types and runs TypeScript |
 | `npm run lint` | ESLint, including the **RTL rule** (no `ml-`/`mr-`/`text-left`…) and the service-role import rule |
 | `npm test` | Unit tests (Vitest): translations parity, formatting, error mapping, redirects, validation |
-| `npm run db:verify` | Replays all migrations + seed in embedded Postgres and runs 68 security/booking/fleet assertions — **no Docker needed** |
+| `npm run db:verify` | Replays all migrations + seed in embedded Postgres and runs 117 security/booking/fleet/finance assertions — **no Docker needed** |
 | `npm run db:smoke` | Read-only checks against the hosted project in `.env.local` |
 | `npm run db:test:remote` | pgTAP suite on the hosted project, all changes rolled back (no Docker) |
+| `npm run db:backup` | Independent export of every table (+ Storage files with `--with-files`) to the git-ignored `backups/` folder. Contains personal data: store encrypted |
 | `npm run db:test` | pgTAP suite against the local Supabase stack (Docker) |
 | `npm run db:types` | Regenerates TypeScript types from the local database |
 | `npm run check` | typecheck + lint + tests + db:verify |

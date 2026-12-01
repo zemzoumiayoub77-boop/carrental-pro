@@ -133,7 +133,20 @@ demande de réservation réelle, e-mails reçus, confirmation, paiement, reçu, 
 
 ## 9. Exploitation
 
-- **Sauvegardes** : vérifiez qu'elles sont actives (Supabase → Database → Backups).
+- **Sauvegardes** : deux niveaux complémentaires.
+  1. *Supabase* (offre **Pro** obligatoire : l'offre gratuite n'en fournit aucune) :
+     sauvegarde quotidienne automatique, restaurable depuis Supabase → Database → Backups.
+     Vérifiez une fois par mois qu'elles apparaissent.
+  2. *Export indépendant* (chaque semaine, et avant toute grosse modification) :
+     ```powershell
+     npm run db:backup -- --env .env.production.local --with-files
+     ```
+     Toutes les tables (JSON) + photos et pièces d'identité dans `backups/<date>/`
+     (dossier exclu de Git). **Contient des données personnelles** : copiez-le sur un support
+     chiffré (ex. clé USB BitLocker), jamais sur un partage public, et supprimez les copies
+     de plus de 3 mois. La restauration depuis cet export est manuelle : à faire avec un
+     développeur, sur un projet Supabase neuf (migrations du dépôt, puis import des tables
+     dans l'ordre du fichier `manifest.json`).
 - **Rotation des clés** : en cas de doute (départ d'un collaborateur, fuite), régénérez la
   clé secrète Supabase, la clé Resend et la clé Turnstile, puis mettez à jour l'hébergeur.
 - **Journal des e-mails** et **Journal d'activité** : à consulter en cas de réclamation.

@@ -41,6 +41,9 @@ const DB_CODES = [
   "payment_already_voided",
   "void_breaks_balance",
   "cannot_change_self",
+  "expense_date_invalid",
+  "expense_not_found",
+  "expense_already_voided",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];

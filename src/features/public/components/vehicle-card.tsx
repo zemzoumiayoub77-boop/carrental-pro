@@ -50,7 +50,7 @@ export function VehicleCard({
   const href = `/${locale}/fleet/${v.slug}${query}`;
   const soon = v.status !== "active";
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-gold-300 hover:shadow-[var(--shadow-raised)]">
+    <article className="reveal group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-[var(--shadow-raised)]">
       <Link href={href} className="relative block aspect-[16/10] bg-linear-to-b from-slate-100 to-slate-200" tabIndex={-1} aria-hidden>
         {v.images[0] ? (
           <Image

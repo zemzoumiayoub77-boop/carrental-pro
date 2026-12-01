@@ -94,22 +94,26 @@ export default async function HomePage() {
               width={1301}
               height={1301}
               priority
-              className="pointer-events-none absolute -end-24 top-1/2 -z-10 hidden w-[44rem] max-w-none -translate-y-1/2 opacity-[0.16] lg:block rtl:-scale-x-100"
+              className="animate-mark pointer-events-none absolute -end-24 top-1/2 -z-10 hidden w-[44rem] max-w-none -translate-y-1/2 opacity-[0.16] lg:block rtl:-scale-x-100"
             />
           </>
         )}
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24">
-          <div className="max-w-2xl animate-rise">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-400">{t("home.eyebrow")}</p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl">{t("home.title")}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70 text-pretty">{t("home.subtitle")}</p>
+          <div className="max-w-2xl">
+            <p className="animate-rise text-xs font-semibold uppercase tracking-[0.25em] text-gold-400">{t("home.eyebrow")}</p>
+            <h1 className="mt-5 animate-rise text-4xl font-semibold leading-[1.05] tracking-tight text-balance [animation-delay:90ms] sm:text-6xl">
+              {t("home.title")}
+            </h1>
+            <p className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-white/70 text-pretty [animation-delay:180ms]">
+              {t("home.subtitle")}
+            </p>
           </div>
-          <div className="mt-10 max-w-5xl animate-rise [animation-delay:120ms]">
+          <div className="mt-10 max-w-5xl animate-rise [animation-delay:280ms]">
             <h2 className="sr-only">{t("home.searchTitle")}</h2>
             <SearchForm locale={locale} t={t} categories={categories} />
           </div>
         </div>
-        <div aria-hidden className="h-px bg-linear-to-r from-transparent via-gold-500/60 to-transparent" />
+        <div aria-hidden className="animate-sweep h-px bg-linear-to-r from-transparent via-gold-500/60 to-transparent" />
       </section>
 
       {/* Featured cars */}
@@ -139,10 +143,10 @@ export default async function HomePage() {
               {categories.map((c) => {
                 const price = fromPrice(c.id);
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} className="reveal">
                     <Link
                       href={`/${locale}/fleet?category=${c.id}`}
-                      className="group flex h-full flex-col gap-2 rounded-[var(--radius-card)] border border-transparent bg-white p-5 shadow-[var(--shadow-card)] transition-all hover:border-gold-300 hover:shadow-[var(--shadow-raised)]"
+                      className="group flex h-full flex-col gap-2 rounded-[var(--radius-card)] border border-transparent bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-[var(--shadow-raised)]"
                     >
                       <span className="font-display text-lg font-semibold text-ink">{localized(c.name, locale)}</span>
                       {price !== null && (
@@ -167,8 +171,12 @@ export default async function HomePage() {
           <SectionTitle title={t("home.trustTitle")} light />
           <div className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-white/10 sm:grid-cols-3">
             {reasons.map(({ Icon, title, text }) => (
-              <div key={title} className="bg-ink p-8">
-                <Icon aria-hidden className="size-7 text-gold-400" strokeWidth={1.5} />
+              <div key={title} className="reveal group bg-ink p-8 transition-colors duration-500 hover:bg-ink-soft">
+                <Icon
+                  aria-hidden
+                  className="size-7 text-gold-400 transition-transform duration-500 ease-[var(--ease-premium)] group-hover:-translate-y-1 group-hover:scale-110"
+                  strokeWidth={1.5}
+                />
                 <h3 className="mt-5 text-lg font-semibold text-white">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
               </div>
@@ -183,7 +191,10 @@ export default async function HomePage() {
           <SectionTitle title={t("home.stepsTitle")} />
           <ol className="mt-10 flex flex-col gap-4">
             {[t("home.step1"), t("home.step2"), t("home.step3")].map((step, i) => (
-              <li key={step} className="flex items-center gap-5 rounded-[var(--radius-card)] border border-slate-200 p-5">
+              <li
+                key={step}
+                className="reveal flex items-center gap-5 rounded-[var(--radius-card)] border border-slate-200 p-5 transition-all duration-300 hover:border-gold-300 hover:shadow-[var(--shadow-card)]"
+              >
                 <span className="font-display text-3xl font-semibold text-gold-500 tabular">0{i + 1}</span>
                 <p className="font-medium text-ink">{step}</p>
               </li>
@@ -193,11 +204,11 @@ export default async function HomePage() {
         {locations.length > 0 && (
           <div>
             <SectionTitle title={t("home.locationsTitle")} />
-            <ul className="mt-10 flex flex-col divide-y divide-slate-200 rounded-[var(--radius-card)] border border-slate-200">
+            <ul className="reveal mt-10 flex flex-col divide-y divide-slate-200 overflow-hidden rounded-[var(--radius-card)] border border-slate-200">
               {locations.map((l) => {
                 const Icon = locationIcon[l.type];
                 return (
-                  <li key={l.id} className="flex items-center gap-4 p-4">
+                  <li key={l.id} className="flex items-center gap-4 p-4 transition-colors hover:bg-gold-50/60">
                     <Icon aria-hidden className="size-5 shrink-0 text-gold-600" strokeWidth={1.5} />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-ink">{localized(l.name, locale)}</p>
@@ -216,7 +227,7 @@ export default async function HomePage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-[var(--radius-dialog)] border border-gold-500/30 bg-ink p-8 text-white sm:p-12">
+        <div className="reveal relative overflow-hidden rounded-[var(--radius-dialog)] border border-gold-500/30 bg-ink p-8 text-white sm:p-12">
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(30rem_16rem_at_100%_0%,rgb(198_161_91/0.22),transparent)]" />
           <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -224,7 +235,7 @@ export default async function HomePage() {
               <p className="mt-2 text-white/65">{t("home.ctaText")}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href={`/${locale}/fleet`} className={buttonVariants({ size: "lg" })}>
+              <Link href={`/${locale}/fleet`} className={buttonVariants({ size: "lg", className: "sheen" })}>
                 {t("home.ctaFleet")}
               </Link>
               <a

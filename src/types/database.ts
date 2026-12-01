@@ -23,6 +23,17 @@ export type ExtraPricing = "per_day" | "per_rental";
 export type DocumentType = "driver_license" | "national_id" | "passport" | "other";
 export type PaymentMethod = "cash" | "card" | "transfer" | "other";
 export type PaymentKind = "rental" | "deposit" | "deposit_refund" | "fee" | "refund";
+export type ExpenseCategory =
+  | "fuel"
+  | "maintenance"
+  | "repair"
+  | "insurance"
+  | "taxes"
+  | "cleaning"
+  | "rent"
+  | "salaries"
+  | "marketing"
+  | "other";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
 
 type Rel = {
@@ -263,6 +274,36 @@ export type Payment = {
   created_at: string;
 };
 
+export type Expense = {
+  id: string;
+  spent_on: string;
+  category: ExpenseCategory;
+  amount_mad: number;
+  method: PaymentMethod;
+  vehicle_id: string | null;
+  supplier: string | null;
+  description: string;
+  recorded_by: string | null;
+  created_at: string;
+  voided_at: string | null;
+  voided_by: string | null;
+  void_reason: string | null;
+};
+
+export type DepositHeld = {
+  reservation_id: string;
+  reference: string;
+  status: ReservationStatus;
+  start_at: string;
+  end_at: string;
+  customer_name: string;
+  customer_phone: string;
+  vehicle_label: string;
+  plate_number: string;
+  deposit_expected_mad: number;
+  deposit_held_mad: number;
+};
+
 export type ReservationPaymentSummary = {
   reservation_id: string;
   total_mad: number;
@@ -480,10 +521,24 @@ export type Database = {
           },
         ]
       >;
+      expenses: Table<
+        Expense,
+        "spent_on" | "category" | "amount_mad" | "description",
+        [
+          {
+            foreignKeyName: "expenses_vehicle_id_fkey";
+            columns: ["vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       audit_log: Table<AuditLogEntry, never>;
       notification_log: Table<NotificationLogEntry, "kind" | "recipient" | "subject" | "status">;
     };
     Views: {
+      deposits_held: { Row: DepositHeld; Relationships: [] };
       reservation_payment_summary: {
         Row: ReservationPaymentSummary;
         Relationships: [
@@ -539,6 +594,9 @@ export type Database = {
       record_payment: { Args: { p: Json }; Returns: Payment };
       void_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: Payment };
       dashboard_summary: { Args: { p_months?: number }; Returns: Json };
+      record_expense: { Args: { p: Json }; Returns: Expense };
+      void_expense: { Args: { p_expense_id: string; p_reason: string }; Returns: Expense };
+      financial_report: { Args: { p_from: string; p_to: string }; Returns: Json };
       payment_totals: {
         Args: {
           p_from: string;
@@ -563,6 +621,7 @@ export type Database = {
       document_type: DocumentType;
       payment_method: PaymentMethod;
       payment_kind: PaymentKind;
+      expense_category: ExpenseCategory;
     };
     CompositeTypes: { [_ in never]: never };
   };

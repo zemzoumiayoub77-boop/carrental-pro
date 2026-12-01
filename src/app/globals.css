@@ -113,6 +113,75 @@ html[lang="ar"] body {
   animation: rise 0.7s var(--ease-premium) both;
 }
 
+/* Hero: soft fade for the decorative logo mark, then a very slow drift */
+/* (transform, not translate/scale: those carry the layout offset and the RTL flip) */
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.animate-mark {
+  animation:
+    mark-in 1.6s var(--ease-premium) both,
+    drift 14s ease-in-out 1.6s infinite;
+}
+
+/* Hero: the gold line under the hero sweeps in once */
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+.animate-sweep {
+  transform-origin: center;
+  animation: sweep 1.4s var(--ease-premium) 0.3s both;
+}
+
+/* Scroll reveal: pure CSS (scroll-driven animations), no JavaScript.
+   Browsers without support, visitors who prefer reduced motion and printing
+   simply show the content immediately. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 70%;
+    }
+  }
+}
+
+/* Premium hover: a light gold sheen across primary buttons */
+.sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease-premium);
+  pointer-events: none;
+}
+.sheen:hover::after {
+  transform: translateX(120%);
+}
+
 /* Numbers align in tables and prices */
 .tabular {
   font-variant-numeric: tabular-nums;

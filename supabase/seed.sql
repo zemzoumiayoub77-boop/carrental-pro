@@ -80,18 +80,20 @@ insert into public.vehicle_categories (slug, name, sort_order) values
   ('premium', '{"fr": "Premium", "ar": "فاخرة", "en": "Premium"}', 4),
   ('van',     '{"fr": "Monospace & Van", "ar": "عائلية وحافلات صغيرة", "en": "People carrier & Van"}', 5);
 
+-- Pick-up points around the agency (El Hajeb, Fès-Meknès region).
+-- Fees are demonstration values: the owner sets the real ones on the Locations page.
 insert into public.locations (name, type, address, city, pickup_fee_mad, return_fee_mad, sort_order) values
-  ('{"fr": "Agence Casablanca – Maârif", "ar": "وكالة الدار البيضاء – المعاريف", "en": "Casablanca Office – Maarif"}',
-   'agency', '{"fr": "123 Bd Zerktouni, Casablanca", "ar": "123 شارع الزرقطوني، الدار البيضاء", "en": "123 Zerktouni Blvd, Casablanca"}',
-   'Casablanca', 0, 0, 1),
-  ('{"fr": "Aéroport Mohammed V (CMN)", "ar": "مطار محمد الخامس", "en": "Mohammed V Airport (CMN)"}',
-   'airport', null, 'Casablanca', 150, 150, 2),
-  ('{"fr": "Gare Casa-Voyageurs", "ar": "محطة الدار البيضاء المسافرين", "en": "Casa-Voyageurs Station"}',
-   'train_station', null, 'Casablanca', 100, 100, 3),
-  ('{"fr": "Livraison hôtel – Rabat", "ar": "التوصيل إلى الفندق – الرباط", "en": "Hotel delivery – Rabat"}',
-   'hotel_delivery', null, 'Rabat', 350, 350, 4),
-  ('{"fr": "Aéroport Marrakech-Ménara (RAK)", "ar": "مطار مراكش المنارة", "en": "Marrakech-Menara Airport (RAK)"}',
-   'airport', null, 'Marrakech', 700, 700, 5);
+  ('{"fr": "Agence El Hajeb", "ar": "وكالة الحاجب", "en": "El Hajeb office"}',
+   'agency', '{"fr": "2ème étage, 166 avenue Hassan II, El Hajeb", "ar": "الطابق الثاني، 166 شارع الحسن الثاني، الحاجب", "en": "2nd floor, 166 Hassan II Avenue, El Hajeb"}',
+   'El Hajeb', 0, 0, 1),
+  ('{"fr": "Livraison à Meknès (domicile ou hôtel)", "ar": "التوصيل في مكناس (المنزل أو الفندق)", "en": "Delivery in Meknes (home or hotel)"}',
+   'hotel_delivery', null, 'Meknès', 150, 150, 2),
+  ('{"fr": "Gare de Meknès", "ar": "محطة القطار مكناس", "en": "Meknes railway station"}',
+   'train_station', null, 'Meknès', 150, 150, 3),
+  ('{"fr": "Aéroport Fès-Saïss (FEZ)", "ar": "مطار فاس سايس", "en": "Fes-Saiss Airport (FEZ)"}',
+   'airport', null, 'Fès', 250, 250, 4),
+  ('{"fr": "Livraison à Ifrane", "ar": "التوصيل إلى إفران", "en": "Delivery in Ifrane"}',
+   'hotel_delivery', null, 'Ifrane', 200, 200, 5);
 
 insert into public.extras (code, name, description, price_mad, pricing, max_quantity, sort_order) values
   ('full_insurance', '{"fr": "Assurance tous risques", "ar": "تأمين شامل", "en": "Full insurance"}',
@@ -264,7 +266,7 @@ declare
   v_owner      uuid := 'a0000000-0000-4000-8000-000000000001';
   v_agent      uuid := 'a0000000-0000-4000-8000-000000000003';
   v_agency     uuid := (select id from public.locations where type = 'agency' limit 1);
-  v_airport    uuid := (select id from public.locations where type = 'airport' and city = 'Casablanca');
+  v_airport    uuid := (select id from public.locations where type = 'airport' and city = 'Fès');
   v_station    uuid := (select id from public.locations where type = 'train_station');
   v_insurance  uuid := (select id from public.extras where code = 'full_insurance');
   v_child_seat uuid := (select id from public.extras where code = 'child_seat');

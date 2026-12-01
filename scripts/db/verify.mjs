@@ -201,7 +201,7 @@ async function main() {
 
   const sandero = await one(`select id from vehicles where slug = 'dacia-sandero-2024-1'`);
   const agency = await one(`select id from locations where type = 'agency'`);
-  const airport = await one(`select id from locations where type = 'airport' and city = 'Casablanca'`);
+  const airport = await one(`select id from locations where type = 'airport' and city = 'Fès'`);
   const insurance = await one(`select id from extras where code = 'full_insurance'`);
 
   console.log("\nPricing");
@@ -210,13 +210,13 @@ async function main() {
            jsonb_build_array(jsonb_build_object('extra_id', $4::uuid, 'quantity', 1))) as q`,
       [sandero.id, airport.id, agency.id, insurance.id]),
   );
-  // 7 days x 250 = 1750; -10% = 175; insurance 7 x 120 = 840; airport pickup 150
+  // 7 days x 250 = 1750; -10% = 175; insurance 7 x 120 = 840; airport pickup 250
   ok(Number(q.q.rental_days) === 7, "7 rental days");
   ok(Number(q.q.subtotal_mad) === 1750, "subtotal 7 x 250 = 1750");
   ok(Number(q.q.discount_mad) === 175, "7+ days discount 10% = 175");
   ok(Number(q.q.extras_total_mad) === 840, "insurance 7 x 120 = 840");
-  ok(Number(q.q.fees_mad) === 150, "airport pickup fee 150");
-  ok(Number(q.q.total_mad) === 1750 - 175 + 840 + 150, `total = ${q.q.total_mad}`);
+  ok(Number(q.q.fees_mad) === 250, "airport pickup fee 250");
+  ok(Number(q.q.total_mad) === 1750 - 175 + 840 + 250, `total = ${q.q.total_mad}`);
 
   const grace = await one(`select quote_reservation($1, '2030-03-04 10:00+00', '2030-03-07 10:45+00', $2, $2) as q`, [
     sandero.id,
@@ -665,6 +665,80 @@ async function main() {
     one(`select payment_totals($1::date - 1, $1::date, null, 'refund', true) as t`, [today]),
   );
   ok(Number(withVoided.t.count) >= 1, "voided payments can still be listed on request");
+
+  console.log("\nExpenses, deposits and financial reports");
+  const expense = (who, body) =>
+    as("authenticated", staff(who), () =>
+      one(`select (e).* from (select record_expense($1) as e) x`, [
+        { spent_on: today, category: "fuel", amount_mad: 400, method: "cash", description: "Plein Dacia", ...body },
+      ]),
+    );
+  ok(
+    (await err(() => expense(AGENT, {})))?.code === "42501",
+    "an agent cannot record an expense",
+  );
+  ok(
+    (await as("authenticated", staff(AGENT), () => db.query(`select * from expenses`))).rows.length === 0,
+    "agents do not see the company's expenses",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(MANAGER), () =>
+        db.query(`insert into expenses (spent_on, category, amount_mad, description) values ($1, 'fuel', 10, 'x direct')`, [today]),
+      ),
+    ))?.code === "42501",
+    "expenses cannot be inserted directly, only through record_expense()",
+  );
+  const fuel = await expense(MANAGER, { vehicle_id: sandero.id });
+  const insuranceExpense = await expense(MANAGER, { category: "insurance", amount_mad: 2500, method: "transfer", supplier: "Assureur" });
+  ok(fuel.recorded_by === MANAGER && Number(insuranceExpense.amount_mad) === 2500, "a manager records expenses (linked to a car or not)");
+  ok(
+    (await err(() => expense(MANAGER, { spent_on: D(3, 12).slice(0, 10) })))?.message === "expense_date_invalid",
+    "an expense cannot be dated in the future",
+  );
+  ok(
+    (await err(() => expense(MANAGER, { description: "Carte 4111 1111 1111 1111" })))?.code === "23514",
+    "a card number in an expense is refused",
+  );
+  const report = await as("authenticated", staff(MANAGER), () =>
+    one(`select financial_report($1::date - 1, $1::date) as r`, [today]),
+  );
+  const r = report.r;
+  ok(
+    Number(r.expenses_mad) === 2900 && Number(r.revenue_mad) === Number(totals.t.net_mad) &&
+      r.by_category.length === 2 && r.monthly.length >= 1,
+    `report: revenue ${r.revenue_mad}, expenses ${r.expenses_mad} MAD, by category and month`,
+  );
+  const sanderoRow = r.by_vehicle.find((x) => x.vehicle_id === sandero.id);
+  ok(sanderoRow && Number(sanderoRow.expenses_mad) === 400, "report attributes expenses to the right car");
+  await as("authenticated", staff(MANAGER), () => db.query(`select void_expense($1, 'Saisi deux fois')`, [fuel.id]));
+  const afterVoidReport = await as("authenticated", staff(MANAGER), () =>
+    one(`select financial_report($1::date - 1, $1::date) as r`, [today]),
+  );
+  ok(
+    Number(afterVoidReport.r.expenses_mad) === 2500 &&
+      (await one(`select void_reason from expenses where id = $1`, [fuel.id])).void_reason === "Saisi deux fois",
+    "a voided expense stays recorded but stops counting",
+  );
+  ok(
+    (await err(() => as("authenticated", staff(AGENT), () => db.query(`select financial_report(current_date - 30, current_date)`))))
+      ?.code === "42501",
+    "agents cannot read financial reports",
+  );
+  ok(
+    (await as("anon", {}, () => err(() => db.query(`select financial_report(current_date - 30, current_date)`))))?.code === "42501",
+    "visitors cannot read financial reports",
+  );
+  const held = await as("authenticated", staff(AGENT), () =>
+    one(`select deposit_held_mad::float as d from deposits_held where reservation_id = $1`, [confirmedManual.id]),
+  );
+  ok(held?.d === 3000, "deposits currently held are listed per booking (3000 MAD)");
+  ok(
+    (await as("anon", {}, () => err(() => db.query(`select * from deposits_held`))))?.code === "42501",
+    "visitors cannot list deposits",
+  );
+  const expenseAudit = await one(`select count(*)::int as n from audit_log where entity = 'expenses'`);
+  ok(expenseAudit.n >= 3, "expenses are written to the audit log");
 
   console.log("\nNotifications and legal versions (phase 7)");
   await as("service_role", { role: "service_role" }, () =>
