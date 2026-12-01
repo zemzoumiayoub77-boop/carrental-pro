@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SITE_URL } from "./site-url";
 
 /**
  * Environment validation. Public values (NEXT_PUBLIC_*) are inlined into the
@@ -28,7 +29,8 @@ export function getPublicEnv(): PublicEnv {
   const parsed = publicSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+    // Explicit URL, else Vercel's deployment URL, else localhost (see site-url.ts).
+    NEXT_PUBLIC_SITE_URL: SITE_URL,
   });
   if (!parsed.success) {
     throw new MissingConfigError(parsed.error.issues.map((i) => i.path.join(".")).join(", "));

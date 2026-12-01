@@ -24,8 +24,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/form";
 import { WhatsAppIcon } from "@/components/shared/brand-icons";
 import { JsonLd } from "@/components/shared/json-ld";
+import { SITE_URL } from "@/lib/site-url";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const SITE = SITE_URL;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/fleet/[slug]">): Promise<Metadata> {
   const { slug } = await params;

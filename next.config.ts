@@ -1,10 +1,10 @@
 import type { NextConfig } from "next";
 
 /**
- * Baseline security headers for every response.
- * A full nonce-based Content-Security-Policy is added in Phase 7 (hardening);
- * the directives below are safe today and already block clickjacking,
- * plugin injection and form hijacking.
+ * Baseline security headers for every response. They block clickjacking,
+ * plugin injection and form hijacking. A full nonce-based
+ * Content-Security-Policy (script-src) is NOT in place yet: it is listed as
+ * a follow-up in docs/DEPLOYMENT_CHECKLIST.md.
  */
 const securityHeaders = [
   {

@@ -101,8 +101,9 @@ rien ne prétend fonctionner.
 
 ## 7. Hébergement de l'application
 
-L'application est un projet Next.js 16. L'hébergeur recommandé est **Vercel**
-(compatible sans configuration) ; tout hébergeur Node.js 20+ convient.
+L'application est un projet Next.js 16. L'hébergeur recommandé est **Vercel** :
+guide détaillé dans [VERCEL.md](VERCEL.md) (recette puis production). Tout hébergeur
+Node.js 24 convient aussi.
 
 Variables d'environnement à saisir dans le tableau de bord de l'hébergeur
 (environnement *Production* uniquement) :

@@ -11,6 +11,7 @@ import { SearchForm } from "@/features/public/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/shared/brand-icons";
 import { JsonLd } from "@/components/shared/json-ld";
+import { SITE_URL } from "@/lib/site-url";
 
 const locationIcon = { airport: Plane, train_station: TrainFront, hotel_delivery: Hotel, agency: Building2, city: MapPin } as const;
 
@@ -48,7 +49,7 @@ export default async function HomePage() {
     { Icon: Plane, title: t("home.trust2Title"), text: t("home.trust2Text") },
     { Icon: MessageCircle, title: t("home.trust3Title"), text: t("home.trust3Text") },
   ];
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const site = SITE_URL;
 
   return (
     <>

@@ -21,7 +21,7 @@
 - [ ] Réglages Auth : Site URL, Redirect URL, inscription désactivée, MFA TOTP, SMTP Resend.
 - [ ] Domaine vérifié dans **Resend**, clé API dédiée, `EMAIL_FROM` sur ce domaine.
 - [ ] Site **Turnstile** de prod créé pour le domaine (clés réelles).
-- [ ] Variables saisies chez l'hébergeur (jamais dans Git), `APP_ENV=production`.
+- [ ] Variables saisies chez l'hébergeur (jamais dans Git), `APP_ENV=production` — voir [VERCEL.md](VERCEL.md).
 - [ ] `npm run check:prod-env -- .env.production.local` : tout est ✓.
 - [ ] Premier propriétaire créé avec `scripts/prod/create-owner.mjs`, **double authentification activée**.
 - [ ] Équipe invitée depuis la page Équipe, rôles vérifiés.
@@ -42,7 +42,10 @@
 - [ ] Pages légales accessibles depuis le pied de page.
 - [ ] Mot de passe oublié : e-mail reçu (SMTP Resend dans Supabase).
 
-## 6. Après l'ouverture
+## 6. Sécurité à renforcer (recommandé)
+- [ ] Content-Security-Policy complète avec nonce (`script-src`) : aujourd'hui seuls frame-ancestors, object-src, base-uri et form-action sont restreints.
+
+## 7. Après l'ouverture
 - [ ] Sauvegardes Supabase actives.
 - [ ] Clés stockées dans un gestionnaire de mots de passe ; personne n'a de clé en clair dans un fichier partagé.
 - [ ] Procédure de rotation des clés connue (voir PRODUCTION.md §9).

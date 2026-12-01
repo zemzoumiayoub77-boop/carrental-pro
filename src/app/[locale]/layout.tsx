@@ -4,6 +4,7 @@ import { localeDirection, locales } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { site } from "@/config/site";
 import "../globals.css";
+import { SITE_URL } from "@/lib/site-url";
 
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
 const heading = Saira({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-heading", display: "swap" });
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = await getT();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    metadataBase: new URL(SITE_URL),
     title: { default: t("meta.title"), template: `%s · ${site.name}` },
     description: t("meta.description"),
     alternates: {
