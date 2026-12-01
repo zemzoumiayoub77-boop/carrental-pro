@@ -235,6 +235,7 @@ export type AvailabilityBlock = {
   period: string;
   kind: BlockKind;
   reservation_id: string | null;
+  reason: string | null;
   note: string | null;
   created_by: string | null;
 } & Timestamps;
@@ -392,7 +393,26 @@ export type Database = {
       >;
       reservation_extras: Table<ReservationExtra, never>;
       reservation_status_history: Table<ReservationStatusHistory, never>;
-      availability_blocks: Table<AvailabilityBlock, "vehicle_id" | "period" | "kind">;
+      availability_blocks: Table<
+        AvailabilityBlock,
+        "vehicle_id" | "period" | "kind",
+        [
+          {
+            foreignKeyName: "availability_blocks_vehicle_id_fkey";
+            columns: ["vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "availability_blocks_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: true;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       payments: Table<Payment, "reservation_id" | "kind" | "method" | "amount_mad">;
       audit_log: Table<AuditLogEntry, never>;
     };
@@ -431,6 +451,10 @@ export type Database = {
       check_rate_limit: { Args: { p_key: string; p_max: number; p_window_seconds: number }; Returns: boolean };
       lookup_reservation: { Args: { p_reference: string; p_phone: string }; Returns: Json };
       set_vehicle_cover: { Args: { p_image_id: string }; Returns: undefined };
+      reschedule_reservation: {
+        Args: { p_reservation_id: string; p_start_at: string; p_end_at: string };
+        Returns: Reservation;
+      };
       reorder_vehicle_images: { Args: { p_vehicle_id: string; p_image_ids: string[] }; Returns: undefined };
     };
     Enums: {

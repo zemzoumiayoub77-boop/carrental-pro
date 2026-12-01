@@ -36,3 +36,11 @@ describe("companyInstant", () => {
     expect(TIME_SLOTS).toContain("10:30");
   });
 });
+
+describe("companyParts", () => {
+  it("round-trips with companyInstant", async () => {
+    const { companyParts } = await import("./datetime");
+    const iso = companyInstant("2027-03-15", "14:30")!;
+    expect(companyParts(iso)).toEqual({ date: "2027-03-15", time: "14:30" });
+  });
+});

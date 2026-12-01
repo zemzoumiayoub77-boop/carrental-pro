@@ -17,6 +17,7 @@ import {
   UserRound,
   Users,
   UsersRound,
+  Wrench,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ const icons = {
   categories: LayoutGrid,
   locations: MapPin,
   extras: PackagePlus,
+  maintenance: Wrench,
   customers: Users,
   pricing: Tags,
   team: UsersRound,

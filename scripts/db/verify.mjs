@@ -495,6 +495,82 @@ async function main() {
   const archived = await one(`select is_published, is_featured from vehicles where id = $1`, [newCar.id]);
   ok(!archived.is_published && !archived.is_featured, "archiving a car unpublishes it");
 
+  console.log("\nReservation operations (phase 5)");
+  const customer = await one(`select id from customers where phone = '+212661234501'`);
+  const adminBooking = (who, extra) =>
+    as("authenticated", staff(who), () =>
+      one(`select (r).* from (select create_admin_reservation($1) as r) x`, [
+        {
+          customer_id: customer.id,
+          vehicle_id: sandero.id,
+          start_at: D(500, 9),
+          end_at: D(505, 9),
+          pickup_location_id: agency.id,
+          return_location_id: agency.id,
+          source: "phone",
+          ...extra,
+        },
+      ]),
+    );
+  ok(
+    (await err(() => adminBooking(AGENT, { daily_rate_mad: 100 })))?.message === "price_override_forbidden",
+    "an agent cannot change the price of a booking",
+  );
+  const agreed = await adminBooking(MANAGER, { daily_rate_mad: 200, discount_mad: 50, internal_notes: "Client fidèle" });
+  ok(
+    agreed.status === "pending" && Number(agreed.total_mad) === 200 * 5 - 50 && agreed.source === "phone",
+    `manager books by phone at an agreed price (${agreed.total_mad} MAD)`,
+  );
+  const confirmedManual = await adminBooking(MANAGER, { start_at: D(520, 9), end_at: D(523, 9), confirm: true });
+  ok(confirmedManual.status === "confirmed", "staff booking confirmed immediately");
+  const before = await one(`select count(*)::int as n from reservations`);
+  ok(
+    (await err(() => adminBooking(AGENT, { start_at: D(521, 9), end_at: D(524, 9), confirm: true })))?.code === "23P01",
+    "manual booking over a confirmed one is refused (same rules as the website)",
+  );
+  ok((await one(`select count(*)::int as n from reservations`)).n === before.n, "refused booking leaves no trace");
+
+  const moved = await as("authenticated", staff(AGENT), () =>
+    one(`select (r).* from (select reschedule_reservation($1, $2, $3) as r) x`, [agreed.id, D(530, 9), D(537, 9)]),
+  );
+  ok(
+    moved.rental_days === 7 && Number(moved.total_mad) === 200 * 7 - 50,
+    "rescheduling keeps the agreed daily rate and recomputes the total",
+  );
+  await as("authenticated", staff(AGENT), () => db.query(`select transition_reservation($1, 'confirmed')`, [moved.id]));
+  const clash = await err(() =>
+    as("authenticated", staff(AGENT), () =>
+      db.query(`select reschedule_reservation($1, $2, $3)`, [confirmedManual.id, D(531, 9), D(534, 9)]),
+    ),
+  );
+  ok(clash?.code === "23P01", "moving a confirmed booking onto another one is refused by the database");
+  const unchanged = await one(`select start_at from reservations where id = $1`, [confirmedManual.id]);
+  ok(new Date(unchanged.start_at).toISOString() === D(520, 9), "a refused move changes nothing");
+  const moveBlock = await one(`select upper(period) as u from availability_blocks where reservation_id = $1`, [moved.id]);
+  ok(new Date(moveBlock.u) > new Date(D(537, 9)), "the confirmed booking's block follows its dates");
+
+  ok(
+    (await err(() =>
+      as("authenticated", staff(MANAGER), () =>
+        db.query(
+          `insert into availability_blocks (vehicle_id, period, kind, reason) values ($1, tstzrange($2, $3), 'maintenance', 'Vidange')`,
+          [sandero.id, D(521, 0), D(522, 0)],
+        ),
+      ),
+    ))?.code === "23P01",
+    "maintenance cannot overlap a confirmed booking",
+  );
+  await as("authenticated", staff(MANAGER), () =>
+    db.query(
+      `insert into availability_blocks (vehicle_id, period, kind, reason, note) values ($1, tstzrange($2, $3), 'maintenance', 'Révision', 'Garage partenaire')`,
+      [sandero.id, D(560, 0), D(563, 0)],
+    ),
+  );
+  const freeDuringMaintenance = await as("anon", {}, () =>
+    one(`select is_vehicle_available($1, $2, $3) as a`, [sandero.id, D(561, 9), D(562, 9)]),
+  );
+  ok(freeDuringMaintenance.a === false, "a car in maintenance is never offered for those dates");
+
   console.log("\nAccount security");
   await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OWNER]);
   const ownerAal1 = await as("authenticated", staff(OWNER, "aal1"), () => one(`select count(*)::int as n from customers`));

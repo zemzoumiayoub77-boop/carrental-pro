@@ -6,7 +6,7 @@ import { Alert, CheckboxField, Field, Input, Select } from "@/components/ui/form
 import { I18nInputs } from "@/components/ui/i18n-inputs";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonVariants } from "@/components/ui/button";
-import { initialActionState, type ActionState } from "@/lib/form";
+import { formKey, initialActionState, type ActionState } from "@/lib/form";
 import type { Extra, I18nText, Location, VehicleCategory } from "@/types/database";
 import { EXTRA_PRICING, LOCATION_TYPES } from "../../constants";
 import {
@@ -44,7 +44,7 @@ function EditorForm({
 }) {
   const [state, formAction] = useActionState(action, initialActionState);
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    <form key={formKey(state)} action={formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {id && <input type="hidden" name="id" value={id} />}
       {state.error && <Alert>{state.error}</Alert>}
@@ -336,7 +336,7 @@ export function DiscountForm(props: {
   const [state, formAction] = useActionState(saveDiscountAction, initialActionState);
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="flex flex-col gap-3" noValidate>
+    <form key={formKey(state)} action={formAction} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="locale" value={props.locale} />
       {state.error && <Alert>{state.error}</Alert>}
       <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">

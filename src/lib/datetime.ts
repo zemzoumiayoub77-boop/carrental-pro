@@ -16,3 +16,21 @@ export function companyInstant(day: string, time: string): string | null {
   if (date.getDate() !== Number(d[3]) || date.getHours() !== Number(t[1])) return null; // impossible date or DST gap
   return new Date(date.getTime()).toISOString();
 }
+
+/** UTC ISO → { date: "YYYY-MM-DD", time: "HH:MM" } in company local time (form defaults). */
+export function companyParts(iso: string): { date: string; time: string } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: COMPANY_TIMEZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(iso))
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+}

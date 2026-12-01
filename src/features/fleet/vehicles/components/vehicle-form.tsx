@@ -5,7 +5,7 @@ import { Alert, CheckboxField, Field, Input, Select } from "@/components/ui/form
 import { I18nInputs } from "@/components/ui/i18n-inputs";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { initialActionState } from "@/lib/form";
+import { formKey, initialActionState } from "@/lib/form";
 import type { Locale } from "@/i18n/config";
 import type { I18nText, Vehicle } from "@/types/database";
 import { FUEL_TYPES, TRANSMISSIONS, VEHICLE_FEATURES, VEHICLE_STATUSES } from "../../constants";
@@ -64,7 +64,7 @@ export function VehicleForm({
   );
 
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form key={`${formKey(state)}:${vehicle?.updated_at ?? "new"}`} action={action} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {vehicle && <input type="hidden" name="id" value={vehicle.id} />}
       {state.error && <Alert>{state.error}</Alert>}

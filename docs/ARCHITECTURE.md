@@ -194,7 +194,8 @@ payment_kind:        rental | deposit | deposit_refund | fee
 | `quote_reservation(...)` | anon | Server-authoritative price |
 | `submit_reservation_request(payload)` | **service role only** | Upsert customer by phone, validate rules (notice, min days, age, blacklist), insert `pending` reservation with price snapshot |
 | `transition_reservation(id, to_status, note)` | staff | State machine; manages blocks; writes history |
-| `create_admin_reservation(payload)` | staff | Phone/walk-in bookings, can confirm immediately |
+| `create_admin_reservation(payload)` | staff | Phone/walk-in bookings, can confirm immediately; agreed daily price / discount for managers only |
+| `reschedule_reservation(id, start, end)` | staff | Change dates of a pending/confirmed booking; keeps the agreed daily price, recomputes total, moves the block atomically |
 | `check_rate_limit(key, max, window)` | service role | Abuse protection |
 
 Allowed transitions: `pending→confirmed|rejected|cancelled`, `confirmed→active|cancelled|no_show`, `active→completed`. Anything else raises an error.
@@ -449,3 +450,6 @@ Each phase ends with a demo you approve before the next begins. Estimates assume
 | 2026-12-01 | **`await connection()` before any use of today's date** in pages (fleet search, vehicle calendar, booking form). | Cache Components refuses clock reads during prerendering. |
 | 2026-12-01 | **Rebrand to Hidaya Prestige Car** (El Hajeb): black `#101010` / gold `#C6A15B` / white, neutral greys `#F5F5F5` / `#777777`, Saira headings. All colours are tokens in `src/app/globals.css` (`ink`, `gold-50…900`, `mist`, `muted`; Tailwind `slate` remapped to neutral greys). Text on gold is always ink. | One place to change the palette; contrast-safe by construction. |
 | 2026-12-01 | **Logo variants generated from the official artwork** by `scripts/brand/build-logo.mjs`: the supplied file has a checkerboard painted in (no real transparency); opacity is derived from colour saturation and the grey un-blended from edges. Original kept in `assets/brand/`. Outputs: gold, white, ink, car mark, app icons. | No CSS filters, no redrawing: exact geometry, crisp on dark and light backgrounds. |
+| 2026-12-01 | **Phase 5 rules in Postgres** (migration `20261202000100`): price override on manual bookings restricted to managers (`price_override_forbidden`), `reschedule_reservation()` moves the confirmed block in the same transaction (an overlap raises `23P01` and changes nothing), maintenance blocks carry a `reason`. 11 new `db:verify` assertions. | Staff screens cannot bypass the conflict rules the website obeys. |
+| 2026-12-01 | **Forms re-keyed with the submitted values (`formKey()`)** after a Server Action. | React 19 resets uncontrolled forms after an action and `<select>` falls back to its first-mounted option: a failed submission could silently retarget another vehicle on retry. |
+| 2026-12-01 | **Phones and e-mails wrapped in `<bdi dir="ltr">` and kept unbroken** in admin lists. | In Arabic, the bidi algorithm otherwise splits a number's last digits onto the next line next to the city. |

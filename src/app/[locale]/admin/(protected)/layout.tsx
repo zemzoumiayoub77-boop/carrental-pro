@@ -30,12 +30,13 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
   const items: AdminNavItem[] = [
     { key: "dashboard", href: base, label: t("admin.nav.dashboard") },
-    { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations"), phaseLabel: phase(5) },
-    { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar"), phaseLabel: phase(5) },
-    { key: "customers", href: `${base}/customers`, label: t("admin.nav.customers"), phaseLabel: phase(5) },
+    { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations") },
+    { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar") },
+    { key: "customers", href: `${base}/customers`, label: t("admin.nav.customers") },
     { key: "vehicles", href: `${base}/vehicles`, label: t("admin.nav.vehicles") },
     ...(hasRole(staff, ROLES.managers)
       ? ([
+          { key: "maintenance", href: `${base}/maintenance`, label: t("admin.nav.maintenance") },
           { key: "categories", href: `${base}/categories`, label: t("admin.nav.categories") },
           { key: "locations", href: `${base}/locations`, label: t("admin.nav.locations") },
           { key: "extras", href: `${base}/extras`, label: t("admin.nav.extras") },

@@ -135,7 +135,8 @@
       "viewSite": "View website",
       "categories": "Categories",
       "locations": "Locations",
-      "extras": "Extras"
+      "extras": "Extras",
+      "maintenance": "Maintenance"
     },
     "dashboard": {
       "greeting": "Hello {name}",
@@ -201,7 +202,9 @@
     "vehicle_has_bookings": "This vehicle has upcoming bookings or pending requests. Handle them before archiving.",
     "image_not_found": "Photo not found.",
     "invalid_images": "Invalid photo list. Reload the page.",
-    "duplicate": "This value already exists (duplicate plate number or name)."
+    "duplicate": "This value already exists (duplicate plate number or name).",
+    "price_override_forbidden": "Only the owner and the manager can change the price.",
+    "invalid_price": "Invalid price or discount (the discount cannot exceed the rental price)."
   },
   "notFound": {
     "title": "Page not found",
@@ -742,5 +745,235 @@
       "captcha": "The anti-bot check failed. Reload the page and try again."
     },
     "emailField": "Email"
+  },
+  "sources": {
+    "website": "Website",
+    "whatsapp": "WhatsApp",
+    "phone": "Phone",
+    "walk_in": "Walk-in",
+    "admin": "Staff entry"
+  },
+  "reservations": {
+    "title": "Reservations",
+    "subtitle": "All requests and bookings, from the website and the office.",
+    "new": "New reservation",
+    "all": "All",
+    "search": "Reference, name or phone",
+    "searchButton": "Search",
+    "empty": "No matching reservation.",
+    "count": "{count} reservation(s)",
+    "previous": "Previous",
+    "nextPage": "Next",
+    "page": "Page {page} of {pages}",
+    "columns": {
+      "reference": "Reference",
+      "customer": "Customer",
+      "vehicle": "Car",
+      "dates": "Dates",
+      "total": "Total",
+      "source": "Source",
+      "status": "Status",
+      "created": "Created"
+    },
+    "open": "Open",
+    "back": "Back to reservations",
+    "conflict": "Warning: this car is already booked or in maintenance on these dates. Confirmation will be refused.",
+    "blacklisted": "Blacklisted customer: {reason}",
+    "sections": {
+      "customer": "Customer",
+      "rental": "Rental",
+      "price": "Price",
+      "actions": "Actions",
+      "notes": "Internal notes",
+      "reschedule": "Change dates",
+      "history": "History"
+    },
+    "fields": {
+      "phone": "Phone",
+      "email": "Email",
+      "dob": "Date of birth",
+      "license": "Licence since",
+      "vehicle": "Car",
+      "pickup": "Pickup",
+      "return": "Return",
+      "days": "Duration",
+      "flight": "Flight",
+      "message": "Customer message",
+      "createdAt": "Received",
+      "decidedBy": "Handled by",
+      "rental": "Rental ({days} d × {rate})",
+      "discount": "Discount",
+      "extras": "Extras",
+      "fees": "Delivery fees",
+      "total": "Total",
+      "deposit": "Deposit",
+      "rejection": "Rejection reason",
+      "notes": "Notes visible to the team only"
+    },
+    "action": {
+      "confirm": "Accept",
+      "reject": "Reject",
+      "cancel": "Cancel",
+      "pickup": "Car handed over",
+      "return": "Car returned",
+      "no_show": "No-show",
+      "whatsapp": "Contact on WhatsApp",
+      "call": "Call",
+      "reasonLabel": "Reason for rejection (kept in the history)",
+      "reasonPlaceholder": "E.g. car unavailable on these dates",
+      "noteLabel": "Note (optional)",
+      "confirmConfirm": "Confirm this booking? The car will be blocked on these dates.",
+      "cancelConfirm": "Cancel this booking? The car will be released.",
+      "no_showConfirm": "Mark the customer as a no-show? The car will be released.",
+      "pickupConfirm": "Confirm the car has been handed over?",
+      "returnConfirm": "Confirm the car has been returned?",
+      "none": "No action available for this status.",
+      "rescheduleHint": "The agreed daily rate is kept; the total is recalculated.",
+      "rescheduleSubmit": "Save new dates"
+    },
+    "done": {
+      "confirmed": "Booking confirmed. The car is blocked on these dates.",
+      "rejected": "Request rejected.",
+      "cancelled": "Booking cancelled. The car is released.",
+      "active": "Handover recorded.",
+      "completed": "Return recorded.",
+      "no_show": "No-show recorded. The car is released.",
+      "rescheduled": "Dates changed.",
+      "created": "Booking saved."
+    },
+    "wa": {
+      "pending": "Hello {name}, we have received your request {reference} for the {vehicle}. ",
+      "confirmed": "Hello {name}, your booking {reference} ({vehicle}) from {from} to {to} is confirmed. See you soon!",
+      "rejected": "Hello {name}, unfortunately we cannot confirm your request {reference}. ",
+      "other": "Hello {name}, about your booking {reference}: "
+    },
+    "form": {
+      "title": "New reservation",
+      "subtitle": "For bookings by phone, WhatsApp or at the office. Same availability rules as the website.",
+      "vehicle": "Car",
+      "customer": "Customer",
+      "existing": "Existing customer",
+      "newCustomer": "New customer",
+      "chooseCustomer": "Choose a customer",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email (optional)",
+      "from": "Pickup",
+      "to": "Return",
+      "time": "Time",
+      "pickup": "Pickup location",
+      "dropoff": "Return location",
+      "source": "Source",
+      "price": "Price",
+      "dailyRate": "Agreed price per day (MAD)",
+      "dailyRateHint": "Leave empty to use the catalogue price (seasons and discounts included).",
+      "discount": "Discount (MAD)",
+      "notes": "Internal notes",
+      "status": "Initial status",
+      "statusPending": "Pending (confirm later)",
+      "statusConfirmed": "Confirmed (blocks the car now)",
+      "managersOnly": "Owner and manager only",
+      "submit": "Save the booking"
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "One customer per phone number: website and office bookings are grouped together.",
+    "search": "Name, phone or email",
+    "empty": "No matching customer.",
+    "count": "{count} customer(s)",
+    "bookings": "{count} booking(s)",
+    "revenue": "Total rented",
+    "last": "Last rental",
+    "back": "Back to customers",
+    "stats": {
+      "bookings": "Bookings",
+      "completed": "Completed",
+      "revenue": "Total rented",
+      "days": "Days rented"
+    },
+    "sections": {
+      "contact": "Contact details",
+      "identity": "ID and driving licence",
+      "notes": "Admin notes",
+      "history": "Booking history",
+      "blacklist": "Blacklist"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "dob": "Date of birth",
+      "nationality": "Nationality",
+      "address": "Address",
+      "city": "City",
+      "docType": "ID type",
+      "docNumber": "ID number",
+      "license": "Licence number",
+      "licenseDate": "Licence issued on",
+      "notes": "Notes (visible to the team only)",
+      "reason": "Reason"
+    },
+    "docTypes": {
+      "driver_license": "Driving licence",
+      "national_id": "National ID",
+      "passport": "Passport",
+      "other": "Other"
+    },
+    "blacklisted": "Blacklisted",
+    "blacklistAdd": "Blacklist",
+    "blacklistRemove": "Remove from blacklist",
+    "blacklistConfirm": "Blacklist this customer? The team will be warned on every new request.",
+    "blacklistHint": "The customer is not notified. Their requests stay visible, with a warning.",
+    "phoneTaken": "This phone number already belongs to another customer.",
+    "done": {
+      "blacklisted": "Customer blacklisted.",
+      "unblacklisted": "Customer removed from the blacklist."
+    },
+    "noHistory": "No bookings."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Fleet occupancy: bookings, pending requests and maintenance.",
+    "month": "Month",
+    "week": "Week",
+    "today": "Today",
+    "previous": "Previous period",
+    "next": "Next period",
+    "allVehicles": "All cars",
+    "legend": {
+      "booking": "Confirmed booking",
+      "active": "Rental in progress",
+      "pending": "Pending request",
+      "maintenance": "Maintenance / block",
+      "free": "Available"
+    },
+    "maintenanceBadge": "In maintenance",
+    "empty": "No cars."
+  },
+  "maintenance": {
+    "title": "Maintenance and blocks",
+    "subtitle": "Block a car for maintenance or unavailability: it will not be offered for any booking during that period.",
+    "add": "Block a car",
+    "edit": "Edit block",
+    "vehicle": "Car",
+    "from": "Start",
+    "to": "End",
+    "time": "Time",
+    "kind": "Type",
+    "kinds": {
+      "maintenance": "Maintenance",
+      "other": "Other unavailability"
+    },
+    "reason": "Reason",
+    "reasonPlaceholder": "E.g. oil change, service, bodywork…",
+    "note": "Notes",
+    "empty": "No current or upcoming blocks.",
+    "deleteConfirm": "Delete this block? The car becomes available again for that period.",
+    "overlap": "This car already has a confirmed booking or another block during this period.",
+    "past": "Finished",
+    "current": "Ongoing",
+    "upcoming": "Upcoming"
   }
 }

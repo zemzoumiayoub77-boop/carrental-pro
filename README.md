@@ -15,8 +15,9 @@ Car rental website and fleet management platform for a Moroccan rental company
 | 2 — Fleet admin | Vehicles, photos, categories, locations, extras, seasonal prices | ✅ Done |
 | 3 — Public website | Home, fleet search, vehicle pages, info & legal pages, SEO, WhatsApp | ✅ Done |
 | 4 — Reservation flow | Online request form, live quote, anti-bot, e-mails, status lookup | ✅ Done |
-| 5 — Reservation operations | Approve/reject, manual bookings, customers, calendar | Next |
-| 6–7 | Dashboard, team & settings, hardening & launch | Planned |
+| 5 — Reservation operations | Requests list & workflow, manual bookings, reschedule, customers, calendar, maintenance blocks | ✅ Done |
+| 6 — Management | Dashboard stats, team invitations, company settings, audit log, payments | Next |
+| 7 — Launch | Turnstile, e-mails, legal drafts, production project, deployment checklist | Planned |
 
 ## Getting started
 
@@ -81,7 +82,7 @@ For a future production project, the differences are:
 src/
   app/[locale]/(public)/        public website (static, prerendered per language)
   app/[locale]/admin/(auth)/    login, forgot/reset password, 2FA challenge
-  app/[locale]/admin/(protected)/  staff area (dashboard, account, … next phases)
+  app/[locale]/admin/(protected)/  staff area (dashboard, reservations, customers, calendar, maintenance, fleet, account)
   app/auth/callback/            Supabase e-mail link handler (invite, recovery)
   features/<domain>/            actions (Server Actions), queries, schemas, components
   components/ui|layout|shared/  design system

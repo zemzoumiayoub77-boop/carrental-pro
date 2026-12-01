@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { ArrowDownToLine, ArrowUpFromLine, Car, Clock, Gauge, TriangleAlert, UserX } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { requireStaff } from "@/lib/auth/dal";
@@ -86,7 +87,9 @@ async function Dashboard() {
                 <li key={r.id} className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-slate-900">{r.customerName}</p>
+                      <Link href={`/${locale}/admin/reservations/${r.id}`} className="font-medium text-slate-900 hover:text-gold-700">
+                        {r.customerName}
+                      </Link>
                       {r.customerBlacklisted && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-red-200">
                           <UserX aria-hidden className="size-3.5" />

@@ -95,3 +95,14 @@ export function fieldErrorsFrom(
   }
   return out;
 }
+
+/**
+ * Key for <form> elements driven by useActionState. React resets uncontrolled
+ * forms after every action, and <select> elements fall back to the option
+ * that was selected when they were first mounted. Re-keying the form with the
+ * submitted values remounts it, so every field — selects included — shows
+ * what the user just submitted.
+ */
+export function formKey(state: ActionState): string {
+  return state.values ? JSON.stringify(state.values) : "initial";
+}

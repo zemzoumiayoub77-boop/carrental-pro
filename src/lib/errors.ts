@@ -28,6 +28,8 @@ const DB_CODES = [
   "vehicle_has_bookings",
   "image_not_found",
   "invalid_images",
+  "price_override_forbidden",
+  "invalid_price",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];

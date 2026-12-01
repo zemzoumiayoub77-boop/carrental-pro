@@ -135,7 +135,8 @@
       "viewSite": "Voir le site",
       "categories": "Catégories",
       "locations": "Lieux",
-      "extras": "Options"
+      "extras": "Options",
+      "maintenance": "Entretien"
     },
     "dashboard": {
       "greeting": "Bonjour {name}",
@@ -201,7 +202,9 @@
     "vehicle_has_bookings": "Ce véhicule a des réservations à venir ou des demandes en attente. Traitez-les avant de l'archiver.",
     "image_not_found": "Photo introuvable.",
     "invalid_images": "Liste de photos invalide. Rechargez la page.",
-    "duplicate": "Cette valeur existe déjà (immatriculation ou nom en double)."
+    "duplicate": "Cette valeur existe déjà (immatriculation ou nom en double).",
+    "price_override_forbidden": "Seuls le propriétaire et le gérant peuvent modifier le prix.",
+    "invalid_price": "Prix ou remise invalide (la remise ne peut pas dépasser le prix de location)."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -742,5 +745,235 @@
       "captcha": "La vérification anti-robot a échoué. Rechargez la page et réessayez."
     },
     "emailField": "E-mail"
+  },
+  "sources": {
+    "website": "Site web",
+    "whatsapp": "WhatsApp",
+    "phone": "Téléphone",
+    "walk_in": "En agence",
+    "admin": "Saisie équipe"
+  },
+  "reservations": {
+    "title": "Réservations",
+    "subtitle": "Toutes les demandes et réservations, du site comme de l'agence.",
+    "new": "Nouvelle réservation",
+    "all": "Toutes",
+    "search": "Référence, nom ou téléphone",
+    "searchButton": "Rechercher",
+    "empty": "Aucune réservation ne correspond.",
+    "count": "{count} réservation(s)",
+    "previous": "Précédent",
+    "nextPage": "Suivant",
+    "page": "Page {page} sur {pages}",
+    "columns": {
+      "reference": "Référence",
+      "customer": "Client",
+      "vehicle": "Véhicule",
+      "dates": "Dates",
+      "total": "Total",
+      "source": "Origine",
+      "status": "Statut",
+      "created": "Créée le"
+    },
+    "open": "Ouvrir",
+    "back": "Retour aux réservations",
+    "conflict": "Attention : ce véhicule est déjà réservé ou en entretien sur ces dates. La confirmation sera refusée.",
+    "blacklisted": "Client sur liste noire : {reason}",
+    "sections": {
+      "customer": "Client",
+      "rental": "Location",
+      "price": "Prix",
+      "actions": "Actions",
+      "notes": "Notes internes",
+      "reschedule": "Modifier les dates",
+      "history": "Historique"
+    },
+    "fields": {
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "dob": "Date de naissance",
+      "license": "Permis depuis",
+      "vehicle": "Véhicule",
+      "pickup": "Départ",
+      "return": "Retour",
+      "days": "Durée",
+      "flight": "Vol",
+      "message": "Message du client",
+      "createdAt": "Reçue le",
+      "decidedBy": "Traitée par",
+      "rental": "Location ({days} j × {rate})",
+      "discount": "Remise",
+      "extras": "Options",
+      "fees": "Frais de livraison",
+      "total": "Total",
+      "deposit": "Caution",
+      "rejection": "Motif du refus",
+      "notes": "Notes visibles uniquement par l'équipe"
+    },
+    "action": {
+      "confirm": "Accepter",
+      "reject": "Refuser",
+      "cancel": "Annuler",
+      "pickup": "Véhicule remis",
+      "return": "Véhicule rendu",
+      "no_show": "Client absent",
+      "whatsapp": "Contacter sur WhatsApp",
+      "call": "Appeler",
+      "reasonLabel": "Motif du refus (conservé dans l’historique)",
+      "reasonPlaceholder": "Ex. véhicule indisponible à ces dates",
+      "noteLabel": "Note (facultatif)",
+      "confirmConfirm": "Confirmer cette réservation ? Le véhicule sera bloqué sur ces dates.",
+      "cancelConfirm": "Annuler cette réservation ? Le véhicule sera libéré.",
+      "no_showConfirm": "Marquer le client comme absent ? Le véhicule sera libéré.",
+      "pickupConfirm": "Confirmer la remise du véhicule au client ?",
+      "returnConfirm": "Confirmer le retour du véhicule ?",
+      "none": "Aucune action possible pour ce statut.",
+      "rescheduleHint": "Le prix journalier convenu est conservé ; le total est recalculé.",
+      "rescheduleSubmit": "Enregistrer les nouvelles dates"
+    },
+    "done": {
+      "confirmed": "Réservation confirmée. Le véhicule est bloqué sur ces dates.",
+      "rejected": "Demande refusée.",
+      "cancelled": "Réservation annulée. Le véhicule est libéré.",
+      "active": "Remise du véhicule enregistrée.",
+      "completed": "Retour du véhicule enregistré.",
+      "no_show": "Absence enregistrée. Le véhicule est libéré.",
+      "rescheduled": "Dates modifiées.",
+      "created": "Réservation enregistrée."
+    },
+    "wa": {
+      "pending": "Bonjour {name}, nous avons bien reçu votre demande {reference} pour la {vehicle}. ",
+      "confirmed": "Bonjour {name}, votre réservation {reference} ({vehicle}) du {from} au {to} est confirmée. À bientôt !",
+      "rejected": "Bonjour {name}, nous ne pouvons malheureusement pas confirmer votre demande {reference}. ",
+      "other": "Bonjour {name}, au sujet de votre réservation {reference} : "
+    },
+    "form": {
+      "title": "Nouvelle réservation",
+      "subtitle": "Pour une réservation par téléphone, WhatsApp ou en agence. Mêmes règles de disponibilité que le site.",
+      "vehicle": "Véhicule",
+      "customer": "Client",
+      "existing": "Client existant",
+      "newCustomer": "Nouveau client",
+      "chooseCustomer": "Choisir un client",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "email": "E-mail (facultatif)",
+      "from": "Départ",
+      "to": "Retour",
+      "time": "Heure",
+      "pickup": "Lieu de départ",
+      "dropoff": "Lieu de retour",
+      "source": "Origine",
+      "price": "Prix",
+      "dailyRate": "Prix par jour convenu (MAD)",
+      "dailyRateHint": "Laisser vide pour le tarif du catalogue (saisons et remises incluses).",
+      "discount": "Remise (MAD)",
+      "notes": "Notes internes",
+      "status": "Statut initial",
+      "statusPending": "En attente (à confirmer plus tard)",
+      "statusConfirmed": "Confirmée (bloque le véhicule maintenant)",
+      "managersOnly": "Réservé au propriétaire et au gérant",
+      "submit": "Enregistrer la réservation"
+    }
+  },
+  "customers": {
+    "title": "Clients",
+    "subtitle": "Un client par numéro de téléphone : les réservations du site et de l'agence sont regroupées.",
+    "search": "Nom, téléphone ou e-mail",
+    "empty": "Aucun client ne correspond.",
+    "count": "{count} client(s)",
+    "bookings": "{count} réservation(s)",
+    "revenue": "Total loué",
+    "last": "Dernière location",
+    "back": "Retour aux clients",
+    "stats": {
+      "bookings": "Réservations",
+      "completed": "Terminées",
+      "revenue": "Total loué",
+      "days": "Jours loués"
+    },
+    "sections": {
+      "contact": "Coordonnées",
+      "identity": "Pièce d'identité et permis",
+      "notes": "Notes administratives",
+      "history": "Historique des réservations",
+      "blacklist": "Liste noire"
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "dob": "Date de naissance",
+      "nationality": "Nationalité",
+      "address": "Adresse",
+      "city": "Ville",
+      "docType": "Type de pièce",
+      "docNumber": "Numéro de pièce",
+      "license": "N° de permis",
+      "licenseDate": "Permis obtenu le",
+      "notes": "Notes (visibles uniquement par l'équipe)",
+      "reason": "Motif"
+    },
+    "docTypes": {
+      "driver_license": "Permis de conduire",
+      "national_id": "CIN",
+      "passport": "Passeport",
+      "other": "Autre"
+    },
+    "blacklisted": "Sur liste noire",
+    "blacklistAdd": "Mettre sur liste noire",
+    "blacklistRemove": "Retirer de la liste noire",
+    "blacklistConfirm": "Mettre ce client sur liste noire ? L'équipe sera alertée à chaque nouvelle demande.",
+    "blacklistHint": "Le client n'est pas averti. Ses demandes restent visibles, avec une alerte.",
+    "phoneTaken": "Ce numéro de téléphone appartient déjà à un autre client.",
+    "done": {
+      "blacklisted": "Client mis sur liste noire.",
+      "unblacklisted": "Client retiré de la liste noire."
+    },
+    "noHistory": "Aucune réservation."
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "subtitle": "Occupation de la flotte : réservations, demandes en attente et entretiens.",
+    "month": "Mois",
+    "week": "Semaine",
+    "today": "Aujourd'hui",
+    "previous": "Période précédente",
+    "next": "Période suivante",
+    "allVehicles": "Tous les véhicules",
+    "legend": {
+      "booking": "Réservation confirmée",
+      "active": "Location en cours",
+      "pending": "Demande en attente",
+      "maintenance": "Entretien / blocage",
+      "free": "Disponible"
+    },
+    "maintenanceBadge": "En entretien",
+    "empty": "Aucun véhicule."
+  },
+  "maintenance": {
+    "title": "Entretien et blocages",
+    "subtitle": "Bloquez un véhicule pour un entretien ou une indisponibilité : il ne sera proposé pour aucune réservation sur cette période.",
+    "add": "Bloquer un véhicule",
+    "edit": "Modifier le blocage",
+    "vehicle": "Véhicule",
+    "from": "Début",
+    "to": "Fin",
+    "time": "Heure",
+    "kind": "Type",
+    "kinds": {
+      "maintenance": "Entretien",
+      "other": "Autre indisponibilité"
+    },
+    "reason": "Motif",
+    "reasonPlaceholder": "Ex. vidange, révision, carrosserie…",
+    "note": "Notes",
+    "empty": "Aucun blocage en cours ou à venir.",
+    "deleteConfirm": "Supprimer ce blocage ? Le véhicule redeviendra disponible sur cette période.",
+    "overlap": "Ce véhicule a déjà une réservation confirmée ou un autre blocage sur cette période.",
+    "past": "Terminé",
+    "current": "En cours",
+    "upcoming": "À venir"
   }
 }
