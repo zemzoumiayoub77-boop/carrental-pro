@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { I18nText, ReservationStatus } from "@/types/database";
 import type { RequestInput } from "./schemas";
+import { LEGAL_VERSIONS } from "@/features/legal/versions";
 
 /**
  * The only module allowed to write public reservation requests. It runs with
@@ -33,7 +34,16 @@ export async function submitRequest(input: RequestInput, startIso: string, endIs
       },
     },
   });
-  return { data: data as { id: string; reference: string; total_mad: number } | null, error };
+  const created = data as { id: string; reference: string; total_mad: number } | null;
+  if (created) {
+    // Remember which texts the customer accepted (consent checkbox).
+    const { error: versionError } = await createAdminClient()
+      .from("reservations")
+      .update({ terms_version: LEGAL_VERSIONS.rental, privacy_version: LEGAL_VERSIONS.privacy })
+      .eq("id", created.id);
+    if (versionError) console.error("[booking] could not store legal versions", versionError.code);
+  }
+  return { data: created, error };
 }
 
 export type RequestSummary = {
@@ -52,6 +62,7 @@ export type RequestSummary = {
   email: string | null;
   phone: string;
   locale: string;
+  rejectionReason: string | null;
   extras: { name: I18nText; quantity: number; total: number }[];
 };
 
@@ -60,7 +71,7 @@ export async function getRequestSummary(reference: string): Promise<RequestSumma
   const { data } = await createAdminClient()
     .from("reservations")
     .select(
-      "id, reference, status, start_at, end_at, rental_days, total_mad, deposit_mad, locale, customers(full_name, email, phone), vehicles(brand, model, year), pickup:locations!reservations_pickup_location_id_fkey(name), dropoff:locations!reservations_return_location_id_fkey(name), reservation_extras(quantity, total_mad, extras(name))",
+      "id, reference, status, start_at, end_at, rental_days, total_mad, deposit_mad, locale, rejection_reason, customers(full_name, email, phone), vehicles(brand, model, year), pickup:locations!reservations_pickup_location_id_fkey(name), dropoff:locations!reservations_return_location_id_fkey(name), reservation_extras(quantity, total_mad, extras(name))",
     )
     .eq("reference", reference)
     .maybeSingle();
@@ -82,6 +93,7 @@ export async function getRequestSummary(reference: string): Promise<RequestSumma
     email: data.customers?.email ?? null,
     phone: data.customers?.phone ?? "",
     locale: data.locale,
+    rejectionReason: data.rejection_reason,
     extras: extras.map((e) => ({ name: e.extras?.name ?? { fr: "—" }, quantity: e.quantity, total: Number(e.total_mad) })),
   };
 }

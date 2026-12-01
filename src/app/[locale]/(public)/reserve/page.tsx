@@ -52,6 +52,7 @@ async function Reserve({ searchParams }: { searchParams: PageProps<"/[locale]/re
   const subset = {
     booking: messages.booking,
     form: messages.form,
+    captcha: messages.captcha,
     fleet: { extras: { pricingTypes: messages.fleet.extras.pricingTypes } },
   } as unknown as Partial<Messages>;
 

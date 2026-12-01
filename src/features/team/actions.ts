@@ -10,6 +10,7 @@ import { getTranslator } from "@/i18n/messages";
 import type { Translator } from "@/i18n/translator";
 import { parseLocale } from "@/features/auth/schemas";
 import { activeSchema, inviteSchema, memberSchema, roleSchema } from "./schemas";
+import { sendInvitation } from "@/features/notifications/send.server";
 import { createInvitation, renewInvitation, revokeInvitation, setSignInBlocked, type TeamError } from "./team.server";
 
 /**
@@ -18,7 +19,13 @@ import { createInvitation, renewInvitation, revokeInvitation, setSignInBlocked, 
  * stored or logged.
  */
 
-export type InviteState = ActionState & { link?: string; name?: string };
+export type InviteState = ActionState & {
+  link?: string;
+  name?: string;
+  /** Outcome of the invitation e-mail; the link is shown in every case. */
+  emailStatus?: "sent" | "failed" | "skipped";
+  email?: string;
+};
 
 const teamError = (t: Translator, e: TeamError) =>
   e === "notFound" ? t("errors.staff_not_found") : t(`team.errors.${e}`);
@@ -49,8 +56,22 @@ export async function inviteAction(_: InviteState, formData: FormData): Promise<
     locale,
   });
   if (!result.ok) return { error: teamError(t, result.error), values };
+  const mail = await sendInvitation({
+    to: parsed.data.email,
+    name: parsed.data.full_name,
+    roleLabel: t(`roles.${parsed.data.role}`),
+    link: result.link,
+    locale,
+    staffId: result.userId,
+  });
   refresh(); // show the new member in the list; the link stays in this form's state only
-  return { success: t("team.done.invited"), link: result.link, name: parsed.data.full_name };
+  return {
+    success: t("team.done.invited"),
+    link: result.link,
+    name: parsed.data.full_name,
+    emailStatus: mail.status,
+    email: parsed.data.email,
+  };
 }
 
 export async function renewInviteAction(_: InviteState, formData: FormData): Promise<InviteState> {
@@ -60,7 +81,15 @@ export async function renewInviteAction(_: InviteState, formData: FormData): Pro
   if (!parsed.success) return { error: t("errors.generic") };
   const result = await renewInvitation(parsed.data.id, locale);
   if (!result.ok) return { error: teamError(t, result.error) };
-  return { success: t("team.done.resent"), link: result.link, name: result.name };
+  const mail = await sendInvitation({
+    to: result.email,
+    name: result.name,
+    roleLabel: t(`roles.${result.role}`),
+    link: result.link,
+    locale,
+    staffId: parsed.data.id,
+  });
+  return { success: t("team.done.resent"), link: result.link, name: result.name, emailStatus: mail.status, email: result.email };
 }
 
 export async function revokeInviteAction(_: ActionState, formData: FormData): Promise<ActionState> {

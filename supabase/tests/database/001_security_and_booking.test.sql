@@ -2,7 +2,7 @@
 -- Mirrors the most critical assertions of scripts/db/verify.mjs.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(23);
 
 -- Every public table has RLS enabled
 select is(
@@ -97,6 +97,17 @@ select throws_ok(
 reset role;
 set local role anon;
 select throws_ok($$ select public.dashboard_summary(6) $$, '42501', null, 'visitors cannot read dashboard figures');
+select throws_ok($$ select count(*) from public.notification_log $$, '42501', null, 'visitors cannot read the e-mail log');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"a0000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}', true);
+select throws_ok(
+  $$ insert into public.notification_log (kind, recipient, subject, status) values ('confirmed', 'x@y.ma', 'x', 'sent') $$,
+  '42501', null, 'the e-mail log is written by the server only');
+select ok(
+  (select count(*) from public.notification_log where reservation_id is null) = 0,
+  'agents do not see team invitation e-mails');
 
 select * from finish();
 rollback;

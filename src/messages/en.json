@@ -138,7 +138,8 @@
       "extras": "Extras",
       "maintenance": "Maintenance",
       "payments": "Payments",
-      "audit": "Activity log"
+      "audit": "Activity log",
+      "notifications": "E-mails"
     },
     "dashboard": {
       "greeting": "Hello {name}",
@@ -603,73 +604,17 @@
   },
   "legal": {
     "updated": "Last updated: {date}",
-    "terms": {
-      "title": "Rental terms and conditions",
-      "metaDescription": "Hidaya Prestige Car vehicle rental terms and conditions.",
-      "sections": {
-        "s1": {
-          "title": "1. Purpose",
-          "body": "These terms govern self-drive vehicle rentals from Hidaya Prestige Car. Any confirmed booking implies acceptance of these terms."
-        },
-        "s2": {
-          "title": "2. Driver",
-          "body": "The driver must show an ID and a valid driving licence and meet the minimum age and licence seniority shown for the car. Any additional driver must be declared."
-        },
-        "s3": {
-          "title": "3. Booking",
-          "body": "A booking request does not bind Hidaya Prestige Car until our team has confirmed it. The confirmed price is the one calculated when the request was made."
-        },
-        "s4": {
-          "title": "4. Price, payment and deposit",
-          "body": "The price includes the rental for the agreed period, basic insurance and taxes. Payment and deposit are settled at pickup. The deposit is refunded at return, less any amounts due."
-        },
-        "s5": {
-          "title": "5. Use of the car",
-          "body": "The car must be used with due care and only within Morocco. Subletting, racing and paid passenger transport are forbidden."
-        },
-        "s6": {
-          "title": "6. Fuel, delays and return",
-          "body": "The car is returned with the same fuel level as at pickup. A delay of more than one hour may be charged as an extra day."
-        },
-        "s7": {
-          "title": "7. Accidents and fines",
-          "body": "Any accident or damage must be reported immediately. Fines incurred during the rental are payable by the renter."
-        },
-        "s8": {
-          "title": "8. Cancellation",
-          "body": "Any cancellation must be notified as early as possible. Any cancellation fees are communicated when the booking is confirmed."
-        }
-      }
-    },
-    "privacy": {
-      "title": "Privacy policy",
-      "metaDescription": "How Hidaya Prestige Car protects your personal data, in accordance with Moroccan Law 09-08.",
-      "sections": {
-        "s1": {
-          "title": "1. Data controller",
-          "body": "Hidaya Prestige Car processes your personal data in accordance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data."
-        },
-        "s2": {
-          "title": "2. Data collected",
-          "body": "Name, phone, email, date of birth, driving licence and ID information, and the details of your bookings."
-        },
-        "s3": {
-          "title": "3. Purposes",
-          "body": "Handling your bookings, drawing up rental contracts, meeting our legal obligations and contacting you about your rental. Your data is never sold."
-        },
-        "s4": {
-          "title": "4. Retention",
-          "body": "Data is kept for as long as the business relationship and legal obligations require, then deleted. ID copies are stored in a private area that only our team can access."
-        },
-        "s5": {
-          "title": "5. Hosting and security",
-          "body": "Data is hosted by a provider located in the European Union, with encryption, strict access control and an audit log."
-        },
-        "s6": {
-          "title": "6. Your rights",
-          "body": "You have the right to access, rectify and object. To exercise them, contact us by email or WhatsApp. You may also refer to the CNDP (Moroccan data protection authority)."
-        }
-      }
+    "version": "Version {version}",
+    "draftTitle": "Draft — not legally approved",
+    "draftText": "This text is a working draft. It must be reviewed and approved by a lawyer before it can be relied on. It is not legal advice.",
+    "translationNote": "Translation provided for information: the French version prevails.",
+    "history": "Version history",
+    "otherDocs": "Other documents",
+    "links": {
+      "rental": "Rental terms",
+      "terms": "Terms of use",
+      "privacy": "Privacy",
+      "cookies": "Cookies"
     }
   },
   "booking": {
@@ -853,7 +798,7 @@
       "no_show": "No-show",
       "whatsapp": "Contact on WhatsApp",
       "call": "Call",
-      "reasonLabel": "Reason for rejection (kept in the history)",
+      "reasonLabel": "Reason for refusal (e-mailed to the customer if they gave an address)",
       "reasonPlaceholder": "E.g. car unavailable on these dates",
       "noteLabel": "Note (optional)",
       "confirmConfirm": "Confirm this booking? The car will be blocked on these dates.",
@@ -1118,11 +1063,13 @@
     "link": {
       "title": "Invitation link for {name}",
       "help": "Send this personal link to the person you invited (WhatsApp, SMS…). It lets them choose a password and expires after one hour. Never post it publicly.",
-      "emailNotice": "Automatic invitation e-mails are not active yet (they will be with Resend in phase 7). Send the link yourself.",
+      "emailNotice": "Automatic e-mails are not configured yet (Resend): send this link yourself.",
       "copy": "Copy link",
       "copied": "Link copied",
       "whatsapp": "Send on WhatsApp",
-      "whatsappMessage": "Hello {name}, here is your personal link to join the {company} staff area: {link}"
+      "whatsappMessage": "Hello {name}, here is your personal link to join the {company} staff area: {link}",
+      "emailSent": "Invitation also e-mailed to {email}.",
+      "emailFailed": "The invitation e-mail could not be sent: send this link yourself."
     },
     "status": {
       "active": "Active",
@@ -1244,5 +1191,67 @@
     "empty": "No activity for these filters.",
     "open": "Open",
     "count": "{count} entr(ies)"
+  },
+  "captcha": {
+    "missing": "Please complete the anti-bot check before sending.",
+    "invalid": "The anti-bot check failed. Please try again.",
+    "expired": "The check expired or was already used. A new check has started: please send the form again.",
+    "network": "The verification service is not responding right now. Try again in a moment, or contact us on WhatsApp.",
+    "misconfigured": "This form is temporarily unavailable. Please contact us by phone or on WhatsApp.",
+    "unavailable": "The anti-bot check could not load (connection or content blocker). Disable the blocker for this site or try again."
+  },
+  "emails": {
+    "whatsapp": "Message us on WhatsApp",
+    "footer": "This e-mail is sent by {company} about booking {reference}. Any question? Just reply to this message or write to us on WhatsApp.",
+    "footerStaff": "Automatic message from the {company} staff area.",
+    "confirmed": {
+      "subject": "Booking confirmed · {reference}",
+      "intro": "Good news {name}: your booking is confirmed.",
+      "next": "On pickup day, bring your ID, your driving licence and the deposit shown. Payment is made at the agency."
+    },
+    "rejected": {
+      "subject": "Your request {reference} could not be accepted",
+      "intro": "Hello {name}, we are sorry: we cannot accept your request for these dates.",
+      "reason": "Reason: {reason}",
+      "next": "Write to us on WhatsApp: we will gladly suggest another date or another car."
+    },
+    "cancelled": {
+      "subject": "Booking {reference} cancelled",
+      "intro": "Hello {name}, your booking has been cancelled.",
+      "next": "If this is a mistake or you would like to book again, contact us on WhatsApp."
+    },
+    "invitation": {
+      "subject": "Invitation to the {company} staff area",
+      "intro": "Hello {name}, you are invited to join the {company} staff area as {role}.",
+      "cta": "Choose my password",
+      "expiry": "This personal link expires after one hour and works only once. If you were not expecting this invitation, ignore this message."
+    }
+  },
+  "notifications": {
+    "title": "E-mail log",
+    "subtitle": "Every automatic e-mail: sent, failed or not sent. A failure never cancels a booking.",
+    "reservationTitle": "E-mails to the customer",
+    "noCustomerEmail": "The customer gave no e-mail address: let them know on WhatsApp or by phone.",
+    "none": "No e-mail for this booking.",
+    "notConfigured": "E-mail sending is not configured (Resend). E-mails are recorded as “not sent”: contact customers on WhatsApp meanwhile.",
+    "termsAccepted": "Terms accepted",
+    "count": "{count} e-mail(s)",
+    "empty": "No e-mail for this filter.",
+    "columns": {
+      "status": "Status"
+    },
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Not sent"
+    },
+    "kinds": {
+      "request_customer": "Acknowledgement (customer)",
+      "request_staff": "New request (agency)",
+      "confirmed": "Confirmation",
+      "rejected": "Refusal",
+      "cancelled": "Cancellation",
+      "invitation": "Team invitation"
+    }
   }
 }

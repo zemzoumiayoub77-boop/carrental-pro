@@ -17,7 +17,7 @@ Car rental website and fleet management platform for a Moroccan rental company
 | 4 — Reservation flow | Online request form, live quote, anti-bot, e-mails, status lookup | ✅ Done |
 | 5 — Reservation operations | Requests list & workflow, manual bookings, reschedule, customers, calendar, maintenance blocks | ✅ Done |
 | 6 — Management | Real-data dashboard, payments & receipts, team invitations, company settings, activity log | ✅ Done |
-| 7 — Launch | Turnstile, e-mails, legal drafts, production project, deployment checklist | Next |
+| 7 — Launch preparation | Turnstile on all public forms, Resend e-mails + log, draft legal pages, production guide & checks | ✅ Done (go-live on your decision: docs/DEPLOYMENT_CHECKLIST.md) |
 
 ## Getting started
 

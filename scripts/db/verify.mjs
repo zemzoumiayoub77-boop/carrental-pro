@@ -666,6 +666,41 @@ async function main() {
   );
   ok(Number(withVoided.t.count) >= 1, "voided payments can still be listed on request");
 
+  console.log("\nNotifications and legal versions (phase 7)");
+  await as("service_role", { role: "service_role" }, () =>
+    db.query(
+      `insert into notification_log (kind, reservation_id, recipient, subject, status, error)
+       values ('confirmed', $1, 'client@example.ma', 'Réservation confirmée', 'failed', 'provider_401'),
+              ('invitation', null, 'new.agent@example.ma', 'Invitation', 'skipped', 'not_configured')`,
+      [confirmedManual.id],
+    ),
+  );
+  const agentSees = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n, bool_and(reservation_id is not null) as booking_only from notification_log`));
+  ok(agentSees.n === 1 && agentSees.booking_only, "agents see booking e-mails only (not team invitations)");
+  const managerSees = await as("authenticated", staff(MANAGER), () => one(`select count(*)::int as n from notification_log`));
+  ok(managerSees.n === 2, "managers see the whole notification log");
+  ok(
+    (await err(() =>
+      as("authenticated", staff(MANAGER), () =>
+        db.query(`insert into notification_log (kind, recipient, subject, status) values ('confirmed', 'x@y.ma', 'x', 'sent')`),
+      ),
+    ))?.code === "42501",
+    "the notification log is written by the server only",
+  );
+  ok(
+    (await as("anon", {}, () => err(() => db.query(`select * from notification_log`))))?.code === "42501",
+    "visitors cannot read the notification log",
+  );
+  await as("service_role", { role: "service_role" }, () =>
+    db.query(`update reservations set terms_version = 'cgl-2026-12-v0.1', privacy_version = 'privacy-2026-12-v0.1' where id = $1`, [
+      confirmedManual.id,
+    ]),
+  );
+  ok(
+    (await one(`select terms_version from reservations where id = $1`, [confirmedManual.id])).terms_version === "cgl-2026-12-v0.1",
+    "a booking remembers the terms version accepted",
+  );
+
   console.log("\nAccount security");
   await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OWNER]);
   const ownerAal1 = await as("authenticated", staff(OWNER, "aal1"), () => one(`select count(*)::int as n from customers`));

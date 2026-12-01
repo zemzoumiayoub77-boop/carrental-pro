@@ -17,7 +17,8 @@
     "db:types": "supabase gen types typescript --local > src/types/database.generated.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run db:verify",
     "db:smoke": "node scripts/db/smoke-remote.mjs",
-    "db:test:remote": "node scripts/db/pgtap-remote.mjs"
+    "db:test:remote": "node scripts/db/pgtap-remote.mjs",
+    "check:prod-env": "node scripts/prod/check-env.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

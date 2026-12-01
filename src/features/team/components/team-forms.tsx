@@ -25,7 +25,21 @@ type Common = { locale: string; messages: Partial<Messages> };
 const useT = (messages: Partial<Messages>) => useMemo(() => createTranslator(messages as Messages), [messages]);
 
 /** The one-time link, shown once to the owner, with copy and WhatsApp share. */
-function InvitationLink({ link, name, company, t }: { link: string; name: string; company: string; t: ReturnType<typeof createTranslator> }) {
+function InvitationLink({
+  link,
+  name,
+  company,
+  t,
+  emailStatus,
+  email,
+}: {
+  link: string;
+  name: string;
+  company: string;
+  t: ReturnType<typeof createTranslator>;
+  emailStatus?: "sent" | "failed" | "skipped";
+  email?: string;
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-gold-300 bg-gold-50 p-4" role="status">
@@ -61,7 +75,13 @@ function InvitationLink({ link, name, company, t }: { link: string; name: string
           {t("team.link.whatsapp")}
         </a>
       </div>
-      <p className="text-xs text-muted">{t("team.link.emailNotice")}</p>
+      <p className={emailStatus === "sent" ? "text-xs font-medium text-emerald-800" : "text-xs text-muted"}>
+        {emailStatus === "sent"
+          ? t("team.link.emailSent", { email: email ?? "" })
+          : emailStatus === "failed"
+            ? t("team.link.emailFailed")
+            : t("team.link.emailNotice")}
+      </p>
     </div>
   );
 }
@@ -75,7 +95,9 @@ export function InviteForm({ locale, messages, company }: Common & { company: st
 
   return (
     <div className="flex flex-col gap-4">
-      {state.link && state.name && <InvitationLink link={state.link} name={state.name} company={company} t={t} />}
+      {state.link && state.name && (
+        <InvitationLink link={state.link} name={state.name} company={company} t={t} emailStatus={state.emailStatus} email={state.email} />
+      )}
       <form key={state.link ?? formKey(state)} action={action} className="grid gap-4 sm:grid-cols-2" noValidate>
         <input type="hidden" name="locale" value={locale} />
         {state.error && (
@@ -132,7 +154,16 @@ export function MemberActions({
   return (
     <div className="flex flex-col gap-2">
       {error && <Alert>{error}</Alert>}
-      {renewState.link && <InvitationLink link={renewState.link} name={renewState.name ?? member.fullName} company={company} t={t} />}
+      {renewState.link && (
+        <InvitationLink
+          link={renewState.link}
+          name={renewState.name ?? member.fullName}
+          company={company}
+          t={t}
+          emailStatus={renewState.emailStatus}
+          email={renewState.email}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <form action={roleAction} className="flex items-center gap-2">
           {hidden}

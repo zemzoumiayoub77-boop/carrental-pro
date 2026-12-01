@@ -18,7 +18,9 @@ export default async function ReservationStatusPage() {
       <div className="mt-6">
         <StatusLookup
           locale={locale}
+          turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
           labels={{
+            captchaUnavailable: t("captcha.unavailable"),
             reference: t("booking.status.reference"),
             phone: t("booking.status.phone"),
             submit: t("booking.status.submit"),

@@ -47,7 +47,9 @@ async function LoginFormWithParams({
       locale={locale}
       next={next}
       initialError={error}
+      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
       labels={{
+        captchaUnavailable: t("captcha.unavailable"),
         email: t("auth.email"),
         password: t("auth.password"),
         submit: t("auth.signIn"),

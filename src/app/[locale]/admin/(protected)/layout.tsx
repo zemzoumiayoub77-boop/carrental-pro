@@ -41,6 +41,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           { key: "locations", href: `${base}/locations`, label: t("admin.nav.locations") },
           { key: "extras", href: `${base}/extras`, label: t("admin.nav.extras") },
           { key: "pricing", href: `${base}/pricing`, label: t("admin.nav.pricing") },
+          { key: "notifications", href: `${base}/notifications`, label: t("admin.nav.notifications") },
           { key: "audit", href: `${base}/audit`, label: t("admin.nav.audit") },
         ] as const)
       : []),

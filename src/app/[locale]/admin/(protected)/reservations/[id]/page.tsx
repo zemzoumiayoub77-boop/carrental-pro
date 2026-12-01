@@ -10,6 +10,8 @@ import { formatPhone } from "@/lib/phone";
 import { getReservation } from "@/features/reservations/queries";
 import { getReservationPayments } from "@/features/payments/queries";
 import { PaymentsCard } from "@/features/payments/components/payments-card";
+import { getReservationNotifications } from "@/features/notifications/queries";
+import { NotificationStatus } from "@/features/notifications/components/notification-status";
 import { operationsMessages } from "@/features/reservations/messages";
 import { NotesForm, RescheduleForm, ReservationActions } from "@/features/reservations/components/reservation-forms";
 import { Alert } from "@/components/ui/form";
@@ -38,7 +40,7 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
   const query = await searchParams;
   const [r, messages] = await Promise.all([getReservation(id), operationsMessages(locale)]);
   if (!r) notFound();
-  const ledger = await getReservationPayments(r.id);
+  const [ledger, emails] = await Promise.all([getReservationPayments(r.id), getReservationNotifications(r.id)]);
   const nowParts = companyParts(new Date().toISOString());
 
   const c = r.customer;
@@ -150,6 +152,7 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
                 {r.flight_number && row(t("reservations.fields.flight"), <bdi dir="ltr">{r.flight_number}</bdi>)}
                 {r.customer_message && row(t("reservations.fields.message"), <span className="whitespace-pre-line font-normal">{r.customer_message}</span>)}
                 {r.rejection_reason && row(t("reservations.fields.rejection"), r.rejection_reason)}
+                {r.terms_version && row(t("notifications.termsAccepted"), <bdi dir="ltr" className="font-normal">{r.terms_version}</bdi>)}
                 {r.decidedBy && row(t("reservations.fields.decidedBy"), `${r.decidedBy} · ${r.decided_at ? formatDateTime(r.decided_at, locale) : ""}`)}
               </dl>
             </CardContent>
@@ -190,6 +193,33 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
               now={nowParts.time}
             />
           )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("notifications.reservationTitle")}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {!c.email && <p className="text-muted">{t("notifications.noCustomerEmail")}</p>}
+              {emails.length === 0 ? (
+                c.email && <p className="text-muted">{t("notifications.none")}</p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {emails.map((n) => (
+                    <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-ink">{t(`notifications.kinds.${n.kind}`)}</p>
+                        <p className="text-xs text-muted">
+                          {formatDateTime(n.created_at, locale)} · <bdi dir="ltr" className="break-all">{n.recipient}</bdi>
+                          {n.error && <> · <bdi dir="ltr">{n.error}</bdi></>}
+                        </p>
+                      </div>
+                      <NotificationStatus status={n.status} label={t(`notifications.status.${n.status}`)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>

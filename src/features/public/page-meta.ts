@@ -17,5 +17,3 @@ export async function pageMetadata(path: string, title: MessageKey, description:
   };
 }
 
-/** Date the legal texts were last changed (shown on the pages). */
-export const LEGAL_UPDATED = "2026-12-01";

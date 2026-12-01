@@ -3,7 +3,7 @@ import { locales } from "@/i18n/config";
 import { getPublicVehicles } from "@/features/public/queries";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const PAGES = ["", "/fleet", "/about", "/contact", "/faq", "/terms", "/privacy", "/reservation-status"];
+const PAGES = ["", "/fleet", "/about", "/contact", "/faq", "/terms", "/terms-of-use", "/privacy", "/cookies", "/reservation-status"];
 
 /** Every public page in fr/ar/en, each entry listing its translations (hreflang). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

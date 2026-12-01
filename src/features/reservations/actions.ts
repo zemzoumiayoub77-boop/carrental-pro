@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { updateTag } from "next/cache";
 import { authorizeAction } from "@/lib/auth/action-guard";
 import { ROLES } from "@/lib/auth/dal";
@@ -11,6 +12,7 @@ import { getTranslator } from "@/i18n/messages";
 import type { Translator } from "@/i18n/translator";
 import { parseLocale } from "@/features/auth/schemas";
 import { AVAILABILITY_TAG } from "@/features/public/queries";
+import { notifyStatusChange } from "@/features/notifications/send.server";
 import {
   blacklistSchema,
   customerSchema,
@@ -49,13 +51,17 @@ export async function transitionAction(_: ActionState, formData: FormData): Prom
   if (!parsed.success) return { error: t("errors.generic") };
 
   const { id, to, note } = parsed.data;
-  const { error } = await auth.supabase.rpc("transition_reservation", {
+  const { data: updated, error } = await auth.supabase.rpc("transition_reservation", {
     p_reservation_id: id,
     p_to_status: to,
     p_note: note ?? undefined,
   });
   if (error) return { error: fail(t, error) };
   updateTag(AVAILABILITY_TAG);
+  if ((to === "confirmed" || to === "rejected" || to === "cancelled") && updated?.reference) {
+    const reference = updated.reference;
+    after(() => notifyStatusChange(reference, to));
+  }
   redirect(`/${locale}/admin/reservations/${id}?done=${to}`);
 }
 
@@ -129,7 +135,9 @@ export async function createStaffBookingAction(_: ActionState, formData: FormDat
   });
   if (error || !data) return { error: fail(t, error), values };
   updateTag(AVAILABILITY_TAG);
-  redirect(`/${locale}/admin/reservations/${(data as { id: string }).id}?done=created`);
+  const created = data as { id: string; reference: string; status: string };
+  if (created.status === "confirmed") after(() => notifyStatusChange(created.reference, "confirmed"));
+  redirect(`/${locale}/admin/reservations/${created.id}?done=created`);
 }
 
 // --- Customers ---------------------------------------------------------------

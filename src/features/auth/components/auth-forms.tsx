@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Alert, Field, Input } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { Turnstile } from "@/components/shared/turnstile";
 import type { Locale } from "@/i18n/config";
 import {
   requestPasswordResetAction,
@@ -19,11 +20,13 @@ export function LoginForm({
   next,
   initialError,
   labels,
+  turnstileSiteKey,
 }: {
   locale: Locale;
   next?: string;
   initialError?: string;
-  labels: { email: string; password: string; submit: string; pending: string };
+  labels: { email: string; password: string; submit: string; pending: string; captchaUnavailable: string };
+  turnstileSiteKey?: string;
 }) {
   const [state, action] = useActionState(signInAction, initial);
   const error = state.error ?? (state === initial ? initialError : undefined);
@@ -48,6 +51,7 @@ export function LoginForm({
       <Field id="password" label={labels.password}>
         <Input id="password" name="password" type="password" autoComplete="current-password" dir="ltr" required />
       </Field>
+      <Turnstile siteKey={turnstileSiteKey} locale={locale} action="login" resetKey={state} unavailableText={labels.captchaUnavailable} />
       <SubmitButton pendingLabel={labels.pending} className="w-full">
         {labels.submit}
       </SubmitButton>
@@ -55,7 +59,15 @@ export function LoginForm({
   );
 }
 
-export function ForgotPasswordForm({ locale, labels }: { locale: Locale; labels: { email: string; submit: string } }) {
+export function ForgotPasswordForm({
+  locale,
+  labels,
+  turnstileSiteKey,
+}: {
+  locale: Locale;
+  labels: { email: string; submit: string; captchaUnavailable: string };
+  turnstileSiteKey?: string;
+}) {
   const [state, action] = useActionState(requestPasswordResetAction, initial);
   if (state.success) return <Alert tone="success">{state.success}</Alert>;
   return (
@@ -65,6 +77,7 @@ export function ForgotPasswordForm({ locale, labels }: { locale: Locale; labels:
       <Field id="email" label={labels.email}>
         <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" dir="ltr" required />
       </Field>
+      <Turnstile siteKey={turnstileSiteKey} locale={locale} action="password_reset" resetKey={state} unavailableText={labels.captchaUnavailable} />
       <SubmitButton className="w-full">{labels.submit}</SubmitButton>
     </form>
   );

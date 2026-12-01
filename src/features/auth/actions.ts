@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
 import { safeAdminPath } from "@/lib/auth/redirect";
+import { clientIp } from "@/lib/rate-limit.server";
+import { turnstileToken, verifyTurnstile } from "@/lib/turnstile.server";
 import { getTranslator } from "@/i18n/messages";
 import type { MessageKey } from "@/i18n/translator";
 import {
@@ -35,6 +37,9 @@ export async function signInAction(_: FormState, formData: FormData): Promise<Fo
 
   const parsed = signInSchema.safeParse({ email, password: formData.get("password") });
   if (!parsed.success) return { error: await message(formData, "auth.invalidCredentials"), email };
+
+  const captcha = await verifyTurnstile(turnstileToken(formData), await clientIp(), "login");
+  if (!captcha.ok) return { error: await message(formData, `captcha.${captcha.reason}`), email };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -77,6 +82,9 @@ export async function requestPasswordResetAction(_: FormState, formData: FormDat
 
   const parsed = emailSchema.safeParse({ email: String(formData.get("email") ?? "").trim().toLowerCase() });
   if (!parsed.success) return { error: await message(formData, "auth.invalidEmail") };
+
+  const captcha = await verifyTurnstile(turnstileToken(formData), await clientIp(), "password_reset");
+  if (!captcha.ok) return { error: await message(formData, `captcha.${captcha.reason}`) };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {

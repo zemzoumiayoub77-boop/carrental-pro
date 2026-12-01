@@ -8,16 +8,14 @@ import { companyInstant } from "@/lib/datetime";
 import { toUserFacingError } from "@/lib/errors";
 import { echoValues, fieldErrorsFrom, formDataToObject, type ActionState } from "@/lib/form";
 import { clientIp, rateLimit } from "@/lib/rate-limit.server";
-import { verifyTurnstile } from "@/lib/turnstile.server";
-import { sendEmail } from "@/lib/email.server";
-import { getServerEnv } from "@/lib/env.server";
-import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
+import { turnstileToken, verifyTurnstile } from "@/lib/turnstile.server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { getTranslator } from "@/i18n/messages";
 import { parseLocale } from "@/features/auth/schemas";
 import { getCompany } from "@/features/public/queries";
 import type { Quote } from "@/types/database";
-import { getRequestSummary, lookupRequest, submitRequest, type LookupResult } from "./booking.server";
-import { customerEmail, staffEmail } from "./emails";
+import { notifyNewRequest } from "@/features/notifications/send.server";
+import { lookupRequest, submitRequest, type LookupResult } from "./booking.server";
 import { lookupSchema, quoteInputSchema, requestSchema, type QuoteInput } from "./schemas";
 import { CONFIRMATION_COOKIE } from "./constants";
 
@@ -88,9 +86,8 @@ export async function submitReservationAction(_: ActionState, formData: FormData
   if (!start || !end || end <= start) return { error: t("errors.invalid_period"), values };
 
   const ip = await clientIp();
-  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? "") || null, ip))) {
-    return { error: t("booking.errors.captcha"), values };
-  }
+  const captcha = await verifyTurnstile(turnstileToken(formData), ip, "booking");
+  if (!captcha.ok) return { error: t(`captcha.${captcha.reason}`), values };
   const allowed =
     (await rateLimit("reserve:ip", ip, 5, 600)) && (await rateLimit("reserve:phone", input.phone, 3, 3600));
   if (!allowed) return { error: t("errors.tooManyAttempts"), values };
@@ -111,22 +108,9 @@ export async function submitReservationAction(_: ActionState, formData: FormData
     maxAge: 60 * 60 * 24,
   });
 
-  // E-mails are sent after the response: a slow provider never blocks the customer.
-  after(async () => {
-    const [summary, company, fr] = await Promise.all([
-      getRequestSummary(data.reference),
-      getCompany(),
-      getTranslator("fr"),
-    ]);
-    if (!summary) return;
-    const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
-    const notify = getServerEnv().NOTIFY_EMAIL ?? company.email;
-    const mails = [
-      customerEmail(summary, locale, t, company),
-      staffEmail(summary, fr, company, `${site}/fr/admin`, notify),
-    ].filter((m) => m !== null);
-    await Promise.all(mails.map(sendEmail));
-  });
+  // E-mails go out after the response (and are logged): a slow or failing
+  // provider never blocks or loses the request.
+  after(() => notifyNewRequest(data.reference));
 
   redirect(`/${locale}/reserve/success/${data.reference}`);
 }
@@ -137,9 +121,13 @@ export type LookupState = ActionState & { result?: LookupResult | null };
 export async function lookupReservationAction(_: LookupState, formData: FormData): Promise<LookupState> {
   const t = await getTranslator(parseLocale(formData.get("locale")));
   const values = echoValues(formData);
+  delete values["cf-turnstile-response"];
   const parsed = lookupSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return { error: t("booking.status.notFound"), values };
-  if (!(await rateLimit("lookup:ip", await clientIp(), 10, 600))) return { error: t("errors.tooManyAttempts"), values };
+  const ip = await clientIp();
+  const captcha = await verifyTurnstile(turnstileToken(formData), ip, "status_lookup");
+  if (!captcha.ok) return { error: t(`captcha.${captcha.reason}`), values };
+  if (!(await rateLimit("lookup:ip", ip, 10, 600))) return { error: t("errors.tooManyAttempts"), values };
   const result = await lookupRequest(parsed.data.reference, parsed.data.phone);
   if (!result) return { error: t("booking.status.notFound"), values };
   return { result, values };

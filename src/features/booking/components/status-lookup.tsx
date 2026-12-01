@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Alert, Field, Input } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Turnstile } from "@/components/shared/turnstile";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import type { ReservationStatus } from "@/types/database";
@@ -12,9 +13,12 @@ import { lookupReservationAction, type LookupState } from "../actions";
 export function StatusLookup({
   locale,
   labels,
+  turnstileSiteKey,
 }: {
   locale: Locale;
+  turnstileSiteKey?: string;
   labels: {
+    captchaUnavailable: string;
     reference: string;
     phone: string;
     submit: string;
@@ -41,6 +45,9 @@ export function StatusLookup({
           <Input id="phone" name="phone" type="tel" dir="ltr" autoComplete="tel" defaultValue={state.values?.phone} required />
         </Field>
         <SubmitButton>{labels.submit}</SubmitButton>
+        <div className="sm:col-span-3">
+          <Turnstile siteKey={turnstileSiteKey} locale={locale} action="status_lookup" resetKey={state} unavailableText={labels.captchaUnavailable} />
+        </div>
       </form>
 
       {state.error && <Alert>{state.error}</Alert>}

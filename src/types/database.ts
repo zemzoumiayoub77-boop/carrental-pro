@@ -208,6 +208,8 @@ export type Reservation = {
   internal_notes: string | null;
   locale: string;
   rejection_reason: string | null;
+  terms_version: string | null;
+  privacy_version: string | null;
   decided_by: string | null;
   decided_at: string | null;
   picked_up_at: string | null;
@@ -272,6 +274,22 @@ export type ReservationPaymentSummary = {
   payments_count: number;
   balance_mad: number;
   payment_status: PaymentStatus;
+};
+
+export type NotificationKind = "request_customer" | "request_staff" | "confirmed" | "rejected" | "cancelled" | "invitation";
+
+export type NotificationLogEntry = {
+  id: number;
+  kind: NotificationKind;
+  reservation_id: string | null;
+  staff_id: string | null;
+  recipient: string;
+  subject: string;
+  locale: string;
+  status: "sent" | "failed" | "skipped";
+  provider_id: string | null;
+  error: string | null;
+  created_at: string;
 };
 
 export type AuditLogEntry = {
@@ -463,6 +481,7 @@ export type Database = {
         ]
       >;
       audit_log: Table<AuditLogEntry, never>;
+      notification_log: Table<NotificationLogEntry, "kind" | "recipient" | "subject" | "status">;
     };
     Views: {
       reservation_payment_summary: {

@@ -80,7 +80,7 @@ export async function createInvitation(input: {
   fullName: string;
   role: StaffRole;
   locale: Locale;
-}): Promise<{ ok: true; link: string } | { ok: false; error: TeamError }> {
+}): Promise<{ ok: true; link: string; userId: string } | { ok: false; error: TeamError }> {
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.generateLink({
     type: "invite",
@@ -106,14 +106,14 @@ export async function createInvitation(input: {
     console.error("[team] profile insert failed", profileError.code);
     return { ok: false, error: profileError.code === "23505" ? "emailTaken" : "inviteFailed" };
   }
-  return { ok: true, link: inviteUrl(data.properties.hashed_token, input.locale) };
+  return { ok: true, link: inviteUrl(data.properties.hashed_token, input.locale), userId: data.user.id };
 }
 
 /** New link for someone who has not signed in yet (the old one stops working). */
 export async function renewInvitation(
   userId: string,
   locale: Locale,
-): Promise<{ ok: true; link: string; name: string } | { ok: false; error: TeamError }> {
+): Promise<{ ok: true; link: string; name: string; email: string; role: StaffRole } | { ok: false; error: TeamError }> {
   const admin = createAdminClient();
   const { data: found } = await admin.auth.admin.getUserById(userId);
   const user = found?.user;
@@ -125,8 +125,14 @@ export async function renewInvitation(
     console.error("[team] renew failed", error?.status, error?.code);
     return { ok: false, error: "inviteFailed" };
   }
-  const { data: profile } = await admin.from("staff_profiles").select("full_name").eq("id", userId).maybeSingle();
-  return { ok: true, link: inviteUrl(data.properties.hashed_token, locale), name: profile?.full_name ?? user.email };
+  const { data: profile } = await admin.from("staff_profiles").select("full_name, role").eq("id", userId).maybeSingle();
+  return {
+    ok: true,
+    link: inviteUrl(data.properties.hashed_token, locale),
+    name: profile?.full_name ?? user.email,
+    email: user.email,
+    role: profile?.role ?? "agent",
+  };
 }
 
 /** Remove an invitation that was never used (deletes the unused account). */

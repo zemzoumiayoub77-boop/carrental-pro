@@ -15,7 +15,7 @@ import { Alert, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { quoteAction, submitReservationAction, type QuoteResult } from "../actions";
-import { Turnstile } from "./turnstile";
+import { Turnstile } from "@/components/shared/turnstile";
 
 export type BookingVehicle = { id: string; slug: string; name: string; image: string | null; dailyRate: number };
 export type BookingLocation = { id: string; name: string; type: string; pickupFee: number; returnFee: number };
@@ -384,7 +384,7 @@ export function BookingForm({
               .
             </span>
           </label>
-          <Turnstile siteKey={turnstileSiteKey} locale={locale} resetKey={state} />
+          <Turnstile siteKey={turnstileSiteKey} locale={locale} action="booking" resetKey={state} unavailableText={t("captcha.unavailable")} />
           <div className="lg:hidden">{quotePanel}</div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button variant="ghost" onClick={() => setStep(2)}>
