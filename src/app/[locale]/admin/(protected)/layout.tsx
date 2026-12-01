@@ -77,7 +77,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             <Logo className="h-11" />
           </Link>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        {/* thin dark scrollbar: the default light one looked like a stray grey bar on the black sidebar */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin] [scrollbar-color:rgb(255_255_255/0.18)_transparent]">
           <AdminSidebarNav items={items} />
         </nav>
         <div className="border-t border-white/10 p-3">{userBox}</div>
