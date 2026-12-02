@@ -115,7 +115,7 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
                 <Link href={`/${locale}/admin/customers/${c.id}`} className="font-display text-lg font-semibold text-ink hover:text-gold-700">
                   {c.full_name}
                 </Link>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "sm" })}>
                     <WhatsAppIcon />
                     {t("reservations.action.whatsapp")}

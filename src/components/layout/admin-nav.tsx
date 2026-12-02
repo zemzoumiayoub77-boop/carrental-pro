@@ -57,13 +57,7 @@ export type AdminNavItem = {
   phaseLabel?: string;
 };
 
-function NavList({
-  items,
-  onNavigate,
-}: {
-  items: AdminNavItem[];
-  onNavigate?: () => void;
-}) {
+function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <ul className="flex flex-col gap-0.5">
@@ -76,10 +70,7 @@ function NavList({
         if (item.phaseLabel) {
           return (
             <li key={item.key}>
-              <span
-                aria-disabled="true"
-                className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-white/35"
-              >
+              <span aria-disabled="true" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-white/35">
                 <Icon aria-hidden className="size-4.5 shrink-0" />
                 <span className="flex-1">{item.label}</span>
                 <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-white/40">
@@ -161,12 +152,7 @@ export function AdminMobileNav({
       </button>
       {open &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label={labels.open}
-          >
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={labels.open}>
             <button
               type="button"
               className="absolute inset-0 bg-slate-950/40"
@@ -184,9 +170,7 @@ export function AdminMobileNav({
                   <X aria-hidden className="size-5" />
                 </button>
               </div>
-              <nav
-                className={cn("flex-1 overflow-y-auto px-3 pb-3", darkScroll)}
-              >
+              <nav className={cn("flex-1 overflow-y-auto px-3 pb-3", darkScroll)}>
                 <NavList items={items} onNavigate={() => setOpen(false)} />
               </nav>
               <div className="border-t border-white/10 p-3">{footer}</div>

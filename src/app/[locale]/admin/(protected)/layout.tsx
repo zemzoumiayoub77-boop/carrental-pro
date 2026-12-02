@@ -89,13 +89,26 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           <AdminMobileNav
             items={items}
             labels={{ open: t("common.openMenu"), close: t("common.closeMenu") }}
-            footer={userBox}
+            footer={
+              <div className="flex flex-col gap-3">
+                <Link
+                  href={`/${locale}`}
+                  target="_blank"
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-white/70 hover:bg-white/5 hover:text-white"
+                >
+                  <ExternalLink aria-hidden className="size-4" />
+                  {t("admin.nav.viewSite")}
+                </Link>
+                {userBox}
+              </div>
+            }
           />
-          <Link href={base} className="lg:hidden" aria-label="Hidaya Prestige Car">
-            <Logo variant="ink" className="h-8" />
+          <Link href={base} className="shrink-0 lg:hidden" aria-label="Hidaya Prestige Car">
+            <Logo variant="ink" className="h-7 w-auto sm:h-8" />
           </Link>
           <div className="ms-auto flex items-center gap-2">
-            <LocaleSwitcher current={locale} label={t("common.language")} className="hidden sm:flex" />
+            {/* Always visible: on phones it was hidden and staff could not change language. */}
+            <LocaleSwitcher current={locale} label={t("common.language")} compact className="gap-0.5 sm:gap-1" />
             <Link
               href={`/${locale}`}
               target="_blank"

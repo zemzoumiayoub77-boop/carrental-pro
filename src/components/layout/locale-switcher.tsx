@@ -6,7 +6,14 @@ import { Languages } from "lucide-react";
 import { LOCALE_COOKIE, localeLabel, locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
-type Props = { current: Locale; label: string; className?: string; tone?: "light" | "dark" };
+type Props = {
+  current: Locale;
+  label: string;
+  className?: string;
+  tone?: "light" | "dark";
+  /** Hide the globe icon on phones (narrow bars). */
+  compact?: boolean;
+};
 
 /**
  * Plain links (crawlable, work without JS); remembers the choice in a cookie.
@@ -27,11 +34,21 @@ function CurrentPathLinks(props: Props) {
   return <Links {...props} pathFor={(l) => `/${l}${rest ? `/${rest}` : ""}`} />;
 }
 
-function Links({ current, label, className, tone = "light", pathFor }: Props & { pathFor: (l: Locale) => string }) {
+function Links({
+  current,
+  label,
+  className,
+  tone = "light",
+  compact = false,
+  pathFor,
+}: Props & { pathFor: (l: Locale) => string }) {
   const dark = tone === "dark";
   return (
     <nav aria-label={label} className={cn("flex items-center gap-1", className)}>
-      <Languages aria-hidden className={cn("size-4", dark ? "text-white/50" : "text-slate-500")} />
+      <Languages
+        aria-hidden
+        className={cn("size-4", dark ? "text-white/50" : "text-slate-500", compact && "hidden sm:block")}
+      />
       {locales.map((locale) => (
         <a
           key={locale}

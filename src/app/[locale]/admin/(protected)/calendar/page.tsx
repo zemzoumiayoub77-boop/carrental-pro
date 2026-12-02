@@ -109,10 +109,10 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/[locale]/a
           </Link>
         </div>
         <p className="font-display text-lg font-semibold capitalize text-ink">{title}</p>
-        <form className="ms-auto flex gap-2">
+        <form className="ms-auto flex w-full min-w-0 gap-2 sm:w-auto">
           <input type="hidden" name="view" value={view} />
           <input type="hidden" name="date" value={anchor} />
-          <Select name="vehicle" defaultValue={vehicleId ?? ""} aria-label={t("calendar.allVehicles")} className="w-56">
+          <Select name="vehicle" defaultValue={vehicleId ?? ""} aria-label={t("calendar.allVehicles")} className="min-w-0 flex-1 sm:w-56 sm:flex-none">
             <option value="">{t("calendar.allVehicles")}</option>
             {options.map((v) => (
               <option key={v.id} value={v.id}>

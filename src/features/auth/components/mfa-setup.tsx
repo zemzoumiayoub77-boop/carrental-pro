@@ -22,7 +22,7 @@ export function MfaSetup({
       <form action={start} className="flex flex-col gap-3">
         <input type="hidden" name="locale" value={locale} />
         {started.error && <Alert>{started.error}</Alert>}
-        <SubmitButton className="self-start">
+        <SubmitButton className="h-auto min-h-11 max-w-full self-start whitespace-normal py-2 text-start">
           <ShieldCheck aria-hidden />
           {labels.start}
         </SubmitButton>

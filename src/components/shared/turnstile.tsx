@@ -75,7 +75,9 @@ export function Turnstile({
           sitekey: siteKey,
           action,
           language: locale,
-          size: "flexible",
+          // "flexible" needs at least 300px: on narrow phones (320px screens, the
+          // widget gets ~250px) it overflowed the page sideways. Use "compact" there.
+          size: container.current.offsetWidth < 300 ? "compact" : "flexible",
           "refresh-expired": "auto",
           retry: "auto",
           "error-callback": () => {

@@ -182,6 +182,16 @@ html[lang="ar"] body {
   transform: translateX(120%);
 }
 
+/* Phones: a grid without an explicit column template sized its single implicit
+   column to its widest content (a native date input, a scrollable table…) and
+   pushed the page sideways on 320–360px screens. Default every grid to one
+   shrinkable column; any grid-cols-* utility (utilities layer) still wins. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Numbers align in tables and prices */
 .tabular {
   font-variant-numeric: tabular-nums;

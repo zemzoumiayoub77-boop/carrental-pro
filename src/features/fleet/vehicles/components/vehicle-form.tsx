@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { Alert, CheckboxField, Field, Input, Select } from "@/components/ui/form";
 import { I18nInputs } from "@/components/ui/i18n-inputs";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -210,7 +211,15 @@ export function VehicleForm({
       </fieldset>
 
       {!readOnly && (
-        <div className="sticky bottom-0 -mx-4 flex justify-end border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+          {/* Repeated next to the button: the save button is at the bottom, the alerts at the top. */}
+          {state.success && (
+            <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+              <CheckCircle2 aria-hidden className="size-4 shrink-0" />
+              {state.success}
+            </p>
+          )}
+          {state.error && <p className="text-sm font-medium text-red-700">{state.error}</p>}
           <SubmitButton pendingLabel={labels.saving}>{labels.save}</SubmitButton>
         </div>
       )}

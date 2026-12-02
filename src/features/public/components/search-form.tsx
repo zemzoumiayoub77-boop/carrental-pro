@@ -26,8 +26,8 @@ export function SearchForm({
       method="get"
       className={
         compact
-          ? "grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
-          : "grid gap-3 rounded-[var(--radius-dialog)] bg-white p-4 text-slate-900 shadow-[var(--shadow-raised)] sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5"
+          ? "grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+          : "grid grid-cols-1 gap-3 rounded-[var(--radius-dialog)] bg-white p-4 text-slate-900 shadow-[var(--shadow-raised)] sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5"
       }
     >
       <Field id="from" label={t("home.from")}>
