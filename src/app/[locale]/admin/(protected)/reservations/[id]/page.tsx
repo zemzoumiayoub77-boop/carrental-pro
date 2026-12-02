@@ -13,6 +13,11 @@ import { PaymentsCard } from "@/features/payments/components/payments-card";
 import { getReservationNotifications } from "@/features/notifications/queries";
 import { NotificationStatus } from "@/features/notifications/components/notification-status";
 import { operationsMessages } from "@/features/reservations/messages";
+import { getMessages } from "@/i18n/messages";
+import { getCompany } from "@/features/public/queries";
+import { getReservationReviewState } from "@/features/reviews/queries";
+import { ReviewLinkCard } from "@/features/reviews/components/review-admin";
+import { Stars } from "@/features/reviews/components/stars";
 import { NotesForm, RescheduleForm, ReservationActions } from "@/features/reservations/components/reservation-forms";
 import { Alert } from "@/components/ui/form";
 import { buttonVariants } from "@/components/ui/button";
@@ -40,7 +45,13 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
   const query = await searchParams;
   const [r, messages] = await Promise.all([getReservation(id), operationsMessages(locale)]);
   if (!r) notFound();
-  const [ledger, emails] = await Promise.all([getReservationPayments(r.id), getReservationNotifications(r.id)]);
+  const [ledger, emails, reviewState, reviewMessages, company] = await Promise.all([
+    getReservationPayments(r.id),
+    getReservationNotifications(r.id),
+    r.status === "completed" ? getReservationReviewState(r.id) : null,
+    r.status === "completed" ? getMessages(locale) : null,
+    r.status === "completed" ? getCompany() : null,
+  ]);
   const nowParts = companyParts(new Date().toISOString());
 
   const c = r.customer;
@@ -252,6 +263,39 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
               <ReservationActions locale={locale} messages={messages} id={r.id} status={r.status} />
             </CardContent>
           </Card>
+
+          {reviewState && reviewMessages && company && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("reviews.link.title")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {reviewState.review ? (
+                  <div className="flex flex-col gap-2 text-sm">
+                    <p className="flex flex-wrap items-center gap-2 text-slate-700">
+                      <Stars rating={reviewState.review.rating} label={t("reviews.ratingOutOf", { value: reviewState.review.rating })} />
+                      {t(`reviews.status.${reviewState.review.status}`)}
+                    </p>
+                    {hasRole(staff, ROLES.managers) && (
+                      <Link href={`/${locale}/admin/reviews?status=all`} className="font-medium text-gold-700 hover:underline">
+                        {t("reviews.link.viewReview")}
+                      </Link>
+                    )}
+                  </div>
+                ) : (
+                  <ReviewLinkCard
+                    locale={locale}
+                    messages={{ reviews: reviewMessages.reviews, errors: reviewMessages.errors, form: reviewMessages.form }}
+                    reservationId={r.id}
+                    customerLocale={r.locale}
+                    customerName={firstName}
+                    company={company.name}
+                    hasLink={!!reviewState.invite && !reviewState.invite.used_at}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {(r.status === "pending" || r.status === "confirmed") && (
             <Card>

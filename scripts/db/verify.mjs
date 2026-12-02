@@ -303,17 +303,17 @@ async function main() {
   const transition = (who, id, to, note = null, aal = "aal1") =>
     as("authenticated", staff(who, aal), () => one(`select (transition_reservation($1, $2, $3)).status as s`, [id, to, note]));
 
-  const c1 = await transition(AGENT, first.r.id, "confirmed");
-  ok(c1.s === "confirmed", "agent confirms request #1");
-  const dbl = await err(() => transition(AGENT, second.r.id, "confirmed"));
+  const c1 = await transition(MANAGER, first.r.id, "confirmed");
+  ok(c1.s === "confirmed", "manager confirms request #1");
+  const dbl = await err(() => transition(MANAGER, second.r.id, "confirmed"));
   ok(dbl?.code === "23P01", `confirming overlapping request #2 is rejected by the database (${dbl?.code})`);
   ok(
-    (await err(() => transition(AGENT, second.r.id, "rejected")))?.message === "reason_required",
+    (await err(() => transition(MANAGER, second.r.id, "rejected")))?.message === "reason_required",
     "rejecting requires a reason",
   );
-  ok((await transition(AGENT, second.r.id, "rejected", "Véhicule déjà réservé")).s === "rejected", "request #2 rejected with reason");
+  ok((await transition(MANAGER, second.r.id, "rejected", "Véhicule déjà réservé")).s === "rejected", "request #2 rejected with reason");
   ok(
-    (await err(() => transition(AGENT, first.r.id, "completed")))?.message === "invalid_transition",
+    (await err(() => transition(MANAGER, first.r.id, "completed")))?.message === "invalid_transition",
     "invalid transition confirmed -> completed refused",
   );
   ok(
@@ -347,7 +347,7 @@ async function main() {
 
   console.log("\nStaff permissions (RLS)");
   const agentCustomers = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from customers`));
-  ok(agentCustomers.n > 40, "agent reads customers");
+  ok(agentCustomers.n === 0, "a retired agent reads no customers");
   ok(
     (await err(() =>
       as("authenticated", staff(AGENT), () =>
@@ -355,11 +355,11 @@ async function main() {
       ),
     )) === null &&
       Number((await one(`select base_daily_rate_mad from vehicles where id = $1`, [sandero.id])).base_daily_rate_mad) === 250,
-    "agent cannot change vehicle prices (RLS filters the update)",
+    "a retired agent cannot change vehicle prices (RLS filters the update)",
   );
   ok(
     (await err(() =>
-      as("authenticated", staff(AGENT), () =>
+      as("authenticated", staff(MANAGER), () =>
         db.query(`update reservations set status = 'confirmed' where id = $1`, [second.r.id]),
       ),
     ))?.message.includes("permission denied"),
@@ -367,7 +367,7 @@ async function main() {
   );
   ok(
     (await err(() =>
-      as("authenticated", staff(AGENT), () => db.query(`update staff_profiles set role = 'owner' where id = $1`, [AGENT])),
+      as("authenticated", staff(MANAGER), () => db.query(`update staff_profiles set role = 'owner' where id = $1`, [MANAGER])),
     ))?.message.includes("permission denied"),
     "staff cannot promote themselves",
   );
@@ -380,7 +380,7 @@ async function main() {
         ),
       ),
     ))?.message.includes("row-level security"),
-    "agent cannot create maintenance blocks",
+    "a retired agent cannot create maintenance blocks",
   );
   await as("authenticated", staff(MANAGER), () =>
     db.query(
@@ -401,7 +401,7 @@ async function main() {
     "overlapping maintenance block refused by the database",
   );
   const agentAudit = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from audit_log`));
-  ok(agentAudit.n === 0, "agent cannot read the audit log");
+  ok(agentAudit.n === 0, "a retired agent cannot read the audit log");
   await as("authenticated", staff(MANAGER), () =>
     db.query(`update vehicles set base_daily_rate_mad = 260 where id = $1`, [sandero.id]),
   );
@@ -466,8 +466,8 @@ async function main() {
   );
   ok(
     (await err(() => as("authenticated", staff(AGENT), () => db.query(`select set_vehicle_cover($1)`, [img1.id]))))
-      ?.code === "42501",
-    "agent cannot change the cover photo",
+      ?.message === "image_not_found",
+    "a retired agent cannot change the cover photo (cannot even see it)",
   );
   await as("authenticated", staff(MANAGER), () => db.query(`delete from vehicle_images where id = $1`, [img3.id]));
   const promoted = await one(`select id from vehicle_images where vehicle_id = $1 and is_cover`, [newCar.id]);
@@ -513,8 +513,8 @@ async function main() {
       ]),
     );
   ok(
-    (await err(() => adminBooking(AGENT, { daily_rate_mad: 100 })))?.message === "price_override_forbidden",
-    "an agent cannot change the price of a booking",
+    (await err(() => adminBooking(AGENT, { daily_rate_mad: 100 })))?.code === "42501",
+    "a retired agent cannot create a booking",
   );
   const agreed = await adminBooking(MANAGER, { daily_rate_mad: 200, discount_mad: 50, internal_notes: "Client fidèle" });
   ok(
@@ -525,21 +525,21 @@ async function main() {
   ok(confirmedManual.status === "confirmed", "staff booking confirmed immediately");
   const before = await one(`select count(*)::int as n from reservations`);
   ok(
-    (await err(() => adminBooking(AGENT, { start_at: D(521, 9), end_at: D(524, 9), confirm: true })))?.code === "23P01",
+    (await err(() => adminBooking(MANAGER, { start_at: D(521, 9), end_at: D(524, 9), confirm: true })))?.code === "23P01",
     "manual booking over a confirmed one is refused (same rules as the website)",
   );
   ok((await one(`select count(*)::int as n from reservations`)).n === before.n, "refused booking leaves no trace");
 
-  const moved = await as("authenticated", staff(AGENT), () =>
+  const moved = await as("authenticated", staff(MANAGER), () =>
     one(`select (r).* from (select reschedule_reservation($1, $2, $3) as r) x`, [agreed.id, D(530, 9), D(537, 9)]),
   );
   ok(
     moved.rental_days === 7 && Number(moved.total_mad) === 200 * 7 - 50,
     "rescheduling keeps the agreed daily rate and recomputes the total",
   );
-  await as("authenticated", staff(AGENT), () => db.query(`select transition_reservation($1, 'confirmed')`, [moved.id]));
+  await as("authenticated", staff(MANAGER), () => db.query(`select transition_reservation($1, 'confirmed')`, [moved.id]));
   const clash = await err(() =>
-    as("authenticated", staff(AGENT), () =>
+    as("authenticated", staff(MANAGER), () =>
       db.query(`select reschedule_reservation($1, $2, $3)`, [confirmedManual.id, D(531, 9), D(534, 9)]),
     ),
   );
@@ -579,10 +579,10 @@ async function main() {
   ok(receipts.n > 0 && receipts.n === receipts.d && receipts.fmt, `existing payments numbered (${receipts.n} unique receipts)`);
   ok(
     (await err(() =>
-      as("authenticated", staff(AGENT), () =>
+      as("authenticated", staff(MANAGER), () =>
         db.query(
           `insert into payments (reservation_id, kind, method, amount_mad, recorded_by) values ($1, 'rental', 'cash', 10, $2)`,
-          [confirmedManual.id, AGENT],
+          [confirmedManual.id, MANAGER],
         ),
       ),
     ))?.code === "42501",
@@ -597,25 +597,26 @@ async function main() {
            from reservation_payment_summary where reservation_id = $1`, [confirmedManual.id]);
   const total = Number(confirmedManual.total_mad);
   ok((await payStatus()).payment_status === "unpaid", "new booking starts unpaid");
-  const advance = await pay(AGENT, { kind: "rental", amount_mad: 500, note: "Avance, client joignable au +212 6 61 23 45 01" });
+  ok((await err(() => pay(AGENT, { kind: "rental", amount_mad: 10 })))?.code === "42501", "a retired agent cannot record a payment");
+  const advance = await pay(MANAGER, { kind: "rental", amount_mad: 500, note: "Avance, client joignable au +212 6 61 23 45 01" });
   ok(
-    advance.recorded_by === AGENT && /^RC-\d{4}-\d{6}$/.test(advance.receipt_number) && (await payStatus()).payment_status === "partially_paid",
+    advance.recorded_by === MANAGER && /^RC-\d{4}-\d{6}$/.test(advance.receipt_number) && (await payStatus()).payment_status === "partially_paid",
     `advance recorded with receipt ${advance.receipt_number} → partially paid`,
   );
   ok(
-    (await err(() => pay(AGENT, { kind: "rental", amount_mad: total })))?.message === "payment_exceeds_total",
+    (await err(() => pay(MANAGER, { kind: "rental", amount_mad: total })))?.message === "payment_exceeds_total",
     "rental payments cannot exceed the booking total",
   );
   ok(
-    (await err(() => pay(AGENT, { kind: "rental", amount_mad: 10, method: "card", note: "Carte 4111 1111 1111 1111" })))?.code === "23514",
+    (await err(() => pay(MANAGER, { kind: "rental", amount_mad: 10, method: "card", note: "Carte 4111 1111 1111 1111" })))?.code === "23514",
     "a card number in a payment note is refused by the database",
   );
-  await pay(AGENT, { kind: "rental", amount_mad: total - 500, method: "card" });
+  await pay(MANAGER, { kind: "rental", amount_mad: total - 500, method: "card" });
   const paid = await payStatus();
   ok(paid.payment_status === "paid" && paid.balance === 0, "balance settled → paid");
-  await pay(AGENT, { kind: "deposit", amount_mad: 3000 });
+  await pay(MANAGER, { kind: "deposit", amount_mad: 3000 });
   ok(
-    (await err(() => pay(AGENT, { kind: "deposit_refund", amount_mad: 3500 })))?.message === "refund_exceeds_deposit",
+    (await err(() => pay(MANAGER, { kind: "deposit_refund", amount_mad: 3500 })))?.message === "refund_exceeds_deposit",
     "cannot give back more deposit than was received",
   );
   ok(
@@ -628,7 +629,7 @@ async function main() {
     (await err(() =>
       as("authenticated", staff(AGENT), () => db.query(`select void_payment($1, 'Erreur de saisie')`, [refund.id])),
     ))?.code === "42501",
-    "an agent cannot void a payment",
+    "a retired agent cannot void a payment",
   );
   await as("authenticated", staff(MANAGER), () => db.query(`select void_payment($1, 'Remboursement saisi par erreur')`, [refund.id]));
   const afterVoid = await one(`select voided_by, void_reason from payments where id = $1`, [refund.id]);
@@ -653,7 +654,9 @@ async function main() {
   const anonPayments = await as("anon", {}, () => err(() => db.query(`select * from reservation_payment_summary`)));
   ok(anonPayments?.code === "42501", "visitors cannot read payment statuses");
   const today = (await one(`select (now() at time zone 'Africa/Casablanca')::date::text as d`)).d;
-  const totals = await as("authenticated", staff(AGENT), () =>
+  const retiredPayments = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from payments`));
+  ok(retiredPayments.n === 0, "a retired agent reads no payments");
+  const totals = await as("authenticated", staff(MANAGER), () =>
     one(`select payment_totals($1::date - 1, $1::date) as t`, [today]),
   );
   // Today: advance + balance (rental) + 3000 deposit; the voided refund is excluded.
@@ -661,7 +664,7 @@ async function main() {
     Number(totals.t.net_mad) >= total && Number(totals.t.deposits_in_mad) >= 3000,
     `period totals exclude voided payments (net ${totals.t.net_mad} MAD)`,
   );
-  const withVoided = await as("authenticated", staff(AGENT), () =>
+  const withVoided = await as("authenticated", staff(MANAGER), () =>
     one(`select payment_totals($1::date - 1, $1::date, null, 'refund', true) as t`, [today]),
   );
   ok(Number(withVoided.t.count) >= 1, "voided payments can still be listed on request");
@@ -675,11 +678,11 @@ async function main() {
     );
   ok(
     (await err(() => expense(AGENT, {})))?.code === "42501",
-    "an agent cannot record an expense",
+    "a retired agent cannot record an expense",
   );
   ok(
     (await as("authenticated", staff(AGENT), () => db.query(`select * from expenses`))).rows.length === 0,
-    "agents do not see the company's expenses",
+    "a retired agent does not see the company's expenses",
   );
   ok(
     (await err(() =>
@@ -723,13 +726,13 @@ async function main() {
   ok(
     (await err(() => as("authenticated", staff(AGENT), () => db.query(`select financial_report(current_date - 30, current_date)`))))
       ?.code === "42501",
-    "agents cannot read financial reports",
+    "a retired agent cannot read financial reports",
   );
   ok(
     (await as("anon", {}, () => err(() => db.query(`select financial_report(current_date - 30, current_date)`))))?.code === "42501",
     "visitors cannot read financial reports",
   );
-  const held = await as("authenticated", staff(AGENT), () =>
+  const held = await as("authenticated", staff(MANAGER), () =>
     one(`select deposit_held_mad::float as d from deposits_held where reservation_id = $1`, [confirmedManual.id]),
   );
   ok(held?.d === 3000, "deposits currently held are listed per booking (3000 MAD)");
@@ -750,7 +753,7 @@ async function main() {
     ),
   );
   const agentSees = await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n, bool_and(reservation_id is not null) as booking_only from notification_log`));
-  ok(agentSees.n === 1 && agentSees.booking_only, "agents see booking e-mails only (not team invitations)");
+  ok(agentSees.n === 0, "a retired agent sees no e-mails");
   const managerSees = await as("authenticated", staff(MANAGER), () => one(`select count(*)::int as n from notification_log`));
   ok(managerSees.n === 2, "managers see the whole notification log");
   ok(
@@ -775,6 +778,75 @@ async function main() {
     "a booking remembers the terms version accepted",
   );
 
+  console.log("\nCustomer reviews");
+  const completed = (await db.query(`select id, vehicle_id from reservations where status = 'completed' order by end_at desc limit 2`)).rows;
+  ok(completed.length === 2, "seed has completed reservations to review");
+  ok(
+    (await as("anon", {}, () => err(() => db.query(`select * from reviews`))))?.code === "42501" &&
+      (await as("anon", {}, () => err(() => db.query(`select * from review_invitations`))))?.code === "42501",
+    "visitors cannot read the review tables directly",
+  );
+  const emptyPublic = await as("anon", {}, () => one(`select published_reviews(9) as p`));
+  ok(Number(emptyPublic.p.count) === 0 && emptyPublic.p.average === null && emptyPublic.p.items.length === 0, "no review → no figures (nothing invented)");
+  const invite = (who, id) => as("authenticated", staff(who), () => one(`select create_review_invitation($1) as t`, [id]));
+  ok(
+    (await err(() => invite(MANAGER, confirmedManual.id)))?.message === "reservation_not_completed",
+    "a review link needs a completed rental",
+  );
+  ok((await err(() => invite(AGENT, completed[0].id)))?.code === "42501", "a retired agent cannot create review links");
+  ok((await as("anon", {}, () => err(() => db.query(`select create_review_invitation($1)`, [completed[0].id]))))?.code === "42501", "visitors cannot create review links");
+  const firstToken = (await invite(MANAGER, completed[0].id)).t;
+  const token = (await invite(MANAGER, completed[0].id)).t;
+  ok(typeof token === "string" && token.length >= 40 && token !== firstToken, "a new link replaces the previous one");
+  const stored = await one(`select token_hash, expires_at from review_invitations where reservation_id = $1`, [completed[0].id]);
+  ok(
+    !Buffer.from(stored.token_hash).toString("utf8").includes(token) &&
+      new Date(stored.expires_at) > new Date(Date.now() + 29 * 86400e3),
+    "only the token's hash is stored; the link expires after 30 days",
+  );
+  const info = (t) => as("anon", {}, () => one(`select review_invitation_info($1) as i`, [t]));
+  ok((await info(firstToken)).i.state === "invalid", "the replaced link no longer works");
+  const valid = (await info(token)).i;
+  ok(valid.state === "valid" && valid.first_name && !("phone" in valid) && !("email" in valid), "the form only gets a first name and the car");
+  ok((await info("x".repeat(43))).i.state === "invalid", "an unknown token is refused");
+  const submitReview = (t, body) =>
+    as("anon", {}, () => db.query(`select submit_review($1, $2)`, [t, { display_name: "Nadia B.", rating: 5, comment: "Voiture propre, accueil parfait.", ...body }]));
+  ok((await err(() => submitReview(token, { comment: "Super, voir www.spam-site.com" })))?.code === "23514", "links are refused in reviews");
+  ok((await err(() => submitReview(token, { rating: 6 })))?.code === "23514", "a rating is between 1 and 5");
+  await submitReview(token, { city: "Meknès", show_vehicle: true, locale: "fr" });
+  const pending = await one(`select id, status, vehicle_id from reviews where reservation_id = $1`, [completed[0].id]);
+  ok(pending.status === "pending" && pending.vehicle_id === completed[0].vehicle_id, "a submitted review waits for moderation");
+  ok(Number((await as("anon", {}, () => one(`select published_reviews(9) as p`))).p.count) === 0, "pending reviews are not public");
+  ok((await err(() => submitReview(token, {})))?.message === "review_already_submitted", "a link works only once");
+  ok((await err(() => invite(MANAGER, completed[0].id)))?.message === "review_already_submitted", "no second link once reviewed");
+  ok(
+    (await as("anon", {}, () => err(() => db.query(`select moderate_review($1, 'approved')`, [pending.id]))))?.code === "42501",
+    "visitors cannot moderate",
+  );
+  ok(
+    (await err(() => as("authenticated", staff(AGENT), () => db.query(`select moderate_review($1, 'approved')`, [pending.id]))))?.code === "42501",
+    "a retired agent cannot moderate",
+  );
+  await as("authenticated", staff(MANAGER), () => db.query(`select moderate_review($1, 'approved')`, [pending.id]));
+  const pub = (await as("anon", {}, () => one(`select published_reviews(9) as p`))).p;
+  ok(
+    Number(pub.count) === 1 && Number(pub.average) === 5 && pub.items[0].vehicle && pub.items[0].city === "Meknès" &&
+      !("reservation_id" in pub.items[0]),
+    "an approved review is public, with real average and count",
+  );
+  await as("authenticated", staff(MANAGER), () => db.query(`select moderate_review($1, 'rejected', 'Hors sujet')`, [pending.id]));
+  ok(Number((await as("anon", {}, () => one(`select published_reviews(9) as p`))).p.count) === 0, "a rejected review disappears");
+  const expiring = (await invite(MANAGER, completed[1].id)).t;
+  await db.query(`update review_invitations set expires_at = now() - interval '1 minute' where reservation_id = $1`, [completed[1].id]);
+  ok((await info(expiring)).i.state === "expired", "an expired link is detected");
+  ok((await err(() => submitReview(expiring, {})))?.message === "review_invite_expired", "an expired link cannot be used");
+  await as("authenticated", staff(MANAGER), () => db.query(`select delete_review($1)`, [pending.id]));
+  ok(
+    (await one(`select count(*)::int as n from reviews where id = $1`, [pending.id])).n === 0 &&
+      (await one(`select count(*)::int as n from audit_log where entity = 'reviews'`)).n >= 3,
+    "a manager can delete a review; every step is in the audit log",
+  );
+
   console.log("\nAccount security");
   await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OWNER]);
   const ownerAal1 = await as("authenticated", staff(OWNER, "aal1"), () => one(`select count(*)::int as n from customers`));
@@ -790,7 +862,7 @@ async function main() {
     "the last owner cannot be demoted",
   );
   await as("authenticated", staff(OWNER, "aal2"), () =>
-    db.query(`select admin_update_staff($1, 'agent', false)`, [MANAGER]),
+    db.query(`select admin_update_staff($1, 'manager', false)`, [MANAGER]),
   );
   const deactivated = await as("authenticated", staff(MANAGER), () => one(`select count(*)::int as n from customers`));
   ok(deactivated.n === 0, "a deactivated staff member immediately loses access");
@@ -799,6 +871,27 @@ async function main() {
       as("authenticated", staff(AGENT), () => db.query(`select admin_update_staff($1, 'owner', true)`, [AGENT])),
     ))?.code === "42501",
     "only the owner manages the team",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'agent', true)`, [AGENT])),
+    ))?.message === "role_retired",
+    "the agent role cannot be reactivated",
+  );
+  ok(
+    (await err(() =>
+      as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'agent', false)`, [MANAGER])),
+    ))?.message === "role_retired",
+    "nobody can be given the retired agent role",
+  );
+  ok(
+    (await err(() => db.query(`update staff_profiles set is_active = true where id = $1`, [AGENT])))?.code === "23514",
+    "the database refuses any active agent",
+  );
+  await as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'manager', true)`, [AGENT]));
+  ok(
+    (await as("authenticated", staff(AGENT), () => one(`select count(*)::int as n from customers`))).n > 0,
+    "a former agent can be brought back as a manager",
   );
   await as("authenticated", staff(OWNER, "aal2"), () => db.query(`select admin_update_staff($1, 'owner', true)`, [AGENT]));
   ok(

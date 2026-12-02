@@ -100,7 +100,8 @@ export function hasRole(staff: Pick<CurrentStaff, "role">, roles: readonly Staff
 
 /** Role groups used across the admin UI (mirrors the database policies). */
 export const ROLES = {
-  staff: ["owner", "manager", "agent"],
+  // The agent role is retired (database: private.is_staff() = owner or manager).
+  staff: ["owner", "manager"],
   managers: ["owner", "manager"],
   owner: ["owner"],
 } as const satisfies Record<string, readonly StaffRole[]>;

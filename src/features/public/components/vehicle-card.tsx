@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Briefcase, CarFront, Cog, Fuel, Users } from "lucide-react";
+import { ArrowRight, Briefcase, CarFront, Cog, Fuel, Users } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translator";
 import { formatMoney, localized } from "@/lib/format";
@@ -92,9 +92,13 @@ export function VehicleCard({
           </p>
           <Link
             href={href}
-            className="rounded-[var(--radius-control)] bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold-500 hover:text-ink"
+            className="sheen inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:bg-gold-500 group-hover:text-ink hover:bg-gold-400"
           >
             {t("publicFleet.view")}
+            <ArrowRight
+              aria-hidden
+              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
           </Link>
         </div>
       </div>

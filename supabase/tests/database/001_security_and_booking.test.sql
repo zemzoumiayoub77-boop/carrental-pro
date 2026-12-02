@@ -2,7 +2,7 @@
 -- Mirrors the most critical assertions of scripts/db/verify.mjs.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(31);
 
 -- Every public table has RLS enabled
 select is(
@@ -51,26 +51,21 @@ from t_ids;
 grant select on t_req to authenticated;
 reset role;
 
--- Agent
+-- Manager (the agent role is retired: one administration space)
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"a0000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}', true);
+  '{"sub":"a0000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}', true);
 
-select ok((select count(*) from public.customers) > 0, 'agent reads customers');
+select ok((select count(*) from public.customers) > 0, 'manager reads customers');
 select is(
   (select (public.transition_reservation(r1, 'confirmed')).status from t_req),
-  'confirmed'::public.reservation_status, 'agent confirms the first request');
+  'confirmed'::public.reservation_status, 'manager confirms the first request');
 select throws_ok($$ select public.transition_reservation((select r2 from t_req), 'confirmed') $$,
   '23P01', null, 'database refuses the overlapping confirmation (double booking)');
 select throws_ok($$ update public.reservations set status = 'cancelled' where id = (select r1 from t_req) $$,
   '42501', null, 'status cannot be changed outside the workflow');
 select throws_ok($$ update public.staff_profiles set role = 'owner' where id = auth.uid() $$,
   '42501', null, 'staff cannot promote themselves');
-select is((select count(*)::int from public.audit_log), 0, 'agent cannot read the audit log');
-select throws_ok(
-  $$ insert into public.availability_blocks (vehicle_id, period, kind)
-     values ((select vehicle_id from t_ids), tstzrange(now() + interval '500 days', now() + interval '502 days'), 'maintenance') $$,
-  '42501', null, 'agent cannot create maintenance blocks');
 select throws_ok($$ select public.admin_update_staff(auth.uid(), 'owner', true) $$,
   '42501', null, 'only the owner manages the team');
 
@@ -82,7 +77,7 @@ select throws_ok(
 select is(
   (select (public.record_payment(jsonb_build_object(
      'reservation_id', r1, 'kind', 'rental', 'method', 'cash', 'amount_mad', 100))).kind from t_req),
-  'rental'::public.payment_kind, 'agent records a payment');
+  'rental'::public.payment_kind, 'manager records a payment');
 select is(
   (select payment_status from public.reservation_payment_summary where reservation_id = (select r1 from t_req)),
   'partially_paid', 'payment status follows the ledger');
@@ -91,23 +86,42 @@ select throws_ok(
        'method', 'card', 'amount_mad', 10, 'note', '4111 1111 1111 1111')) $$,
   '23514', null, 'card numbers are refused');
 select throws_ok(
-  $$ select public.void_payment((select id from public.payments where reservation_id = (select r1 from t_req) limit 1), 'Erreur') $$,
-  '42501', null, 'agent cannot void a payment');
+  $$ insert into public.notification_log (kind, recipient, subject, status) values ('confirmed', 'x@y.ma', 'x', 'sent') $$,
+  '42501', null, 'the e-mail log is written by the server only');
+select throws_ok($$ update public.reviews set status = 'approved' $$,
+  '42501', null, 'reviews are moderated only through moderate_review()');
 
-reset role;
-set local role anon;
-select throws_ok($$ select public.dashboard_summary(6) $$, '42501', null, 'visitors cannot read dashboard figures');
-select throws_ok($$ select count(*) from public.notification_log $$, '42501', null, 'visitors cannot read the e-mail log');
+-- Retired agent: deactivated, sees and does nothing
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"a0000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}', true);
+select is((select count(*)::int from public.customers), 0, 'a retired agent reads no customers');
+select is((select count(*)::int from public.payments), 0, 'a retired agent reads no payments');
+select is((select count(*)::int from public.audit_log), 0, 'a retired agent cannot read the audit log');
 select throws_ok(
-  $$ insert into public.notification_log (kind, recipient, subject, status) values ('confirmed', 'x@y.ma', 'x', 'sent') $$,
-  '42501', null, 'the e-mail log is written by the server only');
-select ok(
-  (select count(*) from public.notification_log where reservation_id is null) = 0,
-  'agents do not see team invitation e-mails');
+  $$ insert into public.availability_blocks (vehicle_id, period, kind)
+     values ((select vehicle_id from t_ids), tstzrange(now() + interval '500 days', now() + interval '502 days'), 'maintenance') $$,
+  '42501', null, 'a retired agent cannot create maintenance blocks');
+select throws_ok(
+  $$ select public.void_payment((select id from public.payments limit 1), 'Erreur') $$,
+  '42501', null, 'a retired agent cannot void a payment');
+reset role;
+select throws_ok(
+  $$ update public.staff_profiles set is_active = true where id = 'a0000000-0000-4000-8000-000000000003' $$,
+  '23514', null, 'the database refuses any active agent');
+
+-- Visitors
+set local role anon;
+select throws_ok($$ select public.dashboard_summary(6) $$, '42501', null, 'visitors cannot read dashboard figures');
+select throws_ok($$ select count(*) from public.notification_log $$, '42501', null, 'visitors cannot read the e-mail log');
+select throws_ok($$ select count(*) from public.payments $$, '42501', null, 'visitors cannot read payments');
+select throws_ok($$ select count(*) from public.reviews $$, '42501', null, 'visitors cannot read the reviews table');
+select throws_ok($$ select public.create_review_invitation(gen_random_uuid()) $$, '42501', null,
+  'visitors cannot create review links');
+select is((public.review_invitation_info(repeat('x', 43)) ->> 'state'), 'invalid', 'an unknown review link is refused');
+select ok((public.published_reviews(3) ? 'count'), 'visitors read published reviews through the function');
+reset role;
 
 select * from finish();
 rollback;

@@ -141,7 +141,8 @@
       "audit": "Journal d'activité",
       "notifications": "E-mails",
       "expenses": "Dépenses",
-      "reports": "Rapports financiers"
+      "reports": "Rapports financiers",
+      "reviews": "Avis clients"
     },
     "dashboard": {
       "greeting": "Bonjour {name}",
@@ -184,7 +185,7 @@
   "roles": {
     "owner": "Propriétaire",
     "manager": "Gérant",
-    "agent": "Agent"
+    "agent": "Agent (rôle retiré)"
   },
   "status": {
     "pending": "En attente",
@@ -244,7 +245,13 @@
     "cardData": "Ne saisissez jamais de numéro de carte bancaire.",
     "expense_date_invalid": "La date de la dépense est invalide (elle ne peut pas être dans le futur).",
     "expense_not_found": "Dépense introuvable.",
-    "expense_already_voided": "Cette dépense est déjà annulée."
+    "expense_already_voided": "Cette dépense est déjà annulée.",
+    "role_retired": "Le rôle Agent n'existe plus. Choisissez Propriétaire ou Gérant.",
+    "reservation_not_completed": "Le lien d'avis n'est disponible qu'une fois la location terminée.",
+    "review_invite_invalid": "Ce lien d'avis n'est pas valide.",
+    "review_invite_expired": "Ce lien d'avis a expiré. Demandez un nouveau lien à l'agence.",
+    "review_already_submitted": "Un avis a déjà été envoyé pour cette location.",
+    "review_not_found": "Avis introuvable."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -1136,7 +1143,8 @@
       "alreadyJoined": "Cette personne a déjà activé son compte : pas besoin de nouveau lien.",
       "cannotRevokeJoined": "Ce membre a déjà activé son compte : désactivez-le plutôt.",
       "inviteFailed": "L'invitation n'a pas pu être créée. Réessayez."
-    }
+    },
+    "retiredHint": "Le rôle Agent a été supprimé. Pour réactiver ce compte, choisissez « Gérant » puis enregistrez."
   },
   "settings": {
     "title": "Paramètres de l'entreprise",
@@ -1389,6 +1397,100 @@
       "sheetExpenses": "Dépenses",
       "sheetDeposits": "Cautions",
       "sheetCategories": "Catégories"
+    }
+  },
+  "reviews": {
+    "ratingOutOf": "{value} sur 5",
+    "status": {
+      "pending": "En attente",
+      "approved": "Publié",
+      "rejected": "Refusé"
+    },
+    "home": {
+      "eyebrow": "Ils nous font confiance",
+      "title": "Avis de nos clients",
+      "averageLabel": "Note moyenne : {value} sur 5",
+      "count": "{count} avis vérifié(s)",
+      "rented": "A loué : {vehicle}",
+      "prev": "Avis précédents",
+      "next": "Avis suivants"
+    },
+    "form": {
+      "metaTitle": "Donner mon avis",
+      "title": "Votre avis compte",
+      "lead": "Merci {name} d'avoir loué la {vehicle} chez nous ! Partagez votre expérience : votre avis sera publié après vérification par notre équipe.",
+      "rating": "Votre note",
+      "ratingN": {
+        "1": "1 sur 5 — Décevant",
+        "2": "2 sur 5 — Moyen",
+        "3": "3 sur 5 — Bien",
+        "4": "4 sur 5 — Très bien",
+        "5": "5 sur 5 — Excellent"
+      },
+      "displayName": "Nom affiché",
+      "displayNameHint": "Visible sur le site (par exemple votre prénom et l'initiale du nom).",
+      "city": "Ville (facultatif)",
+      "comment": "Votre commentaire",
+      "commentHint": "Entre 10 et 1000 caractères. Les liens ne sont pas acceptés.",
+      "showVehicle": "Mentionner le véhicule loué ({vehicle})",
+      "submit": "Envoyer mon avis",
+      "sending": "Envoi…",
+      "noLinks": "Les liens ne sont pas autorisés dans un avis.",
+      "rejectedText": "Votre avis n'a pas pu être enregistré. Retirez les liens ou numéros de carte puis réessayez.",
+      "thanksTitle": "Merci pour votre avis !",
+      "thanksText": "Il sera publié sur notre site après vérification par notre équipe.",
+      "backHome": "Retour à l'accueil",
+      "privacy": "Seuls le nom affiché, la ville et votre commentaire sont publiés. Votre téléphone et votre e-mail ne sont jamais affichés.",
+      "invalidTitle": "Lien non valide",
+      "invalidText": "Ce lien d'avis n'existe pas ou a été remplacé par un plus récent.",
+      "expiredTitle": "Lien expiré",
+      "expiredText": "Ce lien d'avis n'est plus valable (30 jours). Demandez-en un nouveau à l'agence.",
+      "usedTitle": "Avis déjà envoyé",
+      "usedText": "Un avis a déjà été envoyé avec ce lien. Merci pour votre confiance !",
+      "contactAgency": "Contacter l'agence",
+      "askNewLink": "Bonjour, je souhaite donner mon avis mais mon lien ne fonctionne plus. Pouvez-vous m'en envoyer un nouveau ?",
+      "ratingRequired": "Choisissez une note de 1 à 5 étoiles."
+    },
+    "admin": {
+      "title": "Avis clients",
+      "subtitle": "Les clients ayant terminé une location envoient leur avis via un lien personnel. Seuls les avis publiés apparaissent sur le site.",
+      "viewOnSite": "Voir sur le site",
+      "published": "Publiés",
+      "average": "Note moyenne",
+      "filterStatus": "Statut",
+      "filterRating": "Note",
+      "all": "Tous",
+      "anyRating": "Toutes les notes",
+      "empty": "Aucun avis pour ces filtres.",
+      "emptyText": "Pour recevoir des avis, ouvrez une réservation terminée et envoyez au client son lien d'avis.",
+      "reservation": "Réservation",
+      "vehicleHidden": "non affiché",
+      "reasonLabel": "Motif : {reason}",
+      "approve": "Publier",
+      "reject": "Refuser",
+      "unpublish": "Retirer du site",
+      "rejectReason": "Motif (interne, facultatif)",
+      "confirmReject": "Confirmer",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer définitivement cet avis ? Cette action est enregistrée dans le journal et ne peut pas être annulée.",
+      "done": {
+        "approved": "Avis publié sur le site.",
+        "rejected": "Avis refusé : il n'apparaît pas sur le site.",
+        "deleted": "Avis supprimé."
+      }
+    },
+    "link": {
+      "title": "Avis client",
+      "lead": "Envoyez au client son lien personnel pour donner un avis (valable 30 jours, utilisable une seule fois).",
+      "generate": "Créer le lien d'avis",
+      "regenerate": "Créer un nouveau lien",
+      "regenerateHint": "Un lien a déjà été créé. Un nouveau lien remplace l'ancien, qui ne fonctionnera plus.",
+      "ready": "Lien d'avis prêt (affiché une seule fois)",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "whatsapp": "Envoyer par WhatsApp",
+      "waMessage": "Bonjour {name}, merci d'avoir loué chez {company} ! Votre avis nous aide beaucoup : {link}",
+      "viewReview": "Voir dans Avis clients"
     }
   }
 }

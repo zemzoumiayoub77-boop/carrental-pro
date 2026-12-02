@@ -11,8 +11,8 @@
 | Actor | Auth | Needs |
 |---|---|---|
 | **Visitor / customer** | None (guest) | Browse fleet, check availability, get a price, send a reservation request, contact via WhatsApp |
-| **Agent** (staff) | Email + password | Handle requests, manage customers, see calendar |
-| **Manager** | Email + password (+MFA recommended) | Everything an agent does + fleet, pricing, extras, locations |
+| ~~Agent~~ (retired 2026-12-02) | — | Role removed: one administration space for owner + managers (old agent profiles kept inactive for history) |
+| **Manager** | Email + password (+MFA recommended) | Bookings, customers, calendar, payments, fleet, pricing, extras, locations, expenses, reports, reviews |
 | **Owner** | Email + password + **MFA required** | Everything + team, company settings, audit log, deletions |
 
 ### 1.2 Functional requirements (explicit + derived)
@@ -204,7 +204,7 @@ payment_kind:        rental | deposit | deposit_refund | fee
 Allowed transitions: `pending→confirmed|rejected|cancelled`, `confirmed→active|cancelled|no_show`, `active→completed`. Anything else raises an error.
 
 ### 3.4 RLS policy matrix (all tables: RLS **enabled**, default deny)
-| Table | anon | agent | manager | owner |
+| Table | anon | ~~agent~~ (retired: no access) | manager | owner |
 |---|---|---|---|---|
 | vehicles / images / categories / locations / extras | read published/active | read all | full CRUD | full CRUD + hard delete |
 | seasonal_rates, duration_discounts | read (via quote fn) | read | CRUD | CRUD |
@@ -214,6 +214,8 @@ Allowed transitions: `pending→confirmed|rejected|cancelled`, `confirmed→acti
 | company_settings | read public fields (view) | read | read | update |
 | staff_profiles | — | read own | read all | CRUD |
 | audit_log | — | — | read | read |
+| reviews | approved only, via `published_reviews()` | — | read; moderate/delete via fn | same |
+| review_invitations | — (token checked by fn, SHA-256 only stored) | — | read; create via fn | same |
 
 Storage: `vehicle-images` public read, write = manager+; `customer-documents` private, read/write = staff, served via **signed URLs (60s)**, mime limited to jpg/png/webp/pdf, max 10 MB.
 
@@ -469,3 +471,4 @@ Each phase ends with a demo you approve before the next begins. Estimates assume
 | 2026-12-01 | **Pre-launch round** (migration `20261205000100`): `expenses` (managers only, written via `record_expense()` / `void_expense()`, voided not deleted, audited, card numbers refused), `financial_report(from, to)` (cash-basis revenue − expenses, per month / category / vehicle, deposits apart) and `deposits_held` view. Reports export to real `.xlsx` (`write-excel-file`, 1 dependency, RTL sheets in Arabic) and to PDF through the browser's print engine (print layout on the report page). 14 `db:verify` + 3 smoke assertions. | Server-side PDF libraries mishandle Arabic shaping/RTL; printing the HTML page gives a correct PDF in all three languages with no extra dependency. |
 | 2026-12-01 | **Animations in pure CSS**: hero entrance (staggered), logo mark fade + slow drift, gold line sweep, scroll reveal with `animation-timeline: view()` behind `@supports` and `prefers-reduced-motion: no-preference` (no JavaScript, content never hidden when unsupported or printed). Vehicle gallery: arrows, keyboard (mirrored in Arabic), swipe, full-screen `<dialog>`, neighbours-only image loading. | Premium feel without hydration cost or risk of invisible content. |
 | 2026-12-01 | **Independent backup** `npm run db:backup` (service key, JSON per table + optional Storage files, git-ignored `backups/`). | The Free plan has no Supabase backups; production also needs Pro-plan daily backups. |
+| 2026-12-02 | **One administration space; customer reviews** (migration `20261206000100`): the `agent` role is retired without deleting anything — agent profiles deactivated, Auth sign-in banned and sessions revoked, CHECK `staff_profiles_no_active_agent`, `private.is_staff()` = owner or manager (every RLS policy follows), `admin_update_staff` refuses the role (`role_retired`). Reviews: `review_invitations` (unique per reservation, SHA-256 of a 32-byte token, 30-day expiry, single use; a new link replaces the old), `reviews` (pending → approved/rejected, links and card numbers refused by CHECK, audited), public read only through `published_reviews()` (approved rows, real average and count, no personal data beyond the chosen name). Public form `/{l}/review/[token]` (noindex, Turnstile `review`, 5/h per IP); moderation `/{l}/admin/reviews`; link created from a completed reservation (copy / WhatsApp). 30 `db:verify` assertions. | Verified reviews only, no anonymous posting, nothing invented: the home section stays hidden until a review is approved. |

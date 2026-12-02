@@ -266,7 +266,26 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className={bookable ? "pb-20 lg:sticky lg:top-24 lg:self-start lg:pb-0" : "lg:sticky lg:top-24 lg:self-start"}>
+          {/* Phones and tablets: price and booking button always within reach
+              (the end of the bar is left free for the floating WhatsApp button) */}
+          {bookable && (
+            <div className="animate-feedback fixed inset-x-0 bottom-0 z-30 border-t border-gold-500/30 bg-ink/95 px-4 py-3 pe-24 text-white shadow-[0_-8px_24px_rgb(16_16_16/0.18)] backdrop-blur lg:hidden">
+              <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+                <p className="min-w-0 leading-tight">
+                  <span className="block whitespace-nowrap font-display text-lg font-semibold text-gold-400 tabular sm:inline sm:text-xl">
+                    {formatMoney(v.dailyRate, locale)}
+                  </span>
+                  <span className="text-xs text-white/60 sm:text-sm"> {t("vehicle.perDay")}</span>
+                </p>
+                <Link href={reserveHref} className={buttonVariants({ className: "sheen shrink-0" })}>
+                  <CalendarCheck aria-hidden />
+                  <span className="sm:hidden">{t("nav.reserve")}</span>
+                  <span className="max-sm:hidden">{t("vehicle.bookOnline")}</span>
+                </Link>
+              </div>
+            </div>
+          )}
           <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]">
             <div>
               <p className="text-sm text-slate-500">{t("vehicle.priceFrom")}</p>

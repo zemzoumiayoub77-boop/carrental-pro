@@ -4,7 +4,7 @@
  */
 
 /** Actions sent by each public form; Siteverify echoes them back. */
-export const TURNSTILE_ACTIONS = ["booking", "status_lookup", "login", "password_reset"] as const;
+export const TURNSTILE_ACTIONS = ["booking", "status_lookup", "login", "password_reset", "review"] as const;
 export type TurnstileAction = (typeof TURNSTILE_ACTIONS)[number];
 
 /**

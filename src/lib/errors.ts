@@ -44,6 +44,12 @@ const DB_CODES = [
   "expense_date_invalid",
   "expense_not_found",
   "expense_already_voided",
+  "role_retired",
+  "reservation_not_completed",
+  "review_invite_invalid",
+  "review_invite_expired",
+  "review_already_submitted",
+  "review_not_found",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];

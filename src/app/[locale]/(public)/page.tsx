@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ArrowRight, BadgeCheck, Building2, Hotel, MapPin, MessageCircle, Plane, TrainFront } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { formatMoney, localized, whatsappLink } from "@/lib/format";
@@ -184,6 +186,11 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Customer reviews: approved ones only, hidden until the first is published */}
+      <Suspense fallback={null}>
+        <ReviewsSection />
+      </Suspense>
 
       {/* Steps + locations */}
       <section className="mx-auto grid max-w-7xl gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2">

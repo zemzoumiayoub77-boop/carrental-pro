@@ -15,7 +15,11 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/fr/admin", "/ar/admin", "/en/admin", "/auth/", "/fr/reserve/success", "/ar/reserve/success", "/en/reserve/success"],
+        disallow: [
+          "/fr/admin", "/ar/admin", "/en/admin", "/auth/",
+          "/fr/reserve/success", "/ar/reserve/success", "/en/reserve/success",
+          "/fr/review/", "/ar/review/", "/en/review/",
+        ],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

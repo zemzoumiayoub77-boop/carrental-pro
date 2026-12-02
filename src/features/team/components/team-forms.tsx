@@ -19,7 +19,7 @@ import {
   setRoleAction,
   type InviteState,
 } from "../actions";
-import { STAFF_ROLES } from "../schemas";
+import { ASSIGNABLE_ROLES } from "../schemas";
 
 type Common = { locale: string; messages: Partial<Messages> };
 const useT = (messages: Partial<Messages>) => useMemo(() => createTranslator(messages as Messages), [messages]);
@@ -91,7 +91,7 @@ export function InviteForm({ locale, messages, company }: Common & { company: st
   const [state, action] = useActionState<InviteState, FormData>(inviteAction, initialActionState);
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
-  const [role, setRole] = useState<StaffRole>((v.role as StaffRole) ?? "agent");
+  const [role, setRole] = useState<StaffRole>((v.role as StaffRole) ?? "manager");
 
   return (
     <div className="flex flex-col gap-4">
@@ -113,7 +113,7 @@ export function InviteForm({ locale, messages, company }: Common & { company: st
         </Field>
         <Field id="invite-role" label={t("team.invite.role")} hint={t(`team.roleHints.${role}`)}>
           <Select id="invite-role" name="role" defaultValue={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
-            {STAFF_ROLES.map((r) => (
+            {ASSIGNABLE_ROLES.map((r) => (
               <option key={r} value={r}>
                 {t(`roles.${r}`)}
               </option>
@@ -144,6 +144,7 @@ export function MemberActions({
   const [renewState, renewAction] = useActionState<InviteState, FormData>(renewInviteAction, initialActionState);
   const [revokeState, revokeAction] = useActionState<ActionState, FormData>(revokeInviteAction, initialActionState);
   const error = roleState.error ?? activeState.error ?? renewState.error ?? revokeState.error;
+  const retired = member.role === "agent";
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} />
@@ -170,8 +171,14 @@ export function MemberActions({
           <label className="sr-only" htmlFor={`role-${member.id}`}>
             {t("team.columns.role")}
           </label>
-          <Select id={`role-${member.id}`} name="role" defaultValue={member.role} className="h-9 w-auto py-1 text-sm">
-            {STAFF_ROLES.map((r) => (
+          {/* A retired agent can only be given a current role (manager by default) */}
+          <Select
+            id={`role-${member.id}`}
+            name="role"
+            defaultValue={retired ? "manager" : member.role}
+            className="h-9 w-auto py-1 text-sm"
+          >
+            {ASSIGNABLE_ROLES.map((r) => (
               <option key={r} value={r}>
                 {t(`roles.${r}`)}
               </option>
@@ -198,6 +205,8 @@ export function MemberActions({
               {t("team.actions.revoke")}
             </ConfirmSubmit>
           </form>
+        ) : retired ? (
+          <p className="text-xs text-slate-500">{t("team.retiredHint")}</p>
         ) : (
           <form action={activeAction}>
             {hidden}

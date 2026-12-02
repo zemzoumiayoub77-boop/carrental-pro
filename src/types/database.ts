@@ -35,6 +35,7 @@ export type ExpenseCategory =
   | "marketing"
   | "other";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
+export type ReviewStatus = "pending" | "approved" | "rejected";
 
 type Rel = {
   foreignKeyName: string;
@@ -290,6 +291,34 @@ export type Expense = {
   void_reason: string | null;
 };
 
+export type Review = {
+  id: string;
+  reservation_id: string;
+  vehicle_id: string | null;
+  display_name: string;
+  city: string | null;
+  rating: number;
+  comment: string;
+  locale: "fr" | "ar" | "en";
+  status: ReviewStatus;
+  submitted_at: string;
+  moderated_at: string | null;
+  moderated_by: string | null;
+  published_at: string | null;
+  rejection_reason: string | null;
+};
+
+/** Never holds the token itself, only its SHA-256. */
+export type ReviewInvitation = {
+  id: string;
+  reservation_id: string;
+  token_hash: string;
+  created_by: string | null;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+};
+
 export type DepositHeld = {
   reservation_id: string;
   reference: string;
@@ -534,6 +563,27 @@ export type Database = {
           },
         ]
       >;
+      reviews: Table<
+        Review,
+        "reservation_id" | "display_name" | "rating" | "comment",
+        [
+          {
+            foreignKeyName: "reviews_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: true;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_vehicle_id_fkey";
+            columns: ["vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      review_invitations: Table<ReviewInvitation, "reservation_id" | "token_hash" | "expires_at">;
       audit_log: Table<AuditLogEntry, never>;
       notification_log: Table<NotificationLogEntry, "kind" | "recipient" | "subject" | "status">;
     };
@@ -597,6 +647,15 @@ export type Database = {
       record_expense: { Args: { p: Json }; Returns: Expense };
       void_expense: { Args: { p_expense_id: string; p_reason: string }; Returns: Expense };
       financial_report: { Args: { p_from: string; p_to: string }; Returns: Json };
+      create_review_invitation: { Args: { p_reservation_id: string }; Returns: string };
+      review_invitation_info: { Args: { p_token: string }; Returns: Json };
+      submit_review: { Args: { p_token: string; p: Json }; Returns: undefined };
+      moderate_review: {
+        Args: { p_review_id: string; p_status: ReviewStatus; p_reason?: string };
+        Returns: Review;
+      };
+      delete_review: { Args: { p_review_id: string }; Returns: undefined };
+      published_reviews: { Args: { p_limit?: number }; Returns: Json };
       payment_totals: {
         Args: {
           p_from: string;
@@ -622,6 +681,7 @@ export type Database = {
       payment_method: PaymentMethod;
       payment_kind: PaymentKind;
       expense_category: ExpenseCategory;
+      review_status: ReviewStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

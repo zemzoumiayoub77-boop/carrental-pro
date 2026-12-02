@@ -32,6 +32,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
     { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations") },
     { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar") },
     { key: "customers", href: `${base}/customers`, label: t("admin.nav.customers") },
+    ...(hasRole(staff, ROLES.managers)
+      ? ([{ key: "reviews", href: `${base}/reviews`, label: t("admin.nav.reviews") }] as const)
+      : []),
     { key: "payments", href: `${base}/payments`, label: t("admin.nav.payments") },
     ...(hasRole(staff, ROLES.managers)
       ? ([

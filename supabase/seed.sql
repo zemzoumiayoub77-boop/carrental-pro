@@ -8,7 +8,7 @@
 -- Local staff accounts (password for all three: CarRental-Dev-2026)
 --   owner@carrental.test    owner
 --   manager@carrental.test  manager
---   agent@carrental.test    agent
+--   agent@carrental.test    agent (RETIRED role: created inactive, kept for history)
 -- =============================================================================
 
 -- Seed data is not an audited business action.

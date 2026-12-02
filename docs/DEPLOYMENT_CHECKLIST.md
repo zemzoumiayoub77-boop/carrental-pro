@@ -46,7 +46,8 @@ Valeurs actuellement **de démonstration** : à remplacer ou confirmer une par u
 - [ ] 🔴 Premier propriétaire créé avec `scripts/prod/create-owner.mjs`, **double authentification activée**.
 - [ ] 🔴 Aucun compte de démonstration (`*@carrental.test`) ni mot de passe de démonstration en production.
 - [ ] 🟠 Gérants : double authentification activée aussi (recommandé : ils voient les finances et les pièces d'identité).
-- [ ] 🟠 Équipe invitée depuis la page Équipe, rôles vérifiés (agent = pas d'accès aux dépenses ni aux rapports).
+- [ ] 🟠 Équipe invitée depuis la page Équipe : rôles Propriétaire ou Gérant uniquement (le rôle Agent est supprimé).
+- [ ] 🟠 Avis clients : un premier avis réel reçu via le lien d'une location terminée, puis publié depuis « Avis clients » (la section d'accueil reste masquée tant qu'aucun avis n'est publié).
 - [ ] 🟢 Content-Security-Policy complète avec nonce (`script-src`) : aujourd'hui seuls frame-ancestors, object-src,
       base-uri et form-action sont restreints (les autres en-têtes de sécurité sont en place).
 

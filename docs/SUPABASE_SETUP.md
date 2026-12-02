@@ -84,7 +84,8 @@ Then `npm run dev`, open <http://localhost:3000/fr/admin> and sign in with a dem
 - **Demo accounts have a public password** (it is in the repository). Acceptable only because this
   project holds fake data. Never put real customer data in the development project, and change the three
   demo passwords (Mon compte → Changer le mot de passe) if the project URL is shared. After changing the
-  agent password, add `SMOKE_AGENT_PASSWORD=…` to `.env.local` so `npm run db:smoke` can still sign in.
+  manager password, add `SMOKE_AGENT_PASSWORD=…` (the demo manager's password; the variable keeps its old
+  name) to `.env.local` so `npm run db:smoke` can still sign in. The demo agent is retired and stays blocked.
 
 - **E-mails (password reset, invitations):** Supabase's built-in mailer is for testing only — it sends a
   few e-mails per hour and only to members of your Supabase organisation. Before real staff use it, configure

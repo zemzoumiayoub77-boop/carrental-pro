@@ -114,39 +114,47 @@ async function main() {
   ok(byId["vehicle-images"]?.public === true, "vehicle-images bucket is public (marketing photos)");
   ok(byId["customer-documents"]?.public === false, "customer-documents bucket is private (ID documents)");
 
-  console.log("\nStaff permissions (demo agent)");
+  console.log("\nStaff permissions (demo accounts)");
   if (!seeded || !demoPassword) {
     skip("staff checks — demo data not loaded");
   } else {
-    const agent = anon();
-    const { error: loginErr } = await agent.auth.signInWithPassword({ email: "agent@carrental.test", password: demoPassword });
-    ok(!loginErr, "demo agent signs in");
+    // The agent role is retired: its demo account is deactivated and blocked.
+    const retired = anon();
+    const { error: retiredErr } = await retired.auth.signInWithPassword({ email: "agent@carrental.test", password: demoPassword });
+    ok(!!retiredErr, "the retired demo agent can no longer sign in");
+
+    const manager = anon();
+    const { error: loginErr } = await manager.auth.signInWithPassword({ email: "manager@carrental.test", password: demoPassword });
+    ok(!loginErr, `demo manager signs in${loginErr ? ` (${loginErr.status} ${loginErr.code ?? loginErr.message})` : ""}`);
     if (!loginErr) {
-      const { count } = await agent.from("customers").select("id", { count: "exact", head: true });
-      ok((count ?? 0) > 0, `agent reads customers (${count})`);
+      const { count } = await manager.from("customers").select("id", { count: "exact", head: true });
+      ok((count ?? 0) > 0, `manager reads customers (${count})`);
 
-      const sandero = vehicles.find((v) => v.slug === "dacia-sandero-2024-1").id;
-      const { data: before } = await admin.from("vehicles").select("base_daily_rate_mad").eq("id", sandero).single();
-      await agent.from("vehicles").update({ base_daily_rate_mad: 1 }).eq("id", sandero);
-      const { data: after } = await admin.from("vehicles").select("base_daily_rate_mad").eq("id", sandero).single();
-      ok(Number(after.base_daily_rate_mad) === Number(before.base_daily_rate_mad), "agent cannot change vehicle prices");
+      const { error: statusErr } = await manager.from("reservations").update({ status: "cancelled" }).eq("status", "pending");
+      ok(denied(statusErr), "nobody changes a reservation status outside the workflow");
 
-      const { error: statusErr } = await agent.from("reservations").update({ status: "cancelled" }).eq("status", "pending");
-      ok(denied(statusErr), "agent cannot change a reservation status outside the workflow");
+      const { error: payErr } = await manager.from("payments").insert({ reservation_id: crypto.randomUUID(), kind: "rental", method: "cash", amount_mad: 1 });
+      ok(denied(payErr), "payments are written only through record_payment()");
 
-      const { data: audit } = await agent.from("audit_log").select("id").limit(1);
-      ok((audit ?? []).length === 0, "agent cannot read the audit log");
-
-      const { data: expenses } = await agent.from("expenses").select("id").limit(1);
-      ok((expenses ?? []).length === 0, "agent cannot read the company's expenses");
-      const { error: reportErr } = await agent.rpc("financial_report", { p_from: "2026-01-01", p_to: "2026-12-31" });
-      ok(denied(reportErr), "agent cannot read financial reports");
-      const { error: expenseErr } = await agent.rpc("record_expense", {
-        p: { spent_on: "2026-01-01", category: "fuel", amount_mad: 1, description: "smoke" },
-      });
-      ok(denied(expenseErr), "agent cannot record an expense");
-      await agent.auth.signOut();
+      const { error: reviewErr } = await manager.from("reviews").update({ status: "approved" }).eq("status", "pending");
+      ok(denied(reviewErr), "reviews are moderated only through moderate_review()");
+      await manager.auth.signOut();
     }
+  }
+
+  console.log("\nCustomer reviews (public)");
+  {
+    const visitor = anon();
+    const { data: pub, error: pubErr } = await visitor.rpc("published_reviews", { p_limit: 3 });
+    ok(!pubErr && typeof pub?.count === "number", `visitors read published reviews only (${pub?.count ?? "?"})`);
+    const { error: tableErr } = await visitor.from("reviews").select("id").limit(1);
+    ok(denied(tableErr), "visitors cannot read the reviews table");
+    const { error: invErr } = await visitor.from("review_invitations").select("id").limit(1);
+    ok(denied(invErr), "visitors cannot read review invitations");
+    const { data: info } = await visitor.rpc("review_invitation_info", { p_token: "x".repeat(43) });
+    ok(info?.state === "invalid", "an unknown review link is refused");
+    const { error: payErr } = await visitor.from("payments").select("id").limit(1);
+    ok(denied(payErr), "visitors cannot read payments");
   }
 
   console.log(`\n${passes} passed, ${failures} failed, ${skipped} skipped`);

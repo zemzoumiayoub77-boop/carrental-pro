@@ -141,7 +141,8 @@
       "audit": "Activity log",
       "notifications": "E-mails",
       "expenses": "Expenses",
-      "reports": "Financial reports"
+      "reports": "Financial reports",
+      "reviews": "Customer reviews"
     },
     "dashboard": {
       "greeting": "Hello {name}",
@@ -184,7 +185,7 @@
   "roles": {
     "owner": "Owner",
     "manager": "Manager",
-    "agent": "Agent"
+    "agent": "Agent (retired role)"
   },
   "status": {
     "pending": "Pending",
@@ -244,7 +245,13 @@
     "cardData": "Never enter a bank card number.",
     "expense_date_invalid": "Invalid expense date (it cannot be in the future).",
     "expense_not_found": "Expense not found.",
-    "expense_already_voided": "This expense is already voided."
+    "expense_already_voided": "This expense is already voided.",
+    "role_retired": "The Agent role no longer exists. Choose Owner or Manager.",
+    "reservation_not_completed": "A review link is available only once the rental is completed.",
+    "review_invite_invalid": "This review link is not valid.",
+    "review_invite_expired": "This review link has expired. Ask the agency for a new one.",
+    "review_already_submitted": "A review has already been sent for this rental.",
+    "review_not_found": "Review not found."
   },
   "notFound": {
     "title": "Page not found",
@@ -1136,7 +1143,8 @@
       "alreadyJoined": "This person has already activated their account: no new link needed.",
       "cannotRevokeJoined": "This member has already activated their account: deactivate it instead.",
       "inviteFailed": "The invitation could not be created. Please try again."
-    }
+    },
+    "retiredHint": "The Agent role was removed. To reactivate this account, choose \"Manager\" and save."
   },
   "settings": {
     "title": "Company settings",
@@ -1389,6 +1397,100 @@
       "sheetExpenses": "Expenses",
       "sheetDeposits": "Deposits",
       "sheetCategories": "Categories"
+    }
+  },
+  "reviews": {
+    "ratingOutOf": "{value} out of 5",
+    "status": {
+      "pending": "Pending",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "home": {
+      "eyebrow": "They trust us",
+      "title": "What our customers say",
+      "averageLabel": "Average rating: {value} out of 5",
+      "count": "{count} verified review(s)",
+      "rented": "Rented: {vehicle}",
+      "prev": "Previous reviews",
+      "next": "Next reviews"
+    },
+    "form": {
+      "metaTitle": "Leave a review",
+      "title": "Your opinion matters",
+      "lead": "Thank you {name} for renting the {vehicle} with us! Share your experience: your review will be published after our team checks it.",
+      "rating": "Your rating",
+      "ratingN": {
+        "1": "1 out of 5 — Disappointing",
+        "2": "2 out of 5 — Average",
+        "3": "3 out of 5 — Good",
+        "4": "4 out of 5 — Very good",
+        "5": "5 out of 5 — Excellent"
+      },
+      "displayName": "Display name",
+      "displayNameHint": "Shown on the website (for example your first name and last initial).",
+      "city": "City (optional)",
+      "comment": "Your comment",
+      "commentHint": "10 to 1000 characters. Links are not accepted.",
+      "showVehicle": "Mention the car I rented ({vehicle})",
+      "submit": "Send my review",
+      "sending": "Sending…",
+      "noLinks": "Links are not allowed in a review.",
+      "rejectedText": "Your review could not be saved. Remove any links or card numbers and try again.",
+      "thanksTitle": "Thank you for your review!",
+      "thanksText": "It will be published on our website once our team has checked it.",
+      "backHome": "Back to home",
+      "privacy": "Only the display name, city and comment are published. Your phone number and e-mail are never shown.",
+      "invalidTitle": "Invalid link",
+      "invalidText": "This review link does not exist or was replaced by a newer one.",
+      "expiredTitle": "Link expired",
+      "expiredText": "This review link is no longer valid (30 days). Ask the agency for a new one.",
+      "usedTitle": "Review already sent",
+      "usedText": "A review has already been sent with this link. Thank you for your trust!",
+      "contactAgency": "Contact the agency",
+      "askNewLink": "Hello, I would like to leave a review but my link no longer works. Could you send me a new one?",
+      "ratingRequired": "Choose a rating from 1 to 5 stars."
+    },
+    "admin": {
+      "title": "Customer reviews",
+      "subtitle": "Customers who completed a rental send their review through a personal link. Only published reviews appear on the website.",
+      "viewOnSite": "View on website",
+      "published": "Published",
+      "average": "Average rating",
+      "filterStatus": "Status",
+      "filterRating": "Rating",
+      "all": "All",
+      "anyRating": "All ratings",
+      "empty": "No reviews for these filters.",
+      "emptyText": "To collect reviews, open a completed reservation and send the customer their review link.",
+      "reservation": "Reservation",
+      "vehicleHidden": "not shown",
+      "reasonLabel": "Reason: {reason}",
+      "approve": "Publish",
+      "reject": "Reject",
+      "unpublish": "Remove from website",
+      "rejectReason": "Reason (internal, optional)",
+      "confirmReject": "Confirm",
+      "delete": "Delete",
+      "deleteConfirm": "Permanently delete this review? This is recorded in the audit log and cannot be undone.",
+      "done": {
+        "approved": "Review published on the website.",
+        "rejected": "Review rejected: it is not shown on the website.",
+        "deleted": "Review deleted."
+      }
+    },
+    "link": {
+      "title": "Customer review",
+      "lead": "Send the customer their personal link to leave a review (valid 30 days, single use).",
+      "generate": "Create review link",
+      "regenerate": "Create a new link",
+      "regenerateHint": "A link was already created. A new link replaces it; the old one will stop working.",
+      "ready": "Review link ready (shown only once)",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "whatsapp": "Send via WhatsApp",
+      "waMessage": "Hello {name}, thank you for renting with {company}! Your review helps us a lot: {link}",
+      "viewReview": "View in Customer reviews"
     }
   }
 }
