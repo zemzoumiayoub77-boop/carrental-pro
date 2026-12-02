@@ -182,8 +182,8 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/[locale]/ad
                     <td className="py-2 pe-2">
                       <span className="capitalize">{monthLabel(m.month)}</span>
                       <span aria-hidden className="mt-1 flex flex-col gap-0.5">
-                        <span className="h-1.5 rounded-full bg-gold-500" style={{ width: `${(m.revenueMad / maxMonth) * 100}%` }} />
-                        <span className="h-1.5 rounded-full bg-slate-400" style={{ width: `${(m.expensesMad / maxMonth) * 100}%` }} />
+                        <span className="animate-grow-x h-1.5 rounded-full bg-gold-500" style={{ width: `${(m.revenueMad / maxMonth) * 100}%` }} />
+                        <span className="animate-grow-x h-1.5 rounded-full bg-slate-400" style={{ width: `${(m.expensesMad / maxMonth) * 100}%` }} />
                       </span>
                     </td>
                     <td className="py-2 text-end tabular">{money(m.revenueMad)}</td>
@@ -215,7 +215,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/[locale]/ad
                         <span className="font-semibold tabular">{money(c.amountMad)}</span>
                       </div>
                       <span aria-hidden className="mt-1 block h-1.5 rounded-full bg-slate-100">
-                        <span className="block h-full rounded-full bg-gold-500" style={{ width: `${(c.amountMad / maxCategory) * 100}%` }} />
+                        <span className="animate-grow-x block h-full rounded-full bg-gold-500" style={{ width: `${(c.amountMad / maxCategory) * 100}%` }} />
                       </span>
                     </li>
                   ))}

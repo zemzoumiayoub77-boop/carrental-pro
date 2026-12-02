@@ -709,7 +709,8 @@
       "deposit": "Deposit (refunded at return)",
       "unavailable": "This car is not available on these dates.",
       "seeOthers": "See available cars",
-      "perDayAverage": "i.e. {price} / day"
+      "perDayAverage": "i.e. {price} / day",
+      "daysRate": "{count} day(s) × {rate}"
     },
     "summary": {
       "reference": "Reference",

@@ -709,7 +709,8 @@
       "deposit": "Caution (restituée au retour)",
       "unavailable": "Ce véhicule n'est pas disponible à ces dates.",
       "seeOthers": "Voir les véhicules disponibles",
-      "perDayAverage": "soit {price} / jour"
+      "perDayAverage": "soit {price} / jour",
+      "daysRate": "{count} jour(s) × {rate}"
     },
     "summary": {
       "reference": "Référence",

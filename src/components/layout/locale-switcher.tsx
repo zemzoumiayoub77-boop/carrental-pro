@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Languages } from "lucide-react";
 import { LOCALE_COOKIE, localeLabel, locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,10 @@ export function LocaleSwitcher(props: Props) {
 
 function CurrentPathLinks(props: Props) {
   const pathname = usePathname();
+  // Keep the query too (chosen dates, filters, vehicle): switching language no longer resets the search.
+  const query = useSearchParams().toString();
   const rest = pathname.split("/").slice(2).join("/");
-  return <Links {...props} pathFor={(l) => `/${l}${rest ? `/${rest}` : ""}`} />;
+  return <Links {...props} pathFor={(l) => `/${l}${rest ? `/${rest}` : ""}${query ? `?${query}` : ""}`} />;
 }
 
 function Links({

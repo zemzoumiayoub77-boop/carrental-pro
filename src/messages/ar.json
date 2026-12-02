@@ -709,7 +709,8 @@
       "deposit": "الضمان (يُسترجع عند الإرجاع)",
       "unavailable": "هذه السيارة غير متاحة في هذه التواريخ.",
       "seeOthers": "عرض السيارات المتاحة",
-      "perDayAverage": "أي {price} لليوم"
+      "perDayAverage": "أي {price} لليوم",
+      "daysRate": "{count} يوم × {rate}"
     },
     "summary": {
       "reference": "المرجع",

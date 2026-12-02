@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReservationSource } from "@/types/database";
 import type { DashboardFinance } from "../queries";
 import { GroupedBars, RankedBars } from "./charts";
+import { CountUp } from "./count-up";
 
 /** Managers' money view: real bookings and payments only. */
 export function FinanceSection({ finance, locale, t }: { finance: DashboardFinance; locale: Locale; t: Translator }) {
@@ -15,10 +16,10 @@ export function FinanceSection({ finance, locale, t }: { finance: DashboardFinan
   const monthLabel = (iso: string) => formatDate(`${iso}T12:00:00Z`, locale, { month: "short", year: "2-digit" });
   const hasActivity = finance.monthly.some((m) => m.bookedMad > 0 || m.collectedMad > 0);
   const tiles = [
-    { label: t("admin.dashboard.bookedMonth"), value: money(current?.bookedMad ?? 0), Icon: CalendarCheck },
-    { label: t("admin.dashboard.collectedMonth"), value: money(current?.collectedMad ?? 0), Icon: Wallet },
-    { label: t("admin.dashboard.toCollect"), value: money(finance.toCollectMad), Icon: HandCoins, hint: t("admin.dashboard.toCollectHint") },
-    { label: t("admin.dashboard.depositsHeld"), value: money(finance.depositsHeldMad), Icon: ShieldCheck },
+    { label: t("admin.dashboard.bookedMonth"), value: current?.bookedMad ?? 0, Icon: CalendarCheck },
+    { label: t("admin.dashboard.collectedMonth"), value: current?.collectedMad ?? 0, Icon: Wallet },
+    { label: t("admin.dashboard.toCollect"), value: finance.toCollectMad, Icon: HandCoins, hint: t("admin.dashboard.toCollectHint") },
+    { label: t("admin.dashboard.depositsHeld"), value: finance.depositsHeldMad, Icon: ShieldCheck },
   ];
 
   return (
@@ -33,7 +34,9 @@ export function FinanceSection({ finance, locale, t }: { finance: DashboardFinan
               <span className="grid size-9 place-items-center rounded-lg bg-ink text-gold-400">
                 <Icon aria-hidden className="size-4.5" />
               </span>
-              <p className="text-xl font-bold text-ink tabular sm:text-2xl">{value}</p>
+              <p className="text-xl font-bold text-ink tabular sm:text-2xl">
+                <CountUp value={value} locale={locale} kind="money" />
+              </p>
               <p className="text-sm text-slate-600">{label}</p>
               {hint && <p className="text-xs text-muted">{hint}</p>}
             </CardContent>
@@ -95,7 +98,7 @@ export function FinanceSection({ finance, locale, t }: { finance: DashboardFinan
           <CardContent className="flex flex-col gap-3">
             <p className="font-display text-4xl font-semibold text-ink tabular">{finance.utilizationMonth}%</p>
             <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-[#A9843F]" style={{ width: `${finance.utilizationMonth}%` }} />
+              <div className="animate-grow-x h-full rounded-full bg-[#A9843F]" style={{ width: `${finance.utilizationMonth}%` }} />
             </div>
             <p className="text-xs text-muted">{t("admin.dashboard.utilizationHint")}</p>
           </CardContent>

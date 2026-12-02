@@ -7,7 +7,7 @@ import { CarFront, Check, Loader2, Minus, Plus, TriangleAlert } from "lucide-rea
 import type { Locale } from "@/i18n/config";
 import { createTranslator, type Messages } from "@/i18n/translator";
 import { TIME_SLOTS } from "@/lib/datetime";
-import { formatMoney } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { initialActionState } from "@/lib/form";
 import { vehicleImageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -65,6 +65,7 @@ export function BookingForm({
     [qty],
   );
   const pickupIsAirport = locations.find((l) => l.id === pickupId)?.type === "airport";
+  const locationName = (id: string) => locations.find((l) => l.id === id)?.name ?? "";
 
   // --- Live quote (database-computed) -------------------------------------
   const [quote, setQuote] = useState<QuoteResult | null>(null);
@@ -145,7 +146,26 @@ export function BookingForm({
                 </Link>
               </div>
             )}
-            <Row label={t("booking.quote.days", { count: quote.quote.rental_days })} value={money(quote.quote.subtotal_mad)} />
+            {/* Itinerary reminder: what the customer chose, next to the price */}
+            <dl className="mb-1.5 flex flex-col gap-1.5 rounded-lg bg-mist p-2.5 text-xs text-slate-700">
+              {[
+                { label: t("booking.summary.pickup"), day: from, time: fromTime, place: locationName(pickupId) },
+                { label: t("booking.summary.return"), day: to, time: toTime, place: locationName(effectiveReturn) },
+              ].map((leg) => (
+                <div key={leg.label} className="flex gap-2">
+                  <dt className="w-14 shrink-0 font-semibold text-slate-900">{leg.label}</dt>
+                  <dd className="min-w-0">
+                    {formatDate(`${leg.day}T12:00:00Z`, locale, { weekday: "short", day: "numeric", month: "short" })} ·{" "}
+                    <bdi dir="ltr" className="tabular">{leg.time}</bdi>
+                    <span className="block truncate text-slate-500">{leg.place}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Row
+              label={t("booking.quote.daysRate", { count: quote.quote.rental_days, rate: money(quote.quote.daily_rate_mad) })}
+              value={money(quote.quote.subtotal_mad)}
+            />
             {quote.quote.discount_mad > 0 && (
               <Row
                 label={t("booking.quote.discount", { percent: quote.quote.discount_percent })}

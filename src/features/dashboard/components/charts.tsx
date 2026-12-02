@@ -48,7 +48,7 @@ export function GroupedBars({
           {format(max)}
         </span>
         <div className="flex h-48 items-end gap-2 border-b border-slate-300 pt-3 sm:gap-4">
-          {data.map((d) => (
+          {data.map((d, di) => (
             <div
               key={d.label}
               tabIndex={0}
@@ -57,8 +57,8 @@ export function GroupedBars({
               {d.values.map((v, i) => (
                 <div
                   key={i}
-                  className={cn("w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-90", SERIES[i].className)}
-                  style={{ height: v > 0 ? `max(${(v / max) * 100}%, 2px)` : "0" }}
+                  className={cn("animate-grow-y w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-90", SERIES[i].className)}
+                  style={{ height: v > 0 ? `max(${(v / max) * 100}%, 2px)` : "0", "--i": di } as React.CSSProperties}
                 />
               ))}
               <div
@@ -102,7 +102,7 @@ export function RankedBars({
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <ul className="flex flex-col gap-3">
-      {data.map((d) => (
+      {data.map((d, i) => (
         <li key={d.key} className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate text-slate-800">{d.label}</span>
@@ -112,7 +112,10 @@ export function RankedBars({
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-[#A9843F]" style={{ width: `${(d.value / max) * 100}%` }} />
+            <div
+              className="animate-grow-x h-full rounded-full bg-[#A9843F]"
+              style={{ width: `${(d.value / max) * 100}%`, "--i": i } as React.CSSProperties}
+            />
           </div>
         </li>
       ))}

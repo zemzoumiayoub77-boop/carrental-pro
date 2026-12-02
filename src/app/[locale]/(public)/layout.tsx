@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { CalendarCheck, Mail, MapPin, Menu, Phone } from "lucide-react";
+import { CalendarCheck, Mail, MapPin, Phone } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { localized, whatsappLink } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { getCompany } from "@/features/public/queries";
 import { Logo } from "@/components/layout/logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { DesktopNav, MobileMenu } from "@/components/layout/public-nav";
 import { buttonVariants } from "@/components/ui/button";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/shared/brand-icons";
 
@@ -42,44 +43,23 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
           <Link href={base} aria-label={company.name} className="shrink-0">
             <Logo className="h-10 sm:h-11" priority />
           </Link>
-          <nav aria-label={t("nav.menu")} className="hidden items-center gap-8 text-sm font-medium lg:flex">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="text-white/80 transition-colors hover:text-gold-400">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <DesktopNav items={nav} home={base} label={t("nav.menu")} />
           <div className="flex items-center gap-2">
             <LocaleSwitcher current={locale} label={t("common.language")} tone="dark" className="hidden sm:flex" />
-            <Link href={`${base}/fleet`} className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>
+            <Link href={`${base}/fleet`} className={buttonVariants({ size: "sm", className: "sheen hidden sm:inline-flex" })}>
               <CalendarCheck aria-hidden />
               {t("nav.reserve")}
             </Link>
-            {/* Mobile menu: native disclosure, works without JavaScript */}
-            <details className="group relative lg:hidden">
-              <summary
-                className="grid size-10 cursor-pointer list-none place-items-center rounded-md text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"
-                aria-label={t("common.openMenu")}
-              >
-                <Menu aria-hidden className="size-5" />
-              </summary>
-              <div className="absolute end-0 top-12 w-72 rounded-[var(--radius-card)] border border-white/10 bg-ink p-2 shadow-[var(--shadow-raised)]">
-                <nav aria-label={t("nav.menu")} className="flex flex-col">
-                  {nav.map((item) => (
-                    <Link key={item.href} href={item.href} className="rounded-md px-3 py-2.5 font-medium text-white/90 hover:bg-white/5 hover:text-gold-400">
-                      {item.label}
-                    </Link>
-                  ))}
-                </nav>
-                <Link href={`${base}/fleet`} className={buttonVariants({ className: "mt-2 w-full" })}>
-                  <CalendarCheck aria-hidden />
-                  {t("nav.reserve")}
-                </Link>
-                <div className="mt-2 border-t border-white/10 pt-2 sm:hidden">
-                  <LocaleSwitcher current={locale} label={t("common.language")} tone="dark" className="justify-center" />
-                </div>
+            {/* Mobile menu: native disclosure (works without JavaScript), closes on navigation */}
+            <MobileMenu items={nav} home={base} labels={{ open: t("common.openMenu"), menu: t("nav.menu") }}>
+              <Link href={`${base}/fleet`} className={buttonVariants({ className: "mt-2 w-full" })}>
+                <CalendarCheck aria-hidden />
+                {t("nav.reserve")}
+              </Link>
+              <div className="mt-2 border-t border-white/10 pt-2 sm:hidden">
+                <LocaleSwitcher current={locale} label={t("common.language")} tone="dark" className="justify-center" />
               </div>
-            </details>
+            </MobileMenu>
           </div>
         </div>
       </header>

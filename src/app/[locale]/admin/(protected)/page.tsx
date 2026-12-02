@@ -8,6 +8,7 @@ import { FinanceSection } from "@/features/dashboard/components/finance-section"
 import { formatDate, formatMoney, localized } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { CountUp } from "@/features/dashboard/components/count-up";
 
 export default function DashboardPage() {
   return (
@@ -48,7 +49,9 @@ async function Dashboard() {
                 <Icon aria-hidden className="size-4.5" />
               </span>
               <div>
-                <p className="text-3xl font-bold text-slate-900 tabular">{value}</p>
+                <p className="text-3xl font-bold text-slate-900 tabular">
+                  <CountUp value={value} locale={locale} />
+                </p>
                 <p className="text-sm text-slate-600">{label}</p>
               </div>
             </CardContent>
@@ -67,7 +70,7 @@ async function Dashboard() {
               <p className="text-sm font-semibold text-slate-900 tabular">{data.utilization}%</p>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-gold-600" style={{ width: `${data.utilization}%` }} />
+              <div className="animate-grow-x h-full rounded-full bg-gold-600" style={{ width: `${data.utilization}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               {t("admin.dashboard.fleetAvailable", { count: data.fleetSize - data.onRent, total: data.fleetSize })}

@@ -155,11 +155,11 @@ export function AdminMobileNav({
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={labels.open}>
             <button
               type="button"
-              className="absolute inset-0 bg-slate-950/40"
+              className="animate-fade absolute inset-0 bg-slate-950/40"
               aria-label={labels.close}
               onClick={() => setOpen(false)}
             />
-            <div className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col bg-ink shadow-xl">
+            <div className="animate-drawer absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col bg-ink shadow-xl">
               <div className="flex justify-end p-2">
                 <button
                   type="button"
