@@ -78,6 +78,9 @@ export function Turnstile({
           // "flexible" needs at least 300px: on narrow phones (320px screens, the
           // widget gets ~250px) it overflowed the page sideways. Use "compact" there.
           size: container.current.offsetWidth < 300 ? "compact" : "flexible",
+          // Invisible unless Cloudflare needs the visitor to click: no box (and
+          // no "testing only" banner with the demo keys) for normal visitors.
+          appearance: "interaction-only",
           "refresh-expired": "auto",
           retry: "auto",
           "error-callback": () => {
@@ -104,7 +107,7 @@ export function Turnstile({
   if (!siteKey) return null;
   return (
     <div className="flex flex-col gap-1.5">
-      <div ref={container} className="min-h-[65px]" />
+      <div ref={container} className="empty:hidden" />
       {failed && (
         <p role="status" className="text-xs text-red-700">
           {unavailableText}

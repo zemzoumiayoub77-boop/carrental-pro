@@ -8,6 +8,8 @@ const FIELD_KEYS = [
   "category", "brand", "model", "year", "plate", "plateHint", "vin", "color", "transmission", "fuel",
   "seats", "doors", "luggage", "mileage", "dailyRate", "dailyRateHint", "deposit", "minAge", "minLicense",
   "description", "status", "published", "publishedHint", "featured", "featuredHint",
+  "includedKm", "includedKmHint", "longMinDays", "longRate", "longHint", "insurance", "inspection", "vignette",
+  "registration", "oilDate", "oilKm", "papersHint",
 ] as const;
 
 export function vehicleFormLabels(t: Translator): VehicleFormLabels {
@@ -20,6 +22,7 @@ export function vehicleFormLabels(t: Translator): VehicleFormLabels {
       description: t("fleet.vehicles.sections.description"),
       features: t("fleet.vehicles.sections.features"),
       visibility: t("fleet.vehicles.sections.visibility"),
+      papers: t("fleet.vehicles.sections.papers"),
     },
     fields: Object.fromEntries(FIELD_KEYS.map((k) => [k, t(`fleet.vehicles.fields.${k}`)])),
     status: Object.fromEntries(VEHICLE_STATUSES.map((k) => [k, t(`fleet.status.${k}`)])),

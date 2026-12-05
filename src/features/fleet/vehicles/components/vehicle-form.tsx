@@ -13,7 +13,7 @@ import { FUEL_TYPES, TRANSMISSIONS, VEHICLE_FEATURES, VEHICLE_STATUSES } from ".
 import { saveVehicleAction } from "../actions";
 
 export type VehicleFormLabels = {
-  sections: Record<"identity" | "specs" | "pricing" | "rules" | "description" | "features" | "visibility", string>;
+  sections: Record<"identity" | "specs" | "pricing" | "rules" | "description" | "features" | "visibility" | "papers", string>;
   fields: Record<string, string>;
   status: Record<string, string>;
   transmission: Record<string, string>;
@@ -45,6 +45,29 @@ export function VehicleForm({
   const checked = (key: "is_published" | "is_featured") => (v ? v[key] === "on" : (vehicle?.[key] ?? false));
   const features = v ? (v.features ?? "").split(",") : (vehicle?.features ?? ["ac"]);
   const f = labels.fields;
+
+  /** Optional number (empty allowed). */
+  const optNum = (name: keyof Vehicle, label: string, opts: { min?: number; max?: number; step?: string; hint?: string } = {}) => (
+    <Field id={name} label={label} error={err[name]} hint={opts.hint}>
+      <Input
+        id={name}
+        name={name}
+        type="number"
+        inputMode="decimal"
+        min={opts.min}
+        max={opts.max}
+        step={opts.step ?? "1"}
+        dir="ltr"
+        defaultValue={val(name)}
+        aria-invalid={!!err[name]}
+      />
+    </Field>
+  );
+  const day = (name: keyof Vehicle, label: string) => (
+    <Field id={name} label={label} error={err[name]}>
+      <Input id={name} name={name} type="date" dir="ltr" defaultValue={val(name)} aria-invalid={!!err[name]} />
+    </Field>
+  );
 
   const num = (name: keyof Vehicle, label: string, opts: { min?: number; max?: number; step?: string; fallback?: number; hint?: string } = {}) => (
     <Field id={name} label={label} error={err[name]} hint={opts.hint}>
@@ -143,6 +166,10 @@ export function VehicleForm({
             <CardContent className="grid gap-4 sm:grid-cols-2">
               {num("base_daily_rate_mad", f.dailyRate, { min: 1, step: "0.01", hint: f.dailyRateHint })}
               {num("deposit_mad", f.deposit, { min: 0, step: "0.01", fallback: 5000 })}
+              {optNum("included_km_per_day", f.includedKm, { min: 1, max: 5000, hint: f.includedKmHint })}
+              <div className="hidden sm:block" />
+              {optNum("long_rental_min_days", f.longMinDays, { min: 2, max: 365, hint: f.longHint })}
+              {optNum("long_rental_daily_rate_mad", f.longRate, { min: 1, step: "0.01" })}
             </CardContent>
           </Card>
           <Card>
@@ -155,6 +182,21 @@ export function VehicleForm({
             </CardContent>
           </Card>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{labels.sections.papers}</CardTitle>
+            <p className="text-sm text-muted">{f.papersHint}</p>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {day("insurance_expires_on", f.insurance)}
+            {day("inspection_due_on", f.inspection)}
+            {day("vignette_expires_on", f.vignette)}
+            {day("registration_expires_on", f.registration)}
+            {day("oil_change_due_on", f.oilDate)}
+            {optNum("oil_change_due_km", f.oilKm, { min: 0 })}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

@@ -312,7 +312,8 @@
         "rules": "Rental conditions",
         "description": "Website description",
         "features": "Equipment",
-        "visibility": "Status and visibility"
+        "visibility": "Status and visibility",
+        "papers": "Papers and service"
       },
       "fields": {
         "category": "Category",
@@ -339,8 +340,24 @@
         "published": "Show on website",
         "publishedHint": "Customers can see and book this vehicle.",
         "featured": "Feature it",
-        "featuredHint": "Shown first on the home page."
-      }
+        "featuredHint": "Shown first on the home page.",
+        "includedKm": "Included km per day",
+        "includedKmHint": "Empty = unlimited mileage.",
+        "longMinDays": "Long-rental price from (days)",
+        "longRate": "Long-rental daily price (DH)",
+        "longHint": "Optional, e.g. 7 days.",
+        "insurance": "Insurance (expiry)",
+        "inspection": "Technical inspection (due)",
+        "vignette": "Road tax (due)",
+        "registration": "Registration card (due)",
+        "oilDate": "Next oil change (date)",
+        "oilKm": "Next oil change (km)",
+        "papersHint": "The dashboard warns you 30 days before each date (and 1,000 km before the oil change)."
+      },
+      "delete": "Delete",
+      "deleteConfirm": "Permanently delete {name}? This cannot be undone.",
+      "deleteHasHistory": "This car already has bookings: it cannot be deleted without losing its history. Archive it instead.",
+      "deletedMsg": "Car deleted."
     },
     "photos": {
       "title": "Photos",
@@ -489,8 +506,8 @@
     "transmission": "Gearbox",
     "any": "All",
     "seats": "Minimum seats",
-    "from": "Pickup",
-    "to": "Return",
+    "from": "Available from",
+    "to": "to",
     "apply": "Search",
     "reset": "Clear",
     "count": "{count} vehicle(s)",
@@ -566,7 +583,22 @@
     "perRental": "/ rental",
     "pickupTitle": "Pick-up and return",
     "pickupFree": "Free",
-    "pickupNote": "Delivery fees shown for pick-up; they are added to the quote."
+    "pickupNote": "Delivery fees shown for pick-up; they are added to the quote.",
+    "depositShort": "Deposit {amount}",
+    "specDeposit": "Deposit",
+    "specKm": "Included mileage",
+    "kmPerDay": "{km} km / day",
+    "kmUnlimited": "Unlimited",
+    "kmIncluded": "Included mileage: {km} km per day",
+    "kmUnlimitedLong": "Unlimited mileage",
+    "longRental": "Long rental: {price} / day from {days} days",
+    "waFrom": "Pick-up",
+    "waTo": "Return",
+    "waSummary": "{days} day(s) · ≈ {total}",
+    "waInvalid": "Check the dates (return after pick-up, 90 days maximum).",
+    "waHint": "Pick your dates to see the total price.",
+    "waMessageDates": "Hello, I would like to book the {vehicle} from {from} to {to} ({days} days, {total}). Deposit: {deposit}.",
+    "waMessageNoDates": "Hello, I would like to book the {vehicle}. Which dates are available? Deposit: {deposit}."
   },
   "about": {
     "title": "About us",
@@ -1010,9 +1042,10 @@
     },
     "methods": {
       "cash": "Cash",
-      "card": "Card (agency terminal)",
+      "card": "Card (POS terminal)",
       "transfer": "Bank transfer",
-      "other": "Other"
+      "other": "Other",
+      "cheque": "Cheque"
     },
     "fields": {
       "kind": "Type",
@@ -1153,7 +1186,9 @@
       "company": "Company",
       "social": "Social media",
       "hours": "Opening hours",
-      "rules": "Booking rules"
+      "rules": "Booking rules",
+      "legal": "Legal identity, logo and stamp",
+      "terms": "Contract terms and conditions"
     },
     "fields": {
       "name": "Company name",
@@ -1171,17 +1206,36 @@
       "notice": "Minimum notice before pickup (hours)",
       "buffer": "Preparation time between rentals (minutes)",
       "maxPending": "Maximum pending requests per customer",
-      "deposit": "Default deposit (MAD)"
+      "deposit": "Default deposit (MAD)",
+      "rc": "RC (trade register)",
+      "ice": "ICE",
+      "if": "Tax ID (IF)",
+      "patente": "Patente",
+      "contractPrefix": "Contract prefix",
+      "termsFr": "Terms (French)",
+      "termsAr": "Terms (Arabic)"
     },
     "hints": {
       "phone": "International format, e.g. +212612345678",
       "social": "Full profile address (https://…). Leave empty to hide.",
       "hours": "e.g. “Monday – Saturday: 8:30 – 19:00”. Leave a line empty to hide it. With no line at all, the website shows the default hours.",
-      "rules": "Apply immediately to new requests from the website and the agency."
+      "rules": "Apply immediately to new requests from the website and the agency.",
+      "legal": "Printed on contracts and receipts.",
+      "contractPrefix": "E.g. HPC → HPC-2026-0001",
+      "terms": "Printed on the last page of the contract, in French and Arabic. One line per article."
     },
     "saved": "Settings saved. The public website is updated.",
     "invalidUrl": "Invalid address: it must start with https:// and lead to {network}.",
-    "maxBelowMin": "Must be greater than or equal to the minimum rental."
+    "maxBelowMin": "Must be greater than or equal to the minimum rental.",
+    "images": {
+      "logo": "Logo",
+      "stamp": "Agency stamp / signature",
+      "change": "Change image",
+      "none": "No image",
+      "failed": "Upload failed. Try again with a JPG or PNG image.",
+      "logoHint": "Shown at the top of contracts.",
+      "stampHint": "Private image, only shown on contracts. Transparent background (PNG) recommended."
+    }
   },
   "audit": {
     "title": "Activity log",
@@ -1492,5 +1546,14 @@
       "waMessage": "Hello {name}, thank you for renting with {company}! Your review helps us a lot: {link}",
       "viewReview": "View in Customer reviews"
     }
+  },
+  "fleetStatus": {
+    "available": "Available",
+    "rented": "Rented",
+    "rentedUntil": "Rented until {date}",
+    "maintenance": "In maintenance"
+  },
+  "vehicles": {
+    "longRentalPair": "Enter both the number of days and the daily price (or leave both empty)."
   }
 }

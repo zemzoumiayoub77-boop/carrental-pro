@@ -27,11 +27,11 @@ export async function saveVehicleAction(_: ActionState, formData: FormData): Pro
 
   const parsed = vehicleSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) {
-    return {
-      error: t("form.fixErrors"),
-      fieldErrors: fieldErrorsFrom(parsed.error, { required: t("form.required"), invalid: t("form.invalid") }),
-      values,
-    };
+    const fieldErrors = fieldErrorsFrom(parsed.error, { required: t("form.required"), invalid: t("form.invalid") });
+    for (const issue of parsed.error.issues) {
+      if (issue.message === "pair") fieldErrors[String(issue.path[0])] = t("vehicles.longRentalPair");
+    }
+    return { error: t("form.fixErrors"), fieldErrors, values };
   }
 
   const d = parsed.data;
@@ -59,6 +59,15 @@ export async function saveVehicleAction(_: ActionState, formData: FormData): Pro
     status: d.status,
     is_published: d.is_published,
     is_featured: d.is_featured,
+    included_km_per_day: d.included_km_per_day ?? null,
+    long_rental_min_days: d.long_rental_min_days ?? null,
+    long_rental_daily_rate_mad: d.long_rental_daily_rate_mad ?? null,
+    insurance_expires_on: d.insurance_expires_on ?? null,
+    inspection_due_on: d.inspection_due_on ?? null,
+    vignette_expires_on: d.vignette_expires_on ?? null,
+    registration_expires_on: d.registration_expires_on ?? null,
+    oil_change_due_on: d.oil_change_due_on ?? null,
+    oil_change_due_km: d.oil_change_due_km ?? null,
   };
 
   const id = formData.get("id");
@@ -81,6 +90,30 @@ export async function saveVehicleAction(_: ActionState, formData: FormData): Pro
   }
   updateTag(CATALOGUE_TAG);
   redirect(`/${locale}/admin/vehicles/${data.id}?created=1`);
+}
+
+/**
+ * Permanent delete (owner only, RLS): only for a car that never had a booking —
+ * otherwise its history must stay, and the car is archived instead.
+ */
+export async function deleteVehicleAction(formData: FormData) {
+  const locale = parseLocale(formData.get("locale"));
+  const auth = await authorizeAction(ROLES.owner);
+  const id = uuidSchema.safeParse(formData.get("id"));
+  if (!auth || !id.success) redirect(`/${locale}/admin/vehicles?error=forbidden`);
+
+  const { count } = await auth.supabase
+    .from("reservations")
+    .select("id", { count: "exact", head: true })
+    .eq("vehicle_id", id.data);
+  if ((count ?? 0) > 0) redirect(`/${locale}/admin/vehicles/${id.data}?error=has_history`);
+
+  const { data: images } = await auth.supabase.from("vehicle_images").select("storage_path").eq("vehicle_id", id.data);
+  const { error } = await auth.supabase.from("vehicles").delete().eq("id", id.data);
+  if (error) redirect(`/${locale}/admin/vehicles/${id.data}?error=generic`);
+  if (images?.length) await auth.supabase.storage.from(VEHICLE_IMAGES_BUCKET).remove(images.map((i) => i.storage_path));
+  updateTag(CATALOGUE_TAG);
+  redirect(`/${locale}/admin/vehicles?deleted=1`);
 }
 
 export async function archiveVehicleAction(formData: FormData) {

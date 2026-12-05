@@ -7,6 +7,13 @@ describe("format", () => {
     expect(formatMoney(1250, "ar")).not.toMatch(/[٠-٩]/);
   });
 
+  it("shows amounts in DH (Moroccan usage)", () => {
+    expect(formatMoney(1050, "fr").replace(/\s/g, " ")).toBe("1 050 DH");
+    expect(formatMoney(1050, "en")).toBe("1,050 DH");
+    expect(formatMoney(99.5, "fr").replace(/\s/g, " ")).toBe("99,50 DH");
+    expect(formatMoney(1050, "ar")).toContain("درهم");
+  });
+
   it("shows dates in Africa/Casablanca time", () => {
     // 23:30 UTC on 1 July is already 2 July in Casablanca (UTC+1 in summer).
     // Never hard-code Morocco's offset: it changes (Ramadan, government

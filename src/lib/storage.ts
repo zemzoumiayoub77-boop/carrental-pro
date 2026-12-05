@@ -12,3 +12,9 @@ export function isValidVehicleImagePath(path: string, vehicleId: string): boolea
   const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   return new RegExp(`^vehicles/${vehicleId}/${uuid}\\.webp$`).test(path) && new RegExp(`^${uuid}$`).test(vehicleId);
 }
+
+/** Public URL of the agency logo (public "agency-assets" bucket). */
+export function agencyLogoUrl(path: string): string {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  return `${base}/storage/v1/object/public/agency-assets/${path.split("/").map(encodeURIComponent).join("/")}`;
+}

@@ -63,6 +63,7 @@ async function Vehicles({ searchParams }: { searchParams: PageProps<"/[locale]/a
       />
 
       {params.archived && <Alert tone="success">{t("fleet.vehicles.archivedMsg")}</Alert>}
+      {params.deleted && <Alert tone="success">{t("fleet.vehicles.deletedMsg")}</Alert>}
 
       <form className="grid gap-2 rounded-[var(--radius-card)] border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_auto_auto_auto]" role="search">
         <label className="sr-only" htmlFor="q">

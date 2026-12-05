@@ -3,25 +3,27 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, CalendarCheck, Check, Hotel, Info, MapPin, Plane, ShieldCheck, TrainFront, Wind } from "lucide-react";
+import { ArrowLeft, Building2, CalendarCheck, Check, Gauge, Hotel, Info, MapPin, Plane, ShieldCheck, TrainFront, Wind } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
-import { formatDate, formatMoney, localized, whatsappLink } from "@/lib/format";
+import { formatMoney, localized, whatsappLink } from "@/lib/format";
 import { vehicleImageUrl } from "@/lib/storage";
 import {
   getBusyRanges,
   getCompany,
   getDurationDiscounts,
+  getFleetStatus,
   getPublicLocations,
   getPublicVehicle,
   getPublicVehicles,
 } from "@/features/public/queries";
-import { parseDateSearch } from "@/features/public/search";
+import { companyToday, parseDateSearch } from "@/features/public/search";
+import { WhatsAppBooking } from "@/features/public/components/whatsapp-booking";
 import { getPublicExtras } from "@/features/booking/queries";
 import { buildMonths } from "@/features/public/calendar";
 import { Gallery } from "@/features/public/components/gallery";
 import { AvailabilityCalendar } from "@/features/public/components/availability-calendar";
 import { ShareButtons } from "@/features/public/components/share-buttons";
-import { SpecChips, VehicleCard, vehicleName } from "@/features/public/components/vehicle-card";
+import { SpecChips, StatusBadge, VehicleCard, vehicleName } from "@/features/public/components/vehicle-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/form";
 import { WhatsAppIcon } from "@/components/shared/brand-icons";
@@ -72,13 +74,14 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
   const v = await getPublicVehicle(slug);
   if (!v) notFound();
 
-  const [company, discounts, all, query, extras, locations] = await Promise.all([
+  const [company, discounts, all, query, extras, locations, status] = await Promise.all([
     getCompany(),
     getDurationDiscounts(),
     getPublicVehicles(),
     searchParams,
     getPublicExtras(),
     getPublicLocations(),
+    getFleetStatus(),
   ]);
 
   // Two months of availability, starting today
@@ -91,9 +94,6 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
 
   const name = vehicleName(v);
   const dates = parseDateSearch(query.from, query.to);
-  const day = (iso: string) => formatDate(`${iso}T12:00:00Z`, locale, { day: "numeric", month: "long" });
-  const datesText = dates.kind === "ok" ? t("vehicle.waDates", { from: day(dates.from), to: day(dates.to) }) : "";
-  const bookLink = whatsappLink(company.whatsapp, t("vehicle.waBook", { vehicle: `${name} ${v.year}`, dates: datesText }));
   const askLink = whatsappLink(company.whatsapp, t("vehicle.waAsk", { vehicle: `${name} ${v.year}` }));
   const url = `${SITE}/${locale}/fleet/${v.slug}`;
   const similar = all.filter((x) => x.categoryId === v.categoryId && x.id !== v.id && x.status === "active").slice(0, 3);
@@ -107,7 +107,22 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
     [t("vehicle.specDoors"), v.doors],
     [t("vehicle.specLuggage"), v.luggage],
     [t("vehicle.specAc"), v.hasAc || v.features.includes("ac") ? t("vehicle.yes") : t("vehicle.no")],
+    [t("vehicle.specDeposit"), formatMoney(v.deposit, locale)],
+    [t("vehicle.specKm"), v.includedKm ? t("vehicle.kmPerDay", { km: v.includedKm }) : t("vehicle.kmUnlimited")],
   ];
+  const state = status[v.id];
+  const depositText = formatMoney(v.deposit, locale);
+  const waLabels = {
+    from: t("vehicle.waFrom"),
+    to: t("vehicle.waTo"),
+    button: t("vehicle.bookWhatsapp"),
+    summary: t("vehicle.waSummary"),
+    deposit: t("vehicle.deposit", { amount: depositText }),
+    invalid: t("vehicle.waInvalid"),
+    hint: t("vehicle.waHint"),
+    messageDates: t("vehicle.waMessageDates"),
+    messageNoDates: t("vehicle.waMessageNoDates"),
+  };
   const reserveHref = `/${locale}/reserve?vehicle=${v.slug}${dates.kind === "ok" ? `&from=${dates.from}&to=${dates.to}` : ""}`;
 
   return (
@@ -148,6 +163,7 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
               {name} <span className="font-normal text-slate-500">{v.year}</span>
             </h1>
+            {state && <StatusBadge status={state} locale={locale} t={t} className="mt-3" />}
             <SpecChips v={v} t={t} className="mt-3" />
           </div>
 
@@ -278,22 +294,27 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
                   </span>
                   <span className="text-xs text-white/60 sm:text-sm"> {t("vehicle.perDay")}</span>
                 </p>
-                <Link href={reserveHref} className={buttonVariants({ className: "sheen shrink-0" })}>
-                  <CalendarCheck aria-hidden />
+                <a href="#book" className={buttonVariants({ variant: "whatsapp", className: "sheen shrink-0" })}>
+                  <WhatsAppIcon />
                   <span className="sm:hidden">{t("nav.reserve")}</span>
-                  <span className="max-sm:hidden">{t("vehicle.bookOnline")}</span>
-                </Link>
+                  <span className="max-sm:hidden">{t("vehicle.bookWhatsapp")}</span>
+                </a>
               </div>
             </div>
           )}
-          <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]">
+          <div id="book" className="flex scroll-mt-24 flex-col gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]">
             <div>
               <p className="text-sm text-slate-500">{t("vehicle.priceFrom")}</p>
               <p className="text-slate-900">
                 <span className="text-3xl font-bold tabular">{formatMoney(v.dailyRate, locale)}</span>
                 <span className="text-slate-500"> {t("vehicle.perDay")}</span>
               </p>
-              {discounts.length > 0 && (
+              {v.longRental && (
+                <p className="mt-2 rounded-[var(--radius-control)] bg-gold-50 px-3 py-2 text-sm font-medium text-gold-800">
+                  {t("vehicle.longRental", { days: v.longRental.minDays, price: formatMoney(v.longRental.dailyRate, locale) })}
+                </p>
+              )}
+              {!v.longRental && discounts.length > 0 && (
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {discounts.map((d) => (
                     <li key={d.minDays} className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
@@ -309,6 +330,10 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
               <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
                 <li>{t("vehicle.minAge", { age: v.minDriverAge })}</li>
                 <li>{t("vehicle.license", { years: v.minLicenseYears })}</li>
+                <li className="flex items-center gap-1.5">
+                  <Gauge aria-hidden className="size-4 text-gold-700" />
+                  {v.includedKm ? t("vehicle.kmIncluded", { km: v.includedKm }) : t("vehicle.kmUnlimitedLong")}
+                </li>
                 <li>
                   {t("vehicle.deposit", { amount: formatMoney(v.deposit, locale) })}
                   <span className="block text-xs text-slate-500">{t("vehicle.depositNote")}</span>
@@ -318,14 +343,25 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
 
             {bookable && (
               <>
-                <Link href={reserveHref} className={buttonVariants({ size: "lg", className: "sheen" })}>
+                <div className="border-t border-slate-100 pt-4">
+                  <WhatsAppBooking
+                    phone={company.whatsapp}
+                    vehicle={`${name} ${v.year}`}
+                    dailyRate={v.dailyRate}
+                    longRental={v.longRental}
+                    discounts={discounts}
+                    depositText={depositText}
+                    today={companyToday()}
+                    initialFrom={dates.kind === "ok" ? dates.from : undefined}
+                    initialTo={dates.kind === "ok" ? dates.to : undefined}
+                    formatTotal={locale}
+                    labels={waLabels}
+                  />
+                </div>
+                <Link href={reserveHref} className={buttonVariants({ variant: "secondary", className: "w-full" })}>
                   <CalendarCheck aria-hidden />
                   {t("vehicle.bookOnline")}
                 </Link>
-                <a href={bookLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp" })}>
-                  <WhatsAppIcon />
-                  {t("vehicle.bookWhatsapp")}
-                </a>
               </>
             )}
             <a href={askLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary" })}>
@@ -351,7 +387,7 @@ async function Vehicle({ params, searchParams }: PageProps<"/[locale]/fleet/[slu
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">{t("vehicle.similar")}</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((s) => (
-              <VehicleCard key={s.id} v={s} locale={locale} t={t} />
+              <VehicleCard key={s.id} v={s} locale={locale} t={t} status={status[s.id]} />
             ))}
           </div>
         </section>

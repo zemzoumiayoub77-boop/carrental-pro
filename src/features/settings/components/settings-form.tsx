@@ -4,7 +4,7 @@ import { useActionState, useMemo } from "react";
 import { createTranslator, type Messages } from "@/i18n/translator";
 import { formKey, initialActionState } from "@/lib/form";
 import type { CompanySettings, I18nText } from "@/types/database";
-import { Alert, Field, Input } from "@/components/ui/form";
+import { Alert, Field, Input, Textarea } from "@/components/ui/form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { I18nInputs } from "@/components/ui/i18n-inputs";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -15,10 +15,13 @@ export function SettingsForm({
   locale,
   messages,
   settings,
+  images,
 }: {
   locale: string;
   messages: Partial<Messages>;
   settings: CompanySettings;
+  /** Logo and stamp tiles (rendered above the form fields). */
+  images?: React.ReactNode;
 }) {
   const t = useMemo(() => createTranslator(messages as Messages), [messages]);
   const [state, action] = useActionState(saveSettingsAction, initialActionState);
@@ -66,6 +69,50 @@ export function SettingsForm({
             {text("city", t("settings.fields.city"))}
           </div>
           <I18nInputs name="address" label={t("settings.fields.address")} defaultValue={settings.address} values={v} errors={err} langLabels={langLabels} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.sections.legal")}</CardTitle>
+          <p className="text-sm text-muted">{t("settings.hints.legal")}</p>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {images}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {text("legal_rc", t("settings.fields.rc"), { dir: "ltr" })}
+            {text("legal_ice", t("settings.fields.ice"), { dir: "ltr" })}
+            {text("legal_if", t("settings.fields.if"), { dir: "ltr" })}
+            {text("legal_patente", t("settings.fields.patente"), { dir: "ltr" })}
+            {text("contract_prefix", t("settings.fields.contractPrefix"), { dir: "ltr", hint: t("settings.hints.contractPrefix") })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.sections.terms")}</CardTitle>
+          <p className="text-sm text-muted">{t("settings.hints.terms")}</p>
+        </CardHeader>
+        <CardContent className="grid gap-4 lg:grid-cols-2">
+          <Field id="contract_terms_fr" label={t("settings.fields.termsFr")} error={err.contract_terms_fr}>
+            <Textarea
+              id="contract_terms_fr"
+              name="contract_terms_fr"
+              rows={12}
+              defaultValue={v?.contract_terms_fr ?? settings.contract_terms?.fr ?? ""}
+            />
+          </Field>
+          <Field id="contract_terms_ar" label={t("settings.fields.termsAr")} error={err.contract_terms_ar}>
+            <Textarea
+              id="contract_terms_ar"
+              name="contract_terms_ar"
+              dir="rtl"
+              lang="ar"
+              rows={12}
+              defaultValue={v?.contract_terms_ar ?? settings.contract_terms?.ar ?? ""}
+            />
+          </Field>
         </CardContent>
       </Card>
 

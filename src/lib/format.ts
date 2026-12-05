@@ -1,13 +1,15 @@
 import { COMPANY_TIMEZONE, intlLocale, type Locale } from "@/i18n/config";
 import type { I18nText } from "@/types/database";
 
-/** 1 250 MAD / ١٬٢٥٠ is avoided: Morocco uses Western digits in Arabic. */
+/** Moroccan usage: "1 250 DH" (fr/en), "1 250 درهم" (ar, Western digits). */
+const moneyNumberLocale: Record<Locale, string> = { fr: "fr-FR", ar: "fr-FR", en: "en-GB" };
+
 export function formatMoney(amount: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale[locale], {
-    style: "currency",
-    currency: "MAD",
-    maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+  const n = new Intl.NumberFormat(moneyNumberLocale[locale], {
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(amount);
+  return locale === "ar" ? `${n} درهم` : `${n} DH`;
 }
 
 export function formatNumber(value: number, locale: Locale): string {

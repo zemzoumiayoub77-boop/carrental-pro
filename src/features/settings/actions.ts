@@ -56,6 +56,15 @@ export async function saveSettingsAction(_: ActionState, formData: FormData): Pr
       buffer_minutes: d.buffer_minutes,
       max_pending_per_customer: d.max_pending_per_customer,
       default_deposit_mad: d.default_deposit_mad,
+      legal_rc: d.legal_rc ?? "",
+      legal_ice: d.legal_ice ?? "",
+      legal_if: d.legal_if ?? "",
+      legal_patente: d.legal_patente ?? "",
+      contract_prefix: d.contract_prefix,
+      contract_terms: {
+        ...(d.contract_terms_fr ? { fr: d.contract_terms_fr } : {}),
+        ...(d.contract_terms_ar ? { ar: d.contract_terms_ar } : {}),
+      },
     })
     .eq("id", true)
     .select("id")
@@ -70,4 +79,39 @@ export async function saveSettingsAction(_: ActionState, formData: FormData): Pr
   updateTag(AVAILABILITY_TAG);
   updateTag(CATALOGUE_TAG);
   return { success: t("settings.saved") };
+}
+
+// --- Logo and stamp -----------------------------------------------------------
+// The browser uploads the compressed image straight to Storage (owner only for
+// the public logo bucket; the stamp goes to the private contract-files bucket),
+// then this action records the new path and removes the previous file.
+
+const IMAGE_PATHS = {
+  logo: { bucket: "agency-assets", column: "logo_path", pattern: /^logo-[0-9a-f-]{36}\.webp$/ },
+  stamp: { bucket: "contract-files", column: "stamp_path", pattern: /^agency\/stamp-[0-9a-f-]{36}\.webp$/ },
+} as const;
+
+export async function setAgencyImageAction(
+  locale: string,
+  kind: "logo" | "stamp",
+  path: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const t = await getTranslator(parseLocale(locale));
+  const auth = await authorizeAction(ROLES.owner);
+  if (!auth) return { ok: false, error: t("errors.forbidden") };
+  const spec = IMAGE_PATHS[kind];
+  if (!spec || !spec.pattern.test(path)) return { ok: false, error: t("errors.generic") };
+
+  const { data: before } = await auth.supabase.from("company_settings").select("logo_path, stamp_path").eq("id", true).single();
+  const update = kind === "logo" ? { logo_path: path } : { stamp_path: path };
+  const { error } = await auth.supabase.from("company_settings").update(update).eq("id", true);
+  if (error) {
+    await auth.supabase.storage.from(spec.bucket).remove([path]);
+    const e = toUserFacingError(error);
+    return { ok: false, error: t(e.key, e.values) };
+  }
+  const old = before?.[spec.column];
+  if (old && old !== path) await auth.supabase.storage.from(spec.bucket).remove([old]);
+  updateTag(SETTINGS_TAG);
+  return { ok: true };
 }

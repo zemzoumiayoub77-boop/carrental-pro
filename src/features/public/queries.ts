@@ -92,10 +92,14 @@ export type PublicVehicle = {
   status: VehicleStatus;
   featured: boolean;
   images: string[];
+  /** Kilometres included per day (null = unlimited / not stated). */
+  includedKm: number | null;
+  /** Optional cheaper daily price from a number of days (e.g. 7). */
+  longRental: { minDays: number; dailyRate: number } | null;
 };
 
 const VEHICLE_COLUMNS =
-  "id, slug, brand, model, year, category_id, transmission, fuel_type, seats, doors, luggage, has_ac, base_daily_rate_mad, deposit_mad, min_driver_age, min_license_years, description, features, status, is_featured, sort_order, vehicle_categories(name, slug, sort_order), vehicle_images(storage_path, is_cover, sort_order)";
+  "id, slug, brand, model, year, category_id, transmission, fuel_type, seats, doors, luggage, has_ac, base_daily_rate_mad, deposit_mad, min_driver_age, min_license_years, description, features, status, is_featured, sort_order, included_km_per_day, long_rental_min_days, long_rental_daily_rate_mad, vehicle_categories(name, slug, sort_order), vehicle_images(storage_path, is_cover, sort_order)";
 
 type VehicleRow = {
   id: string;
@@ -118,6 +122,9 @@ type VehicleRow = {
   features: string[];
   status: VehicleStatus;
   is_featured: boolean;
+  included_km_per_day: number | null;
+  long_rental_min_days: number | null;
+  long_rental_daily_rate_mad: number | null;
   vehicle_categories: { name: I18nText; slug: string } | null;
   vehicle_images: { storage_path: string; is_cover: boolean; sort_order: number }[];
 };
@@ -150,6 +157,11 @@ function toPublicVehicle(v: VehicleRow): PublicVehicle {
     status: v.status,
     featured: v.is_featured,
     images,
+    includedKm: v.included_km_per_day,
+    longRental:
+      v.long_rental_min_days && v.long_rental_daily_rate_mad
+        ? { minDays: v.long_rental_min_days, dailyRate: Number(v.long_rental_daily_rate_mad) }
+        : null,
   };
 }
 
@@ -227,4 +239,16 @@ export async function getAvailableVehicleIds(startIso: string, endIso: string): 
   });
   if (error) throw new Error(`getAvailableVehicleIds: ${error.message}`);
   return new Set(data ?? []);
+}
+
+export type FleetState = { state: "available" | "rented" | "maintenance"; until: string | null };
+
+/** Current state of each published vehicle (no customer data). Cached briefly. */
+export async function getFleetStatus(): Promise<Record<string, FleetState>> {
+  "use cache";
+  cacheTag(AVAILABILITY_TAG);
+  cacheLife("minutes");
+  if (!isSupabaseConfigured()) return {};
+  const { data } = await createPublicClient({ noStore: true }).rpc("public_fleet_status");
+  return Object.fromEntries((data ?? []).map((r) => [r.vehicle_id, { state: r.state, until: r.until }]));
 }

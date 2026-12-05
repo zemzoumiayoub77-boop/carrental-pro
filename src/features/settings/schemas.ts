@@ -71,6 +71,17 @@ export const settingsSchema = z
     buffer_minutes: int(0, 1440),
     max_pending_per_customer: int(1, 20),
     default_deposit_mad: z.coerce.number().min(0).max(100_000).multipleOf(0.01),
+    legal_rc: optionalText(40),
+    legal_ice: optionalText(40),
+    legal_if: optionalText(40),
+    legal_patente: optionalText(40),
+    contract_prefix: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2,6}$/),
+    contract_terms_fr: optionalText(12000),
+    contract_terms_ar: optionalText(12000),
   })
   .refine((d) => d.max_rental_days >= d.min_rental_days, { path: ["max_rental_days"], message: "maxBelowMin" });
 

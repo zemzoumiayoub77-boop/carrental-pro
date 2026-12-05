@@ -3,7 +3,7 @@ import { optionalText } from "@/lib/form";
 import type { PaymentKind, PaymentMethod, PaymentStatus } from "@/types/database";
 
 export const PAYMENT_KINDS = ["rental", "deposit", "deposit_refund", "fee", "refund"] as const satisfies readonly PaymentKind[];
-export const PAYMENT_METHODS = ["cash", "card", "transfer", "other"] as const satisfies readonly PaymentMethod[];
+export const PAYMENT_METHODS = ["cash", "card", "transfer", "cheque", "other"] as const satisfies readonly PaymentMethod[];
 export const PAYMENT_STATUSES = ["unpaid", "partially_paid", "paid", "refunded"] as const satisfies readonly PaymentStatus[];
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

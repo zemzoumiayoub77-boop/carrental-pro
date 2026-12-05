@@ -3,10 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Briefcase, CarFront, Cog, Fuel, Users } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translator";
-import { formatMoney, localized } from "@/lib/format";
+import { formatDate, formatMoney, localized } from "@/lib/format";
 import { vehicleImageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-import type { PublicVehicle } from "../queries";
+import type { FleetState, PublicVehicle } from "../queries";
 
 export function vehicleName(v: Pick<PublicVehicle, "brand" | "model">) {
   return `${v.brand} ${v.model}`;
@@ -31,6 +31,43 @@ export function SpecChips({ v, t, className }: { v: PublicVehicle; t: Translator
   );
 }
 
+/** "Disponible" (green), "Louée jusqu'au JJ/MM" (orange) or "En entretien" (grey). */
+export function StatusBadge({
+  status,
+  locale,
+  t,
+  className,
+}: {
+  status: FleetState;
+  locale: Locale;
+  t: Translator;
+  className?: string;
+}) {
+  const until = status.until ? formatDate(status.until, locale, { day: "2-digit", month: "2-digit" }) : null;
+  const label =
+    status.state === "available"
+      ? t("fleetStatus.available")
+      : status.state === "rented"
+        ? until
+          ? t("fleetStatus.rentedUntil", { date: until })
+          : t("fleetStatus.rented")
+        : t("fleetStatus.maintenance");
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur",
+        status.state === "available" && "bg-emerald-600/95 text-white",
+        status.state === "rented" && "bg-orange-500/95 text-white",
+        status.state === "maintenance" && "bg-slate-600/95 text-white",
+        className,
+      )}
+    >
+      <span aria-hidden className={cn("size-1.5 rounded-full bg-white", status.state === "available" && "animate-pulse motion-reduce:animate-none")} />
+      {label}
+    </span>
+  );
+}
+
 export function VehicleCard({
   v,
   locale,
@@ -38,6 +75,7 @@ export function VehicleCard({
   query = "",
   available,
   priority = false,
+  status,
 }: {
   v: PublicVehicle;
   locale: Locale;
@@ -46,6 +84,8 @@ export function VehicleCard({
   query?: string;
   available?: boolean;
   priority?: boolean;
+  /** Current state (badge on the photo). */
+  status?: FleetState;
 }) {
   const href = `/${locale}/fleet/${v.slug}${query}`;
   const soon = v.status !== "active";
@@ -71,6 +111,7 @@ export function VehicleCard({
             {localized(v.category, locale)}
           </span>
         )}
+        {status && <StatusBadge status={status} locale={locale} t={t} className="absolute end-3 top-3" />}
       </Link>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
@@ -84,6 +125,9 @@ export function VehicleCard({
           {soon && <p className="mt-0.5 text-sm font-medium text-amber-700">{t("publicFleet.soon")}</p>}
         </div>
         <SpecChips v={v} t={t} />
+        <p className="-mt-2 text-xs text-slate-500">
+          {t("vehicle.depositShort", { amount: formatMoney(v.deposit, locale) })}
+        </p>
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
           <p className="text-ink">
             <span className="text-xs text-slate-500">{t("publicFleet.fromPrice", { price: "" }).trim()} </span>

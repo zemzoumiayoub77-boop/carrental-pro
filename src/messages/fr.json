@@ -312,7 +312,8 @@
         "rules": "Conditions de location",
         "description": "Description sur le site",
         "features": "Équipements",
-        "visibility": "Statut et visibilité"
+        "visibility": "Statut et visibilité",
+        "papers": "Papiers et entretien"
       },
       "fields": {
         "category": "Catégorie",
@@ -339,8 +340,24 @@
         "published": "Afficher sur le site",
         "publishedHint": "Les clients peuvent voir et réserver ce véhicule.",
         "featured": "Mettre à la une",
-        "featuredHint": "Affiché en priorité sur la page d'accueil."
-      }
+        "featuredHint": "Affiché en priorité sur la page d'accueil.",
+        "includedKm": "Kilométrage inclus par jour (km)",
+        "includedKmHint": "Vide = kilométrage illimité.",
+        "longMinDays": "Prix dégressif à partir de (jours)",
+        "longRate": "Prix par jour dégressif (DH)",
+        "longHint": "Optionnel, ex. 7 jours.",
+        "insurance": "Assurance (expiration)",
+        "inspection": "Visite technique (échéance)",
+        "vignette": "Vignette (échéance)",
+        "registration": "Carte grise (échéance)",
+        "oilDate": "Prochaine vidange (date)",
+        "oilKm": "Prochaine vidange (km)",
+        "papersHint": "Le tableau de bord vous alerte 30 jours avant chaque échéance (et à 1 000 km de la vidange)."
+      },
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer définitivement {name} ? Cette action est irréversible.",
+      "deleteHasHistory": "Cette voiture a déjà des réservations : elle ne peut pas être supprimée sans perdre l'historique. Archivez-la plutôt.",
+      "deletedMsg": "Voiture supprimée."
     },
     "photos": {
       "title": "Photos",
@@ -489,8 +506,8 @@
     "transmission": "Boîte",
     "any": "Toutes",
     "seats": "Places minimum",
-    "from": "Départ",
-    "to": "Retour",
+    "from": "Disponible du",
+    "to": "au",
     "apply": "Rechercher",
     "reset": "Effacer",
     "count": "{count} véhicule(s)",
@@ -566,7 +583,22 @@
     "perRental": "/ location",
     "pickupTitle": "Prise en charge et restitution",
     "pickupFree": "Gratuit",
-    "pickupNote": "Frais de livraison indiqués pour la prise en charge ; ils s'ajoutent au devis."
+    "pickupNote": "Frais de livraison indiqués pour la prise en charge ; ils s'ajoutent au devis.",
+    "depositShort": "Caution {amount}",
+    "specDeposit": "Caution",
+    "specKm": "Kilométrage inclus",
+    "kmPerDay": "{km} km / jour",
+    "kmUnlimited": "Illimité",
+    "kmIncluded": "Kilométrage inclus : {km} km par jour",
+    "kmUnlimitedLong": "Kilométrage illimité",
+    "longRental": "Location longue durée : {price} / jour dès {days} jours",
+    "waFrom": "Départ",
+    "waTo": "Retour",
+    "waSummary": "{days} jour(s) · ≈ {total}",
+    "waInvalid": "Vérifiez les dates (retour après le départ, 90 jours maximum).",
+    "waHint": "Choisissez vos dates pour voir le prix total.",
+    "waMessageDates": "Bonjour, je souhaite réserver la {vehicle} du {from} au {to} ({days} jours, {total}). Caution : {deposit}.",
+    "waMessageNoDates": "Bonjour, je souhaite réserver la {vehicle}. Quelles sont vos disponibilités ? Caution : {deposit}."
   },
   "about": {
     "title": "À propos",
@@ -1010,9 +1042,10 @@
     },
     "methods": {
       "cash": "Espèces",
-      "card": "Carte (terminal de l'agence)",
+      "card": "Carte (TPE)",
       "transfer": "Virement",
-      "other": "Autre"
+      "other": "Autre",
+      "cheque": "Chèque"
     },
     "fields": {
       "kind": "Type",
@@ -1153,7 +1186,9 @@
       "company": "Entreprise",
       "social": "Réseaux sociaux",
       "hours": "Horaires d'ouverture",
-      "rules": "Règles de réservation"
+      "rules": "Règles de réservation",
+      "legal": "Identité légale, logo et cachet",
+      "terms": "Conditions générales du contrat"
     },
     "fields": {
       "name": "Nom de l'entreprise",
@@ -1171,17 +1206,36 @@
       "notice": "Délai minimum avant le départ (heures)",
       "buffer": "Préparation entre deux locations (minutes)",
       "maxPending": "Demandes en attente maximum par client",
-      "deposit": "Caution par défaut (MAD)"
+      "deposit": "Caution par défaut (MAD)",
+      "rc": "RC",
+      "ice": "ICE",
+      "if": "IF",
+      "patente": "Patente",
+      "contractPrefix": "Préfixe des contrats",
+      "termsFr": "Conditions (français)",
+      "termsAr": "Conditions (arabe)"
     },
     "hints": {
       "phone": "Format international, ex. +212612345678",
       "social": "Adresse complète du profil (https://…). Laissez vide pour masquer.",
       "hours": "Ex. « Lundi – samedi : 8h30 – 19h00 ». Laissez une ligne vide pour la masquer. Sans aucune ligne, le site affiche les horaires par défaut.",
-      "rules": "S'appliquent immédiatement aux nouvelles demandes du site et de l'agence."
+      "rules": "S'appliquent immédiatement aux nouvelles demandes du site et de l'agence.",
+      "legal": "Imprimés sur les contrats et les reçus.",
+      "contractPrefix": "Ex. HPC → HPC-2026-0001",
+      "terms": "Texte imprimé en dernière page du contrat, en français et en arabe. Une ligne par article."
     },
     "saved": "Paramètres enregistrés. Le site public est mis à jour.",
     "invalidUrl": "Adresse invalide : elle doit commencer par https:// et mener à {network}.",
-    "maxBelowMin": "Doit être supérieure ou égale à la durée minimum."
+    "maxBelowMin": "Doit être supérieure ou égale à la durée minimum.",
+    "images": {
+      "logo": "Logo",
+      "stamp": "Cachet / signature de l'agence",
+      "change": "Changer l'image",
+      "none": "Aucune image",
+      "failed": "L'envoi a échoué. Réessayez avec une image JPG ou PNG.",
+      "logoHint": "Affiché en en-tête des contrats.",
+      "stampHint": "Image privée, visible seulement sur les contrats. Fond transparent conseillé (PNG)."
+    }
   },
   "audit": {
     "title": "Journal d'activité",
@@ -1492,5 +1546,14 @@
       "waMessage": "Bonjour {name}, merci d'avoir loué chez {company} ! Votre avis nous aide beaucoup : {link}",
       "viewReview": "Voir dans Avis clients"
     }
+  },
+  "fleetStatus": {
+    "available": "Disponible",
+    "rented": "Louée",
+    "rentedUntil": "Louée jusqu'au {date}",
+    "maintenance": "En entretien"
+  },
+  "vehicles": {
+    "longRentalPair": "Indiquez le nombre de jours et le prix par jour (ou laissez les deux vides)."
   }
 }

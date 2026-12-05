@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate, localized } from "@/lib/format";
-import { getAvailableVehicleIds, getPublicCategories, getPublicVehicles } from "@/features/public/queries";
+import { getAvailableVehicleIds, getFleetStatus, getPublicCategories, getPublicVehicles } from "@/features/public/queries";
 import { parseDateSearch } from "@/features/public/search";
 import { VehicleCard } from "@/features/public/components/vehicle-card";
 import { Alert, Field, Input, Select } from "@/components/ui/form";
@@ -42,7 +42,7 @@ async function FleetResults({ searchParams }: { searchParams: PageProps<"/[local
   const locale = await getLocale();
   const t = await getT();
   const params = await searchParams;
-  const [vehicles, categories] = await Promise.all([getPublicVehicles(), getPublicCategories()]);
+  const [vehicles, categories, status] = await Promise.all([getPublicVehicles(), getPublicCategories(), getFleetStatus()]);
 
   const category = categories.some((c) => c.id === one(params.category)) ? one(params.category) : undefined;
   const transmission = (TRANSMISSIONS as readonly string[]).includes(one(params.transmission) ?? "")
@@ -62,7 +62,7 @@ async function FleetResults({ searchParams }: { searchParams: PageProps<"/[local
 
   return (
     <>
-      <form method="get" className="mt-6 grid gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_8rem_auto] lg:items-end">
+      <form method="get" className="mt-6 grid grid-cols-2 gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-4 shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1fr_1fr_1fr_8rem_auto] lg:items-end">
         <Field id="from" label={t("publicFleet.from")}>
           <Input id="from" name="from" type="date" dir="ltr" defaultValue={dates.kind === "ok" ? dates.from : one(params.from)} />
         </Field>
@@ -99,7 +99,7 @@ async function FleetResults({ searchParams }: { searchParams: PageProps<"/[local
             ))}
           </Select>
         </Field>
-        <div className="flex gap-2">
+        <div className="col-span-2 flex gap-2 sm:col-span-1 sm:items-end lg:col-span-1">
           <button type="submit" className={buttonVariants({ className: "flex-1" })}>
             {t("publicFleet.apply")}
           </button>
@@ -126,7 +126,7 @@ async function FleetResults({ searchParams }: { searchParams: PageProps<"/[local
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((v, i) => (
-            <VehicleCard key={v.id} v={v} locale={locale} t={t} query={query} available={!!available} priority={i < 3} />
+            <VehicleCard key={v.id} v={v} locale={locale} t={t} query={query} available={!!available} priority={i < 3} status={status[v.id]} />
           ))}
         </div>
       )}

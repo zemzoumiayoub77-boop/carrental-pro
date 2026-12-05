@@ -21,7 +21,7 @@ export type BlockKind = "reservation" | "maintenance" | "other";
 export type LocationType = "agency" | "airport" | "train_station" | "hotel_delivery" | "city";
 export type ExtraPricing = "per_day" | "per_rental";
 export type DocumentType = "driver_license" | "national_id" | "passport" | "other";
-export type PaymentMethod = "cash" | "card" | "transfer" | "other";
+export type PaymentMethod = "cash" | "card" | "transfer" | "cheque" | "other";
 export type PaymentKind = "rental" | "deposit" | "deposit_refund" | "fee" | "refund";
 export type ExpenseCategory =
   | "fuel"
@@ -84,7 +84,64 @@ export type CompanySettings = {
   min_notice_hours: number;
   max_pending_per_customer: number;
   default_deposit_mad: number;
+  legal_rc: string;
+  legal_ice: string;
+  legal_if: string;
+  legal_patente: string;
+  logo_path: string | null;
+  stamp_path: string | null;
+  contract_prefix: string;
+  /** { fr?: string; ar?: string } — general terms printed on the contract. */
+  contract_terms: { fr?: string; ar?: string };
+  agency_id: string;
   updated_at: string;
+};
+
+export type Agency = { id: string; name: string; created_at: string };
+
+/** A damage marked on the car diagram: zone code + optional note. */
+export type ContractDamage = { zone: string; note?: string };
+export type SecondDriver = {
+  full_name?: string;
+  id_number?: string;
+  license_number?: string;
+  license_issued_on?: string;
+  address?: string;
+  phone?: string;
+};
+
+export type Contract = {
+  id: string;
+  agency_id: string;
+  reservation_id: string;
+  number: string;
+  second_driver: SecondDriver;
+  mileage_out: number | null;
+  fuel_out: number | null;
+  mileage_in: number | null;
+  fuel_in: number | null;
+  damages: ContractDamage[];
+  notes: string | null;
+  photos: string[];
+  signature_path: string | null;
+  signer_name: string | null;
+  signed_at: string | null;
+  share_token_hash: string | null;
+  share_expires_at: string | null;
+  created_by: string | null;
+} & Timestamps;
+
+export type VehicleAlertKind = "insurance" | "inspection" | "vignette" | "registration" | "oil_change";
+export type VehicleAlert = {
+  vehicle_id: string;
+  brand: string;
+  model: string;
+  plate_number: string;
+  kind: VehicleAlertKind;
+  due_on: string | null;
+  due_km: number | null;
+  mileage_km: number;
+  days_left: number | null;
 };
 
 export type VehicleCategory = { id: string; slug: string; name: I18nText; sort_order: number } & Timestamps;
@@ -129,6 +186,16 @@ export type Vehicle = {
   is_featured: boolean;
   sort_order: number;
   deleted_at: string | null;
+  included_km_per_day: number | null;
+  long_rental_min_days: number | null;
+  long_rental_daily_rate_mad: number | null;
+  insurance_expires_on: string | null;
+  inspection_due_on: string | null;
+  vignette_expires_on: string | null;
+  registration_expires_on: string | null;
+  oil_change_due_on: string | null;
+  oil_change_due_km: number | null;
+  agency_id: string;
 } & Timestamps;
 
 export type VehicleImage = {
@@ -191,6 +258,7 @@ export type CustomerDocument = {
   id: string;
   customer_id: string;
   type: DocumentType;
+  side: "front" | "back" | null;
   storage_path: string;
   uploaded_by: string | null;
   created_at: string;
@@ -584,6 +652,20 @@ export type Database = {
         ]
       >;
       review_invitations: Table<ReviewInvitation, "reservation_id" | "token_hash" | "expires_at">;
+      agencies: Table<Agency, "name">;
+      contracts: Table<
+        Contract,
+        "reservation_id" | "number",
+        [
+          {
+            foreignKeyName: "contracts_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: true;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       audit_log: Table<AuditLogEntry, never>;
       notification_log: Table<NotificationLogEntry, "kind" | "recipient" | "subject" | "status">;
     };
@@ -656,6 +738,14 @@ export type Database = {
       };
       delete_review: { Args: { p_review_id: string }; Returns: undefined };
       published_reviews: { Args: { p_limit?: number }; Returns: Json };
+      create_contract: { Args: { p_reservation_id: string }; Returns: string };
+      create_contract_share: { Args: { p_contract_id: string }; Returns: string };
+      contract_id_by_token: { Args: { p_token: string }; Returns: string | null };
+      vehicle_alerts: { Args: Record<string, never>; Returns: VehicleAlert[] };
+      public_fleet_status: {
+        Args: Record<string, never>;
+        Returns: { vehicle_id: string; state: "available" | "rented" | "maintenance"; until: string | null }[];
+      };
       payment_totals: {
         Args: {
           p_from: string;

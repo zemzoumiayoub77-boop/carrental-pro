@@ -7,7 +7,7 @@ import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ArrowRight, BadgeCheck, Building2, Hotel, MapPin, MessageCircle, Plane, TrainFront } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { formatMoney, localized, whatsappLink } from "@/lib/format";
-import { getCompany, getPublicCategories, getPublicLocations, getPublicVehicles } from "@/features/public/queries";
+import { getCompany, getFleetStatus, getPublicCategories, getPublicLocations, getPublicVehicles } from "@/features/public/queries";
 import { VehicleCard } from "@/features/public/components/vehicle-card";
 import { SearchForm } from "@/features/public/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -33,11 +33,12 @@ function SectionTitle({ eyebrow, title, light = false }: { eyebrow?: string; tit
 export default async function HomePage() {
   const locale = await getLocale();
   const t = await getT();
-  const [company, vehicles, categories, locations] = await Promise.all([
+  const [company, vehicles, categories, locations, status] = await Promise.all([
     getCompany(),
     getPublicVehicles(),
     getPublicCategories(),
     getPublicLocations(),
+    getFleetStatus(),
   ]);
   const wa = whatsappLink(company.whatsapp, t("whatsapp.defaultMessage"));
   const bookable = vehicles.filter((v) => v.status === "active");
@@ -130,7 +131,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((v, i) => (
-              <VehicleCard key={v.id} v={v} locale={locale} t={t} priority={i < 3} />
+              <VehicleCard key={v.id} v={v} locale={locale} t={t} priority={i < 3} status={status[v.id]} />
             ))}
           </div>
         </section>

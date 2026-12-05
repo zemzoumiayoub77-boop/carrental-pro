@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Archive, ArchiveRestore } from "lucide-react";
+import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { hasRole, requireStaff, ROLES } from "@/lib/auth/dal";
 import { formatPlate, localized } from "@/lib/format";
 import { getVehicle, listCategories } from "@/features/fleet/vehicles/queries";
 import { photoLabels, vehicleFormLabels } from "@/features/fleet/vehicles/labels";
-import { archiveVehicleAction } from "@/features/fleet/vehicles/actions";
+import { archiveVehicleAction, deleteVehicleAction } from "@/features/fleet/vehicles/actions";
 import { VehicleForm } from "@/features/fleet/vehicles/components/vehicle-form";
 import { PhotoManager } from "@/features/fleet/vehicles/components/photo-manager";
 import { Alert } from "@/components/ui/form";
@@ -45,6 +45,17 @@ async function VehicleDetail({ params, searchParams }: PageProps<"/[locale]/admi
         back={{ href: `/${locale}/admin/vehicles`, label: t("fleet.vehicles.back") }}
         actions={
           canEdit && (
+            <div className="flex flex-wrap gap-2">
+            {hasRole(staff, ROLES.owner) && (
+              <form action={deleteVehicleAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="id" value={vehicle.id} />
+                <ConfirmSubmit confirm={t("fleet.vehicles.deleteConfirm", { name })} variant="ghost" size="md" className="text-red-700 hover:bg-red-50">
+                  <Trash2 aria-hidden />
+                  {t("fleet.vehicles.delete")}
+                </ConfirmSubmit>
+              </form>
+            )}
             <form action={archiveVehicleAction}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="id" value={vehicle.id} />
@@ -57,6 +68,7 @@ async function VehicleDetail({ params, searchParams }: PageProps<"/[locale]/admi
                 {archived ? t("fleet.vehicles.restore") : t("fleet.vehicles.archive")}
               </ConfirmSubmit>
             </form>
+            </div>
           )
         }
       />
@@ -65,6 +77,7 @@ async function VehicleDetail({ params, searchParams }: PageProps<"/[locale]/admi
       {query.restored && <Alert tone="success">{t("fleet.vehicles.restoredMsg")}</Alert>}
       {query.error === "has_bookings" && <Alert>{t("errors.vehicle_has_bookings")}</Alert>}
       {query.error === "generic" && <Alert>{t("errors.generic")}</Alert>}
+      {query.error === "has_history" && <Alert tone="warning">{t("fleet.vehicles.deleteHasHistory")}</Alert>}
       {archived && <Alert tone="warning">{t("fleet.vehicles.archivedBanner")}</Alert>}
       {!canEdit && <Alert tone="info">{t("form.readOnly")}</Alert>}
 
