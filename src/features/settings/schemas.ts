@@ -75,11 +75,11 @@ export const settingsSchema = z
     legal_ice: optionalText(40),
     legal_if: optionalText(40),
     legal_patente: optionalText(40),
-    contract_prefix: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(/^[A-Z]{2,6}$/),
+    // Empty → the default prefix (HPC-2026-0001)
+    contract_prefix: z.preprocess(
+      (v) => (typeof v === "string" && v.trim() !== "" ? v : "HPC"),
+      z.string().trim().toUpperCase().regex(/^[A-Z]{2,6}$/),
+    ),
     contract_terms_fr: optionalText(12000),
     contract_terms_ar: optionalText(12000),
   })
