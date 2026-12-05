@@ -128,7 +128,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:py-8 print:p-0">{children}</main>
-        <AdminBottomNav items={items} moreLabel={t("admin.nav.more")} />
+        <AdminBottomNav items={items} moreLabel={t("admin.nav.more")} label={t("nav.menu")} />
       </div>
     </div>
   );

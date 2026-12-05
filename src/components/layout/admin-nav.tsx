@@ -210,13 +210,13 @@ export function AdminMobileNav({
 const BOTTOM_KEYS = ["dashboard", "reservations", "vehicles", "customers"] as const;
 
 /** Phone: fixed bottom tab bar (thumb reach). "More" opens the full menu drawer. */
-export function AdminBottomNav({ items, moreLabel }: { items: AdminNavItem[]; moreLabel: string }) {
+export function AdminBottomNav({ items, moreLabel, label }: { items: AdminNavItem[]; moreLabel: string; label: string }) {
   const pathname = usePathname();
   const tabs = BOTTOM_KEYS.map((k) => items.find((i) => i.key === k)).filter((i): i is AdminNavItem => !!i);
   const otherBadges = items.filter((i) => !tabs.includes(i)).reduce((sum, i) => sum + (i.badge ?? 0), 0);
   return (
     <nav
-      aria-label={moreLabel}
+      aria-label={label}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
