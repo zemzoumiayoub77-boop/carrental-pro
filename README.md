@@ -77,6 +77,48 @@ For a future production project, the differences are:
 | `npm run db:types` | Regenerates TypeScript types from the local database |
 | `npm run check` | typecheck + lint + tests + db:verify |
 
+## Données de démonstration (Hidaya Prestige Car)
+
+Le projet hébergé contient actuellement des **données fictives** pour la présentation : 10 voitures avec photos
+(Unsplash, voir [CREDITS.md](CREDITS.md)), 7 clients inventés (pièces « DEMO… », téléphones +212 6 00 00 00 xx),
+14 réservations passées / en cours / à venir, paiements (espèces, virement, chèque, carte), 3 dépenses,
+4 alertes (assurance, vignette, vidange, visite technique) et le contrat signé **HPC-2026-0001**.
+
+| Commande | Effet |
+|---|---|
+| `npm run demo` | Aperçu (n'écrit rien) |
+| `npm run demo:load` | Efface les réservations/clients/paiements/contrats puis recharge la démo |
+| `npm run demo:wipe` | **Avant la mise en ligne** : efface uniquement (garde équipe, réglages, lieux, options, catégories, véhicules) |
+
+Avant la mise en ligne officielle :
+
+1. `npm run db:backup -- --with-files` (sauvegarde), puis `npm run demo:wipe`.
+2. Espace de gestion → **Réglages** : vrais RC / ICE / IF / patente, logo, **cachet** (le cachet « DÉMO » doit être remplacé), conditions du contrat FR/AR.
+3. Espace de gestion → **Véhicules** : vraies photos, plaques, dates d'assurance / visite / vignette / vidange.
+4. Le compteur des contrats repart à `HPC-<année>-0001` après l'effacement.
+
+### Contrats
+
+Réservation confirmée → carte « Contrat de location » → **Générer le contrat** : état de départ (km, carburant),
+schéma des dégâts, 2ᵉ conducteur, jusqu'à 8 photos, signature au doigt (verrouille l'état de départ).
+**Imprimer / PDF** produit un A4 bilingue FR/AR (« Enregistrer en PDF » dans le navigateur) ;
+**Partager sur WhatsApp** envoie au client un lien sécurisé valable 7 jours (`/[langue]/contract/<jeton>`, non indexé).
+Signatures, photos de départ, cachet et pièces d'identité sont dans des buckets **privés**, servis par liens signés de courte durée.
+
+### Application mobile (PWA) et notifications push
+
+L'espace de gestion est installable (« Ajouter à l'écran d'accueil ») : `src/app/manifest.ts`, icônes dans `public/pwa/`.
+Sur téléphone, barre d'onglets en bas (Tableau de bord, Réservations, Véhicules, Clients, Plus) avec pastilles
+(demandes en attente, alertes véhicules).
+
+**TODO — notifications push (Web Push)** : non activées. Étapes prévues : générer des clés VAPID
+(`npx web-push generate-vapid-keys`), ajouter un service worker (`public/sw.js`) qui affiche les notifications,
+une table `push_subscriptions` (RLS : chaque membre ne voit que les siennes), puis envoyer depuis
+`src/lib/notify.server.ts` lors d'une nouvelle demande et chaque matin pour les alertes « À faire ».
+Sur iPhone, le push ne fonctionne qu'une fois l'application installée sur l'écran d'accueil (iOS 16.4+).
+
+**TODO — lecture MRZ** (pièce d'identité / passeport) : non incluse ; la saisie reste manuelle avec photo recto/verso.
+
 ## Project layout
 
 ```
