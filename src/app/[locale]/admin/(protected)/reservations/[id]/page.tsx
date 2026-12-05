@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Phone, TriangleAlert, UserX } from "lucide-react";
+import { CheckCircle2, FileSignature, Phone, Printer, TriangleAlert, UserX } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { hasRole, requireStaff, ROLES } from "@/lib/auth/dal";
 import { companyParts } from "@/lib/datetime";
@@ -16,6 +16,9 @@ import { operationsMessages } from "@/features/reservations/messages";
 import { getMessages } from "@/i18n/messages";
 import { getCompany } from "@/features/public/queries";
 import { getReservationReviewState } from "@/features/reviews/queries";
+import { getContractSummary } from "@/features/contracts/queries";
+import { createContractAction } from "@/features/contracts/actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { ReviewLinkCard } from "@/features/reviews/components/review-admin";
 import { Stars } from "@/features/reviews/components/stars";
 import { NotesForm, RescheduleForm, ReservationActions } from "@/features/reservations/components/reservation-forms";
@@ -45,13 +48,15 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
   const query = await searchParams;
   const [r, messages] = await Promise.all([getReservation(id), operationsMessages(locale)]);
   if (!r) notFound();
-  const [ledger, emails, reviewState, reviewMessages, company] = await Promise.all([
+  const [ledger, emails, reviewState, reviewMessages, company, contract] = await Promise.all([
     getReservationPayments(r.id),
     getReservationNotifications(r.id),
     r.status === "completed" ? getReservationReviewState(r.id) : null,
     r.status === "completed" ? getMessages(locale) : null,
     r.status === "completed" ? getCompany() : null,
+    getContractSummary(r.id),
   ]);
+  const canContract = r.status === "confirmed" || r.status === "active" || r.status === "completed";
   const nowParts = companyParts(new Date().toISOString());
 
   const c = r.customer;
@@ -98,6 +103,8 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
 
       {done && <Alert tone="success">{t(`reservations.done.${done}`)}</Alert>}
       {paymentDone && <Alert tone="success">{t(paymentDone)}</Alert>}
+      {query.error === "contract" && <Alert>{t("contracts.createFailed")}</Alert>}
+      {query.error === "contract" && <Alert>{t("contracts.createFailed")}</Alert>}
       {r.conflict && (
         <Alert tone="warning">
           <span className="flex gap-2">
@@ -261,6 +268,53 @@ async function Reservation({ params, searchParams }: PageProps<"/[locale]/admin/
             </CardHeader>
             <CardContent>
               <ReservationActions locale={locale} messages={messages} id={r.id} status={r.status} />
+            </CardContent>
+          </Card>
+
+<Card>
+            <CardHeader>
+              <CardTitle>{t("contracts.card.title")}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {contract ? (
+                <>
+                  <p className="flex flex-wrap items-center gap-2">
+                    <bdi dir="ltr" className="font-semibold text-ink">{contract.number}</bdi>
+                    {contract.signed_at ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                        <CheckCircle2 aria-hidden className="size-3.5" />
+                        {t("contracts.card.signed")}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                        {t("contracts.card.unsigned")}
+                      </span>
+                    )}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/${locale}/admin/contracts/${contract.id}`} className={buttonVariants({ size: "sm" })}>
+                      <FileSignature aria-hidden />
+                      {t("contracts.card.open")}
+                    </Link>
+                    <Link href={`/${locale}/admin/contracts/${contract.id}/print`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                      <Printer aria-hidden />
+                      {t("contracts.print")}
+                    </Link>
+                  </div>
+                </>
+              ) : canContract ? (
+                <form action={createContractAction} className="flex flex-col gap-2">
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="reservation_id" value={r.id} />
+                  <p className="text-slate-600">{t("contracts.card.lead")}</p>
+                  <SubmitButton size="sm">
+                    <FileSignature aria-hidden />
+                    {t("contracts.card.create")}
+                  </SubmitButton>
+                </form>
+              ) : (
+                <p className="text-muted">{t("contracts.card.notConfirmed")}</p>
+              )}
             </CardContent>
           </Card>
 

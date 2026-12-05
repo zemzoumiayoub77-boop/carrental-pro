@@ -300,3 +300,22 @@ html[lang="ar"] body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Rental contract (A4, French + Arabic side by side) */
+.contract-doc .ar {
+  font-family: var(--font-arabic-stack);
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 9mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .contract-doc {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

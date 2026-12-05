@@ -50,6 +50,9 @@ const DB_CODES = [
   "review_invite_expired",
   "review_already_submitted",
   "review_not_found",
+  "contract_signed",
+  "contract_not_found",
+  "reservation_not_confirmed",
 ] as const;
 
 type DbCode = (typeof DB_CODES)[number];
