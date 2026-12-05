@@ -142,7 +142,8 @@
       "notifications": "E-mails",
       "expenses": "Expenses",
       "reports": "Financial reports",
-      "reviews": "Customer reviews"
+      "reviews": "Customer reviews",
+      "more": "More"
     },
     "dashboard": {
       "greeting": "Hello {name}",
@@ -180,7 +181,23 @@
     },
     "accessDenied": "Access denied",
     "accessDeniedText": "Your role does not allow opening this page. Contact the owner if you think this is a mistake.",
-    "phase": "Phase {n}"
+    "phase": "Phase {n}",
+    "todo": {
+      "title": "To do",
+      "none": "Nothing to report: papers and maintenance are up to date.",
+      "overdue": "{count} d overdue",
+      "today": "Today",
+      "inDays": "In {count} d",
+      "kmOverdue": "Overdue ({current} / {km} km)",
+      "kmSoon": "At {km} km (now {current})",
+      "kinds": {
+        "insurance": "Insurance",
+        "inspection": "Technical inspection",
+        "vignette": "Road tax (vignette)",
+        "registration": "Registration card",
+        "oil_change": "Oil change"
+      }
+    }
   },
   "roles": {
     "owner": "Owner",
@@ -982,7 +999,23 @@
       "blacklisted": "Customer blacklisted.",
       "unblacklisted": "Customer removed from the blacklist."
     },
-    "noHistory": "No bookings."
+    "noHistory": "No bookings.",
+    "documents": {
+      "title": "ID documents",
+      "hint": "Private photos, visible only to signed-in staff (temporary 5-minute links).",
+      "take": "Take a photo",
+      "replace": "Replace",
+      "remove": "Delete",
+      "removeConfirm": "Permanently delete this photo?",
+      "failed": "The photo upload failed. Try again.",
+      "open": "View full size",
+      "slots": {
+        "national_id_front": "ID card — front",
+        "national_id_back": "ID card — back",
+        "driver_license_front": "Licence — front",
+        "driver_license_back": "Licence — back"
+      }
+    }
   },
   "calendar": {
     "title": "Calendar",

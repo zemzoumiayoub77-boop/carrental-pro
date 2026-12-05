@@ -142,7 +142,8 @@
       "notifications": "E-mails",
       "expenses": "Dépenses",
       "reports": "Rapports financiers",
-      "reviews": "Avis clients"
+      "reviews": "Avis clients",
+      "more": "Plus"
     },
     "dashboard": {
       "greeting": "Bonjour {name}",
@@ -180,7 +181,23 @@
     },
     "accessDenied": "Accès refusé",
     "accessDeniedText": "Votre rôle ne permet pas d'ouvrir cette page. Contactez le propriétaire si vous pensez que c'est une erreur.",
-    "phase": "Phase {n}"
+    "phase": "Phase {n}",
+    "todo": {
+      "title": "À faire",
+      "none": "Rien à signaler : papiers et entretiens à jour.",
+      "overdue": "En retard de {count} j",
+      "today": "Aujourd'hui",
+      "inDays": "Dans {count} j",
+      "kmOverdue": "Dépassée ({current} / {km} km)",
+      "kmSoon": "À {km} km (actuel {current})",
+      "kinds": {
+        "insurance": "Assurance",
+        "inspection": "Visite technique",
+        "vignette": "Vignette",
+        "registration": "Carte grise",
+        "oil_change": "Vidange"
+      }
+    }
   },
   "roles": {
     "owner": "Propriétaire",
@@ -982,7 +999,23 @@
       "blacklisted": "Client mis sur liste noire.",
       "unblacklisted": "Client retiré de la liste noire."
     },
-    "noHistory": "Aucune réservation."
+    "noHistory": "Aucune réservation.",
+    "documents": {
+      "title": "Pièces d'identité",
+      "hint": "Photos privées, visibles uniquement par l'équipe connectée (liens temporaires de 5 minutes).",
+      "take": "Prendre une photo",
+      "replace": "Remplacer",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer définitivement cette photo ?",
+      "failed": "L'envoi de la photo a échoué. Réessayez.",
+      "open": "Voir en grand",
+      "slots": {
+        "national_id_front": "CIN — recto",
+        "national_id_back": "CIN — verso",
+        "driver_license_front": "Permis — recto",
+        "driver_license_back": "Permis — verso"
+      }
+    }
   },
   "calendar": {
     "title": "Calendrier",

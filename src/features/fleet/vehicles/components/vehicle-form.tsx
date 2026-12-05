@@ -183,7 +183,7 @@ export function VehicleForm({
           </Card>
         </div>
 
-        <Card>
+        <Card id="papers" className="scroll-mt-24">
           <CardHeader>
             <CardTitle>{labels.sections.papers}</CardTitle>
             <p className="text-sm text-muted">{f.papersHint}</p>
@@ -253,7 +253,7 @@ export function VehicleForm({
       </fieldset>
 
       {!readOnly && (
-        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 flex items-center justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:bottom-0">
           {/* Repeated next to the button: the save button is at the bottom, the alerts at the top. */}
           {state.success && (
             <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">

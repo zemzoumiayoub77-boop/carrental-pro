@@ -26,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: t("meta.title"), template: `%s · ${site.name}` },
     description: t("meta.description"),
+    // Staff app installed on the phone home screen (see app/manifest.ts).
+    appleWebApp: { capable: true, title: "Hidaya Gestion", statusBarStyle: "black" },
     alternates: {
       canonical: `/${locale}`,
       languages: { fr: "/fr", ar: "/ar", en: "/en", "x-default": "/fr" },

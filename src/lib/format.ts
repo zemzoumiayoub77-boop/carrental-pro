@@ -13,7 +13,8 @@ export function formatMoney(amount: number, locale: Locale): string {
 }
 
 export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale[locale]).format(value);
+  // Same grouping as amounts: "31 250" (fr-MA would print "31.250").
+  return new Intl.NumberFormat(moneyNumberLocale[locale]).format(value);
 }
 
 /** Dates are always shown in the company's timezone, wherever the viewer is. */

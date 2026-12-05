@@ -191,7 +191,7 @@ export function ContractForm({
 
       {state.error && <Alert>{state.error}</Alert>}
       {state.success && <Alert tone="success">{state.success}</Alert>}
-      <div className="sticky bottom-3 z-10 flex justify-end">
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 flex justify-end lg:bottom-3">
         <SubmitButton className="shadow-lg">{t("contracts.save")}</SubmitButton>
       </div>
     </form>

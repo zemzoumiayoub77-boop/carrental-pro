@@ -10,6 +10,8 @@ import { getCustomer } from "@/features/reservations/customers";
 import { operationsMessages } from "@/features/reservations/messages";
 import { setBlacklistAction } from "@/features/reservations/actions";
 import { CustomerForm } from "@/features/reservations/components/customer-form";
+import { CustomerDocuments } from "@/features/reservations/components/customer-documents";
+import { DOCUMENT_SLOTS, getCustomerDocuments } from "@/features/reservations/documents";
 import { Alert, Field, Input } from "@/components/ui/form";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,6 +37,11 @@ async function CustomerDetail({ params, searchParams }: PageProps<"/[locale]/adm
   const query = await searchParams;
   const [data, messages] = await Promise.all([getCustomer(id), operationsMessages(locale)]);
   if (!data) notFound();
+  const documents = await getCustomerDocuments(data.customer.id);
+  const slots = DOCUMENT_SLOTS.map((s) => {
+    const doc = documents.find((d) => d.type === s.type && d.side === s.side);
+    return { ...s, label: t(`customers.documents.slots.${s.type}_${s.side}`), doc: doc ? { id: doc.id, url: doc.url } : null };
+  });
   const { customer: c, history, stats } = data;
   const canBlacklist = hasRole(staff, ROLES.managers);
   const statItems = [
@@ -90,6 +97,29 @@ async function CustomerDetail({ params, searchParams }: PageProps<"/[locale]/adm
         <CustomerForm locale={locale} messages={messages} customer={c} />
 
         <aside className="flex flex-col gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("customers.documents.title")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CustomerDocuments
+                locale={locale}
+                customerId={c.id}
+                slots={slots}
+                canDelete={canBlacklist}
+                labels={{
+                  hint: t("customers.documents.hint"),
+                  take: t("customers.documents.take"),
+                  replace: t("customers.documents.replace"),
+                  remove: t("customers.documents.remove"),
+                  removeConfirm: t("customers.documents.removeConfirm"),
+                  failed: t("customers.documents.failed"),
+                  open: t("customers.documents.open"),
+                }}
+              />
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>{t("customers.sections.history")}</CardTitle>

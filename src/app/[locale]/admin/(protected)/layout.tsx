@@ -6,7 +6,8 @@ import { hasRole, requireStaff, ROLES, type CurrentStaff } from "@/lib/auth/dal"
 import { signOutAction } from "@/features/auth/actions";
 import { Logo } from "@/components/layout/logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
-import { AdminMobileNav, AdminSidebarNav, type AdminNavItem } from "@/components/layout/admin-nav";
+import { AdminBottomNav, AdminMobileNav, AdminSidebarNav, type AdminNavItem } from "@/components/layout/admin-nav";
+import { getNavBadges } from "@/features/dashboard/alerts";
 
 /**
  * Staff area shell. Authentication is request-time data, so the shell is
@@ -26,8 +27,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const t = await getT();
   const base = `/${locale}/admin`;
+  const badges = await getNavBadges();
 
-  const items: AdminNavItem[] = [
+  const navItems: AdminNavItem[] = [
     { key: "dashboard", href: base, label: t("admin.nav.dashboard") },
     { key: "reservations", href: `${base}/reservations`, label: t("admin.nav.reservations") },
     { key: "calendar", href: `${base}/calendar`, label: t("admin.nav.calendar") },
@@ -62,6 +64,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       : []),
     { key: "account", href: `${base}/account`, label: t("admin.nav.account") },
   ];
+  const items = navItems.map((i) =>
+    i.key === "vehicles" ? { ...i, badge: badges.vehicles } : i.key === "reservations" ? { ...i, badge: badges.reservations } : i,
+  );
 
   const userBox = (
     <UserBox
@@ -122,7 +127,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8 print:p-0">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:py-8 print:p-0">{children}</main>
+        <AdminBottomNav items={items} moreLabel={t("admin.nav.more")} />
       </div>
     </div>
   );

@@ -180,7 +180,7 @@ export function StaffBookingForm({
         </CardContent>
       </Card>
 
-      <div className="sticky bottom-0 -mx-4 flex justify-end border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 flex justify-end border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:bottom-0">
         <SubmitButton pendingLabel={t("form.saving")}>{t("reservations.form.submit")}</SubmitButton>
       </div>
     </form>

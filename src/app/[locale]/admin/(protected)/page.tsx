@@ -1,14 +1,39 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpFromLine, Car, Clock, Gauge, TriangleAlert, UserX } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  BellRing,
+  Car,
+  CheckCircle2,
+  Clock,
+  Droplets,
+  FileBadge,
+  Gauge,
+  ShieldCheck,
+  Stamp,
+  TriangleAlert,
+  UserX,
+  Wrench,
+} from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { hasRole, requireStaff, ROLES } from "@/lib/auth/dal";
 import { getDashboardData, getDashboardFinance } from "@/features/dashboard/queries";
 import { FinanceSection } from "@/features/dashboard/components/finance-section";
-import { formatDate, formatMoney, localized } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, formatPlate, localized } from "@/lib/format";
+import { getVehicleAlerts } from "@/features/dashboard/alerts";
+import type { VehicleAlertKind } from "@/types/database";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { CountUp } from "@/features/dashboard/components/count-up";
+
+const ALERT_ICONS: Record<VehicleAlertKind, typeof Wrench> = {
+  insurance: ShieldCheck,
+  inspection: Wrench,
+  vignette: Stamp,
+  registration: FileBadge,
+  oil_change: Droplets,
+};
 
 export default function DashboardPage() {
   return (
@@ -23,7 +48,11 @@ async function Dashboard() {
   const locale = await getLocale();
   const t = await getT();
   const isManager = hasRole(staff, ROLES.managers);
-  const [data, finance] = await Promise.all([getDashboardData(), isManager ? getDashboardFinance(6) : Promise.resolve(null)]);
+  const [data, finance, alerts] = await Promise.all([
+    getDashboardData(),
+    isManager ? getDashboardFinance(6) : Promise.resolve(null),
+    getVehicleAlerts(),
+  ]);
 
   const stats = [
     { label: t("admin.dashboard.pending"), value: data.pending, Icon: Clock, tone: "bg-amber-50 text-amber-700" },
@@ -58,6 +87,74 @@ async function Dashboard() {
           </Card>
         ))}
       </div>
+
+      <Card className={alerts.some((a) => a.level === "overdue") ? "border-red-200" : undefined}>
+        <CardHeader className="flex-row items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2">
+            <BellRing aria-hidden className="size-5 text-gold-600" />
+            {t("admin.todo.title")}
+          </CardTitle>
+          {alerts.length > 0 && (
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 tabular">{alerts.length}</span>
+          )}
+        </CardHeader>
+        <CardContent className="p-0 pt-2">
+          {alerts.length === 0 ? (
+            <p className="flex items-center gap-2 px-5 pb-5 text-sm text-slate-600">
+              <CheckCircle2 aria-hidden className="size-4 text-emerald-600" />
+              {t("admin.todo.none")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {alerts.map((a) => {
+                const Icon = ALERT_ICONS[a.kind];
+                const tone =
+                  a.level === "overdue"
+                    ? "bg-red-50 text-red-700 ring-red-200"
+                    : a.level === "soon"
+                      ? "bg-orange-50 text-orange-800 ring-orange-200"
+                      : "bg-slate-50 text-slate-700 ring-slate-200";
+                const kmOverdue = a.due_km != null && a.mileage_km >= a.due_km;
+                const when =
+                  a.kind === "oil_change" && a.due_km != null && (kmOverdue || a.days_left == null || a.days_left > 7)
+                    ? t(kmOverdue ? "admin.todo.kmOverdue" : "admin.todo.kmSoon", {
+                        km: formatNumber(a.due_km, locale),
+                        current: formatNumber(a.mileage_km, locale),
+                      })
+                    : a.days_left == null
+                      ? ""
+                      : a.days_left < 0
+                        ? t("admin.todo.overdue", { count: -a.days_left })
+                        : a.days_left === 0
+                          ? t("admin.todo.today")
+                          : t("admin.todo.inDays", { count: a.days_left });
+                return (
+                  <li key={`${a.vehicle_id}-${a.kind}`}>
+                    <Link
+                      href={`/${locale}/admin/vehicles/${a.vehicle_id}#papers`}
+                      className="flex items-center gap-3 px-5 py-3 hover:bg-gold-50/40"
+                    >
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ring-1 ${tone}`}>
+                        <Icon aria-hidden className="size-4.5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-slate-900">
+                          {t(`admin.todo.kinds.${a.kind}`)} · {a.brand} {a.model}
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          <bdi dir="ltr">{formatPlate(a.plate_number)}</bdi>
+                          {a.due_on && <> · {formatDate(`${a.due_on}T12:00:00Z`, locale, { day: "2-digit", month: "2-digit", year: "numeric" })}</>}
+                        </span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${tone}`}>{when}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="flex items-center gap-4 p-4 sm:p-5">
