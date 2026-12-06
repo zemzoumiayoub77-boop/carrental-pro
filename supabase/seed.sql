@@ -27,8 +27,8 @@ end $$;
 -- -----------------------------------------------------------------------------
 with staff(id, email, full_name, role) as (
   values
-    ('a0000000-0000-4000-8000-000000000001'::uuid, 'owner@carrental.test',   'Youssef El Amrani', 'owner'),
-    ('a0000000-0000-4000-8000-000000000002'::uuid, 'manager@carrental.test', 'Salma Bennani',     'manager'),
+    ('a0000000-0000-4000-8000-000000000001'::uuid, 'owner@carrental.test',   'Najib',             'owner'),
+    ('a0000000-0000-4000-8000-000000000002'::uuid, 'manager@carrental.test', 'Soufien',           'manager'),
     ('a0000000-0000-4000-8000-000000000003'::uuid, 'agent@carrental.test',   'Karim Tazi',        'agent')
 )
 insert into auth.users (
