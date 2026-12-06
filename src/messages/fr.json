@@ -1013,7 +1013,8 @@
         "national_id_front": "CIN — recto",
         "national_id_back": "CIN — verso",
         "driver_license_front": "Permis — recto",
-        "driver_license_back": "Permis — verso"
+        "driver_license_back": "Permis — verso",
+        "passport_front": "Passeport — page photo"
       }
     }
   },
@@ -1745,6 +1746,71 @@
       "readApproved": "Lu et approuvé",
       "signedOn": "signé le",
       "copies": "Fait en deux exemplaires"
-    }
+    },
+    "renterRecord": "Fiche client",
+    "missing": "à compléter"
+  },
+  "push": {
+    "cardTitle": "Notifications sur ce téléphone",
+    "title": "Recevoir les nouvelles demandes sur ce téléphone",
+    "lead": "Une notification arrive dès qu'un client envoie une demande de réservation depuis le site.",
+    "enable": "Activer les notifications",
+    "disable": "Désactiver",
+    "test": "Envoyer un test",
+    "testSent": "Notification de test envoyée.",
+    "testNone": "Aucun appareil n'a reçu le test.",
+    "on": "Notifications activées sur cet appareil",
+    "denied": "Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.",
+    "unsupported": "Ce navigateur ne prend pas en charge les notifications.",
+    "iosInstall": "Sur iPhone : touchez Partager → « Sur l'écran d'accueil », puis ouvrez l'application installée pour activer les notifications (iOS 16.4+).",
+    "failed": "Impossible d'activer les notifications. Réessayez.",
+    "testTitle": "Notifications activées",
+    "testBody": "Vous serez prévenu ici à chaque nouvelle demande de réservation.",
+    "newRequestTitle": "Nouvelle demande · {reference}",
+    "newRequestBody": "{name} · {vehicle} · du {from} au {to} ({days} j) · {total}"
+  },
+  "scan": {
+    "title": "Scanner la pièce d'identité",
+    "hint": "Photographiez le verso de la CIN (les 3 lignes avec <<<) ou la page photo du passeport : à plat, bien éclairé, sans reflet. Les informations sont lues sur le téléphone puis vérifiées par vous avant d'être enregistrées.",
+    "button": "Scanner CIN / passeport",
+    "gallery": "Choisir une photo",
+    "reading": "Lecture… {percent} %",
+    "notFound": "Zone MRZ introuvable. Reprenez la photo du verso de la CIN (3 lignes <<<) ou de la page photo du passeport, bien à plat et nette.",
+    "failed": "La lecture a échoué. Réessayez ou saisissez les informations à la main.",
+    "valid": "Lecture vérifiée (chiffres de contrôle corrects). Relisez puis enregistrez.",
+    "check": "À vérifier sur la pièce : {fields}",
+    "apply": "Enregistrer dans la fiche client",
+    "applyDriver": "Remplir le 2ᵉ conducteur",
+    "retake": "Reprendre",
+    "cancel": "Annuler",
+    "saved": "Fiche client et contrat mis à jour.",
+    "filled": "2ᵉ conducteur rempli : pensez à enregistrer le contrat.",
+    "expired": "expirée",
+    "fields": {
+      "fullName": "Nom complet",
+      "docType": "Type de pièce",
+      "docNumber": "N° de la pièce",
+      "dob": "Date de naissance",
+      "nationality": "Nationalité",
+      "sex": "Sexe",
+      "expiry": "Expiration",
+      "cardNumber": "N° de la carte"
+    },
+    "docTypes": {
+      "national_id": "CIN",
+      "passport": "Passeport"
+    },
+    "fieldNames": {
+      "birthDate": "date de naissance",
+      "expirationDate": "date d'expiration",
+      "documentNumber": "numéro",
+      "composite": "contrôle global",
+      "personalNumber": "numéro personnel",
+      "issuingState": "pays",
+      "nationality": "nationalité",
+      "sex": "sexe",
+      "optional": "données complémentaires"
+    },
+    "licenseNote": "Le permis marocain n'a pas de zone MRZ : prenez-le en photo ci-dessous et saisissez son numéro dans la fiche."
   }
 }

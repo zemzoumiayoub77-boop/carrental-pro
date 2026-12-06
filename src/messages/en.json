@@ -1013,7 +1013,8 @@
         "national_id_front": "ID card — front",
         "national_id_back": "ID card — back",
         "driver_license_front": "Licence — front",
-        "driver_license_back": "Licence — back"
+        "driver_license_back": "Licence — back",
+        "passport_front": "Passport — photo page"
       }
     }
   },
@@ -1745,6 +1746,71 @@
       "readApproved": "Read and approved",
       "signedOn": "signed on",
       "copies": "Made in two copies"
-    }
+    },
+    "renterRecord": "Customer record",
+    "missing": "missing"
+  },
+  "push": {
+    "cardTitle": "Notifications on this phone",
+    "title": "Get new requests on this phone",
+    "lead": "A notification arrives as soon as a customer sends a booking request from the website.",
+    "enable": "Turn on notifications",
+    "disable": "Turn off",
+    "test": "Send a test",
+    "testSent": "Test notification sent.",
+    "testNone": "No device received the test.",
+    "on": "Notifications are on for this device",
+    "denied": "Notifications are blocked: allow them for this site in the browser settings.",
+    "unsupported": "This browser does not support notifications.",
+    "iosInstall": "On iPhone: tap Share → “Add to Home Screen”, then open the installed app to turn on notifications (iOS 16.4+).",
+    "failed": "Could not turn on notifications. Please try again.",
+    "testTitle": "Notifications are on",
+    "testBody": "You will be alerted here for every new booking request.",
+    "newRequestTitle": "New request · {reference}",
+    "newRequestBody": "{name} · {vehicle} · {from} to {to} ({days} d) · {total}"
+  },
+  "scan": {
+    "title": "Scan the ID document",
+    "hint": "Photograph the back of the ID card (the 3 lines with <<<) or the passport photo page: flat, well lit, no glare. The data is read on the phone and checked by you before saving.",
+    "button": "Scan ID card / passport",
+    "gallery": "Choose a photo",
+    "reading": "Reading… {percent}%",
+    "notFound": "No MRZ found. Retake the photo of the ID card back (3 lines <<<) or the passport photo page, flat and sharp.",
+    "failed": "Reading failed. Try again or type the details by hand.",
+    "valid": "Reading verified (check digits correct). Review, then save.",
+    "check": "Check on the document: {fields}",
+    "apply": "Save to the customer record",
+    "applyDriver": "Fill the second driver",
+    "retake": "Retake",
+    "cancel": "Cancel",
+    "saved": "Customer record and contract updated.",
+    "filled": "Second driver filled in: remember to save the contract.",
+    "expired": "expired",
+    "fields": {
+      "fullName": "Full name",
+      "docType": "Document type",
+      "docNumber": "Document no.",
+      "dob": "Date of birth",
+      "nationality": "Nationality",
+      "sex": "Sex",
+      "expiry": "Expiry",
+      "cardNumber": "Card no."
+    },
+    "docTypes": {
+      "national_id": "ID card",
+      "passport": "Passport"
+    },
+    "fieldNames": {
+      "birthDate": "date of birth",
+      "expirationDate": "expiry date",
+      "documentNumber": "number",
+      "composite": "overall check",
+      "personalNumber": "personal number",
+      "issuingState": "country",
+      "nationality": "nationality",
+      "sex": "sex",
+      "optional": "optional data"
+    },
+    "licenseNote": "Moroccan driving licences have no MRZ: take a photo below and type its number in the record."
   }
 }

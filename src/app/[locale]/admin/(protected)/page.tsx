@@ -22,6 +22,8 @@ import { getDashboardData, getDashboardFinance } from "@/features/dashboard/quer
 import { FinanceSection } from "@/features/dashboard/components/finance-section";
 import { formatDate, formatMoney, formatNumber, formatPlate, localized } from "@/lib/format";
 import { getVehicleAlerts } from "@/features/dashboard/alerts";
+import { PushSetup } from "@/features/notifications/components/push-setup";
+import { pushLabels } from "@/features/notifications/push-labels";
 import type { VehicleAlertKind } from "@/types/database";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -69,6 +71,8 @@ async function Dashboard() {
         </h1>
         <p className="mt-1 text-slate-600">{t("admin.dashboard.subtitle")}</p>
       </div>
+
+      <PushSetup locale={locale} labels={pushLabels(t)} compact />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, Icon, tone }) => (

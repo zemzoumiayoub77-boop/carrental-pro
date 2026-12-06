@@ -3,6 +3,8 @@ import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { requireStaff } from "@/lib/auth/dal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PushSetup } from "@/features/notifications/components/push-setup";
+import { pushLabels } from "@/features/notifications/push-labels";
 import { Alert } from "@/components/ui/form";
 import { MfaSetup } from "@/features/auth/components/mfa-setup";
 import { NewPasswordForm } from "@/features/auth/components/auth-forms";
@@ -42,6 +44,15 @@ async function Account({ searchParams }: { searchParams: PageProps<"/[locale]/ad
             <dt className="text-slate-500">{t("account.role")}</dt>
             <dd className="font-medium text-slate-900">{t(`roles.${staff.role}`)}</dd>
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("push.cardTitle")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PushSetup locale={locale} labels={pushLabels(t)} />
         </CardContent>
       </Card>
 

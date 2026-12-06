@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Printer } from "lucide-react";
+import { CheckCircle2, Printer, UserRound } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { getMessages, getTranslator } from "@/i18n/messages";
 import { requireStaff } from "@/lib/auth/dal";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { IdScanner } from "@/features/reservations/components/id-scanner";
 import { getContract } from "@/features/contracts/queries";
 import { ContractForm, ContractPhotos, ShareContract, SignaturePad } from "@/features/contracts/components/contract-editor";
 import { buttonVariants } from "@/components/ui/button";
@@ -29,7 +30,7 @@ async function Contract({ params }: PageProps<"/[locale]/admin/contracts/[id]">)
   const [data, all] = await Promise.all([getContract(id), getMessages(locale)]);
   if (!data) notFound();
   const { contract: c, reservation: r, customer } = data;
-  const messages = { contracts: all.contracts, errors: all.errors, form: all.form };
+  const messages = { contracts: all.contracts, errors: all.errors, form: all.form, scan: all.scan };
   const common = { locale, messages, contractId: c.id };
   const signed = !!c.signed_at;
   const customerLocale = r.locale === "ar" || r.locale === "en" ? r.locale : "fr";
@@ -84,6 +85,40 @@ async function Contract({ params }: PageProps<"/[locale]/admin/contracts/[id]">)
           />
         </div>
         <aside className="flex flex-col gap-5">
+          <Card>
+            <CardHeader className="flex-row items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <UserRound aria-hidden className="size-5 text-gold-600" />
+                {t("contracts.doc.renter")}
+              </CardTitle>
+              <Link href={`/${locale}/admin/customers/${customer.id}`} className="text-sm font-medium text-gold-700 hover:underline">
+                {t("contracts.renterRecord")}
+              </Link>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                {[
+                  [t("scan.fields.fullName"), customer.full_name],
+                  [
+                    customer.id_document_type ? t(`customers.docTypes.${customer.id_document_type}`) : t("scan.fields.docNumber"),
+                    customer.id_document_number,
+                  ],
+                  [t("scan.fields.dob"), customer.date_of_birth ? formatDate(`${customer.date_of_birth}T12:00:00Z`, locale, { day: "2-digit", month: "2-digit", year: "numeric" }) : null],
+                  [t("scan.fields.nationality"), customer.nationality],
+                  [t("customers.fields.license"), customer.driver_license_number],
+                ].map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-slate-500">{label}</dt>
+                    <dd className={value ? "font-medium text-slate-900" : "text-amber-700"}>
+                      {value ? <bdi>{value}</bdi> : t("contracts.missing")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {!signed && <IdScanner locale={locale} messages={messages} mode={{ kind: "customer", customerId: customer.id }} compact />}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>{t("contracts.sections.photos")}</CardTitle>

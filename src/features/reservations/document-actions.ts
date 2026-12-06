@@ -77,3 +77,41 @@ export async function deleteCustomerDocumentAction(locale: string, documentId: s
   revalidatePath(`/${parseLocale(locale)}/admin/customers/${doc.customer_id}`);
   return { ok: true };
 }
+
+const idScanSchema = z.object({
+  customerId: z.uuid(),
+  full_name: z.string().trim().min(2).max(120),
+  id_document_type: z.enum(["national_id", "passport"]),
+  id_document_number: z.string().trim().regex(/^[A-Z0-9]{4,20}$/),
+  date_of_birth: z.iso.date().nullable(),
+  nationality: z.string().trim().max(60).nullable(),
+});
+
+/**
+ * Applies the fields read from the ID card / passport MRZ (checked by the staff
+ * member on screen) to the customer. The contract reads the customer live, so
+ * the data appears on the contract at once.
+ */
+export async function applyIdScanAction(locale: string, input: z.input<typeof idScanSchema>): Promise<Result> {
+  const t = await getTranslator(parseLocale(locale));
+  const auth = await authorizeAction(ROLES.staff);
+  if (!auth) return { ok: false, error: t("errors.forbidden") };
+  const parsed = idScanSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: t("form.fixErrors") };
+  const { customerId, ...d } = parsed.data;
+  const row = {
+    full_name: d.full_name,
+    id_document_type: d.id_document_type,
+    id_document_number: d.id_document_number,
+    ...(d.date_of_birth ? { date_of_birth: d.date_of_birth } : {}),
+    ...(d.nationality ? { nationality: d.nationality } : {}),
+  };
+  const { error } = await auth.supabase.from("customers").update(row).eq("id", customerId);
+  if (error) {
+    const e = toUserFacingError(error);
+    if (e.key === "errors.generic") console.error("[documents] id scan failed", error.code, error.message);
+    return { ok: false, error: t(e.key, e.values) };
+  }
+  revalidatePath(`/${parseLocale(locale)}/admin/customers/${customerId}`);
+  return { ok: true };
+}

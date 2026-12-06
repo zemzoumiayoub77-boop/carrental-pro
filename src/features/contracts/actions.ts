@@ -207,5 +207,8 @@ export async function shareContractAction(locale: string, contractId: string): P
     const e = logIfUnexpected("share", error ?? {});
     return { ok: false, error: t(e.key, e.values) };
   }
-  return { ok: true, url: `${SITE_URL}/${parseLocale(locale)}/contract/${token}` };
+  // The page opens in the customer's language (the WhatsApp message is in it too).
+  const { data: c } = await auth.supabase.from("contracts").select("reservations(locale)").eq("id", contractId).maybeSingle();
+  const customerLocale = (c?.reservations as { locale?: string } | null)?.locale;
+  return { ok: true, url: `${SITE_URL}/${parseLocale(customerLocale ?? locale)}/contract/${token}` };
 }

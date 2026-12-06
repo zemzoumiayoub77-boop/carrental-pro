@@ -97,6 +97,17 @@ export type CompanySettings = {
   updated_at: string;
 };
 
+export type PushSubscriptionRow = {
+  id: string;
+  staff_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent: string | null;
+  created_at: string;
+};
+export type PushConfig = { id: boolean; public_key: string; private_key: string; subject: string; created_at: string };
+
 export type Agency = { id: string; name: string; created_at: string };
 
 /** A damage marked on the car diagram: zone code + optional note. */
@@ -653,6 +664,20 @@ export type Database = {
       >;
       review_invitations: Table<ReviewInvitation, "reservation_id" | "token_hash" | "expires_at">;
       agencies: Table<Agency, "name">;
+      push_subscriptions: Table<
+        PushSubscriptionRow,
+        "endpoint" | "p256dh" | "auth",
+        [
+          {
+            foreignKeyName: "push_subscriptions_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      push_config: Table<PushConfig, "public_key" | "private_key">;
       contracts: Table<
         Contract,
         "reservation_id" | "number",

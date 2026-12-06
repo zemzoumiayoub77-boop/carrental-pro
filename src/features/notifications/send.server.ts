@@ -2,6 +2,8 @@ import "server-only";
 import { getPublicEnv } from "@/lib/env";
 import { getServerEnv } from "@/lib/env.server";
 import { deliver } from "@/lib/notify.server";
+import { sendPush } from "@/lib/push.server";
+import { formatMoney } from "@/lib/format";
 import { getTranslator } from "@/i18n/messages";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getCompany } from "@/features/public/queries";
@@ -25,7 +27,22 @@ export async function notifyNewRequest(reference: string) {
     const t = await getTranslator(locale);
     const customer = requestCustomerEmail(r, locale, t, company, siteUrl());
     const notifyTo = getServerEnv().NOTIFY_EMAIL ?? company.email;
+    const day = (iso: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Casablanca", day: "2-digit", month: "2-digit" }).format(new Date(iso));
     await Promise.all([
+      // Staff phones: "Nouvelle demande" notification, opens the request.
+      sendPush({
+        title: fr("push.newRequestTitle", { reference: r.reference }),
+        body: fr("push.newRequestBody", {
+          name: r.firstName,
+          vehicle: r.vehicle,
+          from: day(r.startAt),
+          to: day(r.endAt),
+          days: r.days,
+          total: formatMoney(r.totalMad, "fr"),
+        }),
+        url: `/fr/admin/reservations/${r.id}`,
+        tag: `request-${r.reference}`,
+      }),
       customer && deliver(customer, { kind: "request_customer", locale, reservationId: r.id }),
       deliver(requestStaffEmail(r, fr, company, siteUrl(), notifyTo), { kind: "request_staff", locale: "fr", reservationId: r.id }),
     ]);

@@ -23,6 +23,7 @@ import {
 } from "../actions";
 import { DAMAGE_ZONES, MAX_CONTRACT_PHOTOS, type DamageZone } from "../zones";
 import { CarDiagram, FuelGauge } from "./car-diagram";
+import { IdScanner, type ScannedId } from "@/features/reservations/components/id-scanner";
 
 type Common = { locale: string; messages: Partial<Messages>; contractId: string };
 const useT = (messages: Partial<Messages>) => useMemo(() => createTranslator(messages as Messages), [messages]);
@@ -67,6 +68,16 @@ export function ContractForm({
     setDamages((list) => (list.some((d) => d.zone === zone) ? list.filter((d) => d.zone !== zone) : [...list, { zone }]));
 
   const d2 = initial.second_driver;
+  // Scanned ID of the second driver → form fields (saved with "Enregistrer").
+  const fillDriver = (d: ScannedId) => {
+    for (const [id, value] of [
+      ["driver_full_name", d.full_name],
+      ["driver_id_number", d.id_document_number],
+    ]) {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el && value) el.value = value;
+    }
+  };
   return (
     <form action={action} className="@container flex flex-col gap-5">
       <input type="hidden" name="locale" value={locale} />
@@ -152,6 +163,9 @@ export function ContractForm({
             <CardTitle>{t("contracts.sections.driver")}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 @xl:grid-cols-2">
+            <div className="@xl:col-span-2">
+              <IdScanner locale={locale} messages={messages} mode={{ kind: "fill", onFill: fillDriver }} compact />
+            </div>
             <Field id="driver_full_name" label={t("contracts.fields.driverName")} error={err("driver_full_name")}>
               <Input id="driver_full_name" name="driver_full_name" defaultValue={v("driver_full_name", d2.full_name)} autoComplete="off" />
             </Field>

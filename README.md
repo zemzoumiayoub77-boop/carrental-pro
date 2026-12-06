@@ -111,13 +111,24 @@ L'espace de gestion est installable (« Ajouter à l'écran d'accueil ») : `src
 Sur téléphone, barre d'onglets en bas (Tableau de bord, Réservations, Véhicules, Clients, Plus) avec pastilles
 (demandes en attente, alertes véhicules).
 
-**TODO — notifications push (Web Push)** : non activées. Étapes prévues : générer des clés VAPID
-(`npx web-push generate-vapid-keys`), ajouter un service worker (`public/sw.js`) qui affiche les notifications,
-une table `push_subscriptions` (RLS : chaque membre ne voit que les siennes), puis envoyer depuis
-`src/lib/notify.server.ts` lors d'une nouvelle demande et chaque matin pour les alertes « À faire ».
-Sur iPhone, le push ne fonctionne qu'une fois l'application installée sur l'écran d'accueil (iOS 16.4+).
+**Notifications push (Web Push)** : chaque membre de l'équipe active les notifications sur son téléphone
+(bandeau du tableau de bord ou **Mon compte → Notifications sur ce téléphone**). À chaque nouvelle demande envoyée
+depuis le site, une notification « Nouvelle demande · CRP-… » (client, voiture, dates, total) arrive sur tous les
+appareils actifs ; un appui ouvre la demande. Service worker : `public/sw.js` ; envoi : `src/lib/push.server.ts`
+(appelé par `notifyNewRequest`) ; abonnements : table `push_subscriptions` (RLS : chacun ne voit que les siens).
+Les clés VAPID sont dans la table `push_config` (lisible uniquement par le serveur, jamais dans git) : aucun
+réglage d'hébergement à faire. Android/Chrome : direct. iPhone : installer l'application sur l'écran
+d'accueil (iOS 16.4+), puis l'ouvrir depuis l'icône pour activer.
 
-**TODO — lecture MRZ** (pièce d'identité / passeport) : non incluse ; la saisie reste manuelle avec photo recto/verso.
+### Lecture de la CIN / du passeport (MRZ)
+
+Fiche client → **Pièces d'identité → Scanner CIN / passeport**, ou page du contrat (locataire et 2ᵉ conducteur) :
+photo du verso de la CIN (3 lignes `<<<`) ou de la page photo du passeport. La lecture (OCR tesseract.js) se fait
+**dans le navigateur** ; les chiffres de contrôle ICAO sont vérifiés, les champs douteux sont signalés et l'agent
+relit avant d'enregistrer (les noms ne sont pas protégés par un chiffre de contrôle). Enregistré : nom, type et
+n° de pièce (n° CIN pour une CIN marocaine), date de naissance, nationalité + la photo dans les documents ; le
+contrat lit la fiche client, il est donc à jour immédiatement. Le **permis marocain n'a pas de MRZ** : photo
+recto/verso et numéro saisi à la main. Le moteur OCR et la langue sont chargés depuis jsDelivr (~4 Mo, mis en cache).
 
 ## Project layout
 

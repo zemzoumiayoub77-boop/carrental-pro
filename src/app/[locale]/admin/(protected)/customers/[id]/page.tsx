@@ -11,6 +11,7 @@ import { operationsMessages } from "@/features/reservations/messages";
 import { setBlacklistAction } from "@/features/reservations/actions";
 import { CustomerForm } from "@/features/reservations/components/customer-form";
 import { CustomerDocuments } from "@/features/reservations/components/customer-documents";
+import { IdScanner } from "@/features/reservations/components/id-scanner";
 import { DOCUMENT_SLOTS, getCustomerDocuments } from "@/features/reservations/documents";
 import { Alert, Field, Input } from "@/components/ui/form";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,6 +21,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/access-denied";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { WhatsAppIcon } from "@/components/shared/brand-icons";
+
+const isPassport = (type: string | null, docs: { type: string }[]) => type === "passport" || docs.some((d) => d.type === "passport");
 
 export default function CustomerPage(props: PageProps<"/[locale]/admin/customers/[id]">) {
   return (
@@ -38,9 +41,11 @@ async function CustomerDetail({ params, searchParams }: PageProps<"/[locale]/adm
   const [data, messages] = await Promise.all([getCustomer(id), operationsMessages(locale)]);
   if (!data) notFound();
   const documents = await getCustomerDocuments(data.customer.id);
-  const slots = DOCUMENT_SLOTS.map((s) => {
+  // A passport customer: its photo page is shown with the other documents.
+  const passport = isPassport(data.customer.id_document_type, documents);
+  const slots = [...DOCUMENT_SLOTS, ...(passport ? [{ type: "passport", side: "front" } as const] : [])].map((s) => {
     const doc = documents.find((d) => d.type === s.type && d.side === s.side);
-    return { ...s, label: t(`customers.documents.slots.${s.type}_${s.side}`), doc: doc ? { id: doc.id, url: doc.url } : null };
+    return { ...s, label: s.type === "passport" ? t("customers.documents.slots.passport_front") : t(`customers.documents.slots.${s.type}_${s.side}`), doc: doc ? { id: doc.id, url: doc.url } : null };
   });
   const { customer: c, history, stats } = data;
   const canBlacklist = hasRole(staff, ROLES.managers);
@@ -101,7 +106,9 @@ async function CustomerDetail({ params, searchParams }: PageProps<"/[locale]/adm
             <CardHeader>
               <CardTitle>{t("customers.documents.title")}</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-4">
+              <IdScanner locale={locale} messages={messages} mode={{ kind: "customer", customerId: c.id }} />
+              <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">{t("scan.licenseNote")}</p>
               <CustomerDocuments
                 locale={locale}
                 customerId={c.id}
